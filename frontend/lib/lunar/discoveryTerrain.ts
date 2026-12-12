@@ -1,4 +1,6 @@
+import type * as CesiumNS from "cesium";
 import { LUNAR_RADIUS_M } from "@/lib/lunar/coordinates";
+import type { SpatialRegistrationMetadata } from "@/lib/lunar/discoveryLocalization";
 import { TREK_SCIENTIFIC_LAYERS } from "@/lib/lunar/trekLayers";
 
 export type BaseTerrainTier = "tier1_online" | "tier2_offline" | "tier3_fallback";
@@ -448,6 +450,315 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
     m.diffuse = vec3(1.0);
     m.alpha = clamp((lumScale - 1.0) * 0.55, 0.0, 0.35);
   }
+  return m;
+}
+`;
+
+// ---------------------------------------------------------------------------
+// Draped 16x16 Footprint Geometry & Feathered Photometric Tile Shader
+// ---------------------------------------------------------------------------
+
+export interface ResolvedFootprint {
+  /** Ordered [SW, SE, NE, NW] corners in [lonDeg, latDeg] */
+  corners: [[number, number], [number, number], [number, number], [number, number]];
+  /** Aspect ratios relative to short side: [width / minDim, height / minDim] */
+  aspect: [number, number];
+  /** True if corners were derived from center + GSD*px or bounds + orientation */
+  derived: boolean;
+}
+
+/**
+ * Resolve true 4-corner footprint [SW, SE, NE, NW] in lon/lat degrees.
+ * Uses real footprintGeoJson corners when non-degenerate; if corners are missing or
+ * axis-aligned with a non-zero orientationDeg, derives from center + GSD*px (or bounds)
+ * rotated by orientationDeg.
+ */
+export function resolveFootprintCorners(reg: SpatialRegistrationMetadata): ResolvedFootprint {
+  const [w, s, e, n] = reg.boundsLonLatDeg;
+  const ring = reg.footprintGeoJson?.coordinates?.[0];
+  const latRad = (reg.centerLatDeg * Math.PI) / 180;
+  const cosLat = Math.max(0.15, Math.cos(latRad));
+  const degPerM_Lat = 180 / (Math.PI * LUNAR_RADIUS_M);
+  const degPerM_Lon = degPerM_Lat / cosLat;
+
+  // Check if ring has 4 distinct corners with non-axis-aligned geometry
+  const uniquePts: Array<[number, number]> = [];
+  if (Array.isArray(ring)) {
+    for (const pt of ring) {
+      if (!Array.isArray(pt) || pt.length < 2) continue;
+      const lon = Number(pt[0]);
+      const lat = Number(pt[1]);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+      const dup = uniquePts.some((p) => Math.abs(p[0] - lon) < 1e-9 && Math.abs(p[1] - lat) < 1e-9);
+      if (!dup) uniquePts.push([lon, lat]);
+    }
+  }
+
+  let corners: [[number, number], [number, number], [number, number], [number, number]];
+  let derived = false;
+
+  const isAxisAlignedRing =
+    uniquePts.length === 4 &&
+    uniquePts.every(
+      ([lon, lat]) =>
+        (Math.abs(lon - w) < 1e-7 || Math.abs(lon - e) < 1e-7) &&
+        (Math.abs(lat - s) < 1e-7 || Math.abs(lat - n) < 1e-7)
+    );
+
+  if (uniquePts.length === 4 && (!isAxisAlignedRing || Math.abs(reg.orientationDeg || 0) < 0.01)) {
+    // Order counter-clockwise starting from bottom-left (SW, SE, NE, NW) by angle around centroid
+    const cx = uniquePts.reduce((acc, p) => acc + p[0], 0) / 4;
+    const cy = uniquePts.reduce((acc, p) => acc + p[1], 0) / 4;
+    const sorted = [...uniquePts].sort(
+      (a, b) => Math.atan2(a[1] - cy, (a[0] - cx) * cosLat) - Math.atan2(b[1] - cy, (b[0] - cx) * cosLat)
+    );
+    // In atan2 order from -PI to +PI: SW (~-3pi/4), SE (~-pi/4), NE (~+pi/4), NW (~+3pi/4)
+    corners = [sorted[0], sorted[1], sorted[2], sorted[3]];
+    derived = isAxisAlignedRing;
+  } else {
+    derived = true;
+    let halfWM: number;
+    let halfHM: number;
+    if (
+      reg.resolutionMPerPx &&
+      reg.resolutionMPerPx > 0 &&
+      reg.widthPx > 0 &&
+      reg.heightPx > 0
+    ) {
+      halfWM = 0.5 * reg.widthPx * reg.resolutionMPerPx;
+      halfHM = 0.5 * reg.heightPx * reg.resolutionMPerPx;
+    } else {
+      halfWM = 0.5 * Math.abs(e - w) / degPerM_Lon;
+      halfHM = 0.5 * Math.abs(n - s) / degPerM_Lat;
+    }
+    const rad = ((reg.orientationDeg || 0) * Math.PI) / 180;
+    const c = Math.cos(rad);
+    const sn = Math.sin(rad);
+    const rot = (xM: number, yM: number): [number, number] => [
+      reg.centerLonDeg + (xM * c - yM * sn) * degPerM_Lon,
+      reg.centerLatDeg + (xM * sn + yM * c) * degPerM_Lat,
+    ];
+    corners = [
+      rot(-halfWM, -halfHM), // SW
+      rot(halfWM, -halfHM),  // SE
+      rot(halfWM, halfHM),   // NE
+      rot(-halfWM, halfHM),  // NW
+    ];
+  }
+
+  const widthM = Math.hypot(
+    (corners[1][0] - corners[0][0]) / degPerM_Lon,
+    (corners[1][1] - corners[0][1]) / degPerM_Lat
+  );
+  const heightM = Math.hypot(
+    (corners[3][0] - corners[0][0]) / degPerM_Lon,
+    (corners[3][1] - corners[0][1]) / degPerM_Lat
+  );
+  const minDim = Math.max(1, Math.min(widthM, heightM));
+  return {
+    corners,
+    aspect: [widthM / minDim, heightM / minDim],
+    derived,
+  };
+}
+
+/**
+ * Build a 16x16 tessellated quad mesh draped on Ellipsoid.MOON at radius * (1 + 1e-5).
+ */
+export function buildDrapedTileGeometry(
+  Cesium: typeof CesiumNS,
+  corners: [[number, number], [number, number], [number, number], [number, number]],
+  segments = 16
+): CesiumNS.Geometry {
+  const [sw, se, ne, nw] = corners;
+  const heightM = LUNAR_RADIUS_M * 1e-5; // ~17.37 m above lunar reference sphere
+  const vertsPerSide = segments + 1;
+  const positions = new Float64Array(vertsPerSide * vertsPerSide * 3);
+  const sts = new Float32Array(vertsPerSide * vertsPerSide * 2);
+  const normals = new Float32Array(vertsPerSide * vertsPerSide * 3);
+  const indices = new Uint16Array(segments * segments * 6);
+
+  const scratchPos = new Cesium.Cartesian3();
+  const scratchNorm = new Cesium.Cartesian3();
+
+  let pIdx = 0;
+  let stIdx = 0;
+  for (let iy = 0; iy <= segments; iy++) {
+    const v = iy / segments; // 0 = bottom (SW..SE), 1 = top (NW..NE)
+    for (let ix = 0; ix <= segments; ix++) {
+      const u = ix / segments; // 0 = left (SW..NW), 1 = right (SE..NE)
+      const lon =
+        (1 - u) * (1 - v) * sw[0] +
+        u * (1 - v) * se[0] +
+        u * v * ne[0] +
+        (1 - u) * v * nw[0];
+      const lat =
+        (1 - u) * (1 - v) * sw[1] +
+        u * (1 - v) * se[1] +
+        u * v * ne[1] +
+        (1 - u) * v * nw[1];
+
+      Cesium.Cartesian3.fromDegrees(lon, lat, heightM, Cesium.Ellipsoid.MOON, scratchPos);
+      Cesium.Ellipsoid.MOON.geodeticSurfaceNormal(scratchPos, scratchNorm);
+
+      positions[pIdx] = scratchPos.x;
+      positions[pIdx + 1] = scratchPos.y;
+      positions[pIdx + 2] = scratchPos.z;
+
+      normals[pIdx] = scratchNorm.x;
+      normals[pIdx + 1] = scratchNorm.y;
+      normals[pIdx + 2] = scratchNorm.z;
+      pIdx += 3;
+
+      sts[stIdx] = u;
+      sts[stIdx + 1] = v;
+      stIdx += 2;
+    }
+  }
+
+  let iIdx = 0;
+  for (let iy = 0; iy < segments; iy++) {
+    for (let ix = 0; ix < segments; ix++) {
+      const a = iy * vertsPerSide + ix;
+      const b = a + 1;
+      const c = a + vertsPerSide;
+      const d = c + 1;
+      indices[iIdx++] = a;
+      indices[iIdx++] = b;
+      indices[iIdx++] = d;
+      indices[iIdx++] = a;
+      indices[iIdx++] = d;
+      indices[iIdx++] = c;
+    }
+  }
+
+  const attributes = new Cesium.GeometryAttributes();
+  attributes.position = new Cesium.GeometryAttribute({
+    componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+    componentsPerAttribute: 3,
+    values: positions,
+  });
+  attributes.normal = new Cesium.GeometryAttribute({
+    componentDatatype: Cesium.ComponentDatatype.FLOAT,
+    componentsPerAttribute: 3,
+    values: normals,
+  });
+  attributes.st = new Cesium.GeometryAttribute({
+    componentDatatype: Cesium.ComponentDatatype.FLOAT,
+    componentsPerAttribute: 2,
+    values: sts,
+  });
+
+  return new Cesium.Geometry({
+    attributes,
+    indices,
+    primitiveType: Cesium.PrimitiveType.TRIANGLES,
+    boundingSphere: Cesium.BoundingSphere.fromVertices(Array.from(positions)),
+  });
+}
+
+/**
+ * Draped tile GLSL material (MaterialAppearance with flat: true -> no double lighting):
+ * - Photometric match: gain/gamma so border ring luminance matches base mu_b,
+ *   preserving internal contrast and tinting grayscale to local base hue.
+ * - Feathered, noise-warped irregular edge (10% of short side, ~15% low-freq noise warp).
+ * - Multi-scale altitude cross-fade:
+ *   >200 km: 0; 200-60 km: faint mean-tone tint; 60-10 km: cross-fade in; <10 km: full res.
+ * - Seamless OFF: raw hard-edged unmatched reference tile.
+ */
+export const DISCOVERY_TILE_MATERIAL_GLSL = /* glsl */ `
+uniform sampler2D u_image;
+uniform float u_altM;
+uniform float u_seamless;
+uniform float u_layerOpacity;
+uniform vec2 u_aspect;
+uniform float u_seed;
+uniform float u_tileMeanLum;
+uniform float u_tileBorderLum;
+uniform float u_baseMeanLum;
+uniform vec3 u_baseHueRgb;
+
+float tile_hash(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
+  return fract(p.x * p.y);
+}
+
+float tile_vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(tile_hash(i), tile_hash(i + vec2(1.0, 0.0)), f.x),
+    mix(tile_hash(i + vec2(0.0, 1.0)), tile_hash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+
+float tile_fbm2(vec2 p) {
+  return 0.65 * tile_vnoise(p) + 0.35 * tile_vnoise(p * 2.13 + vec2(11.4, 7.9));
+}
+
+czm_material czm_getMaterial(czm_materialInput materialInput) {
+  czm_material m = czm_getDefaultMaterial(materialInput);
+  vec2 st = materialInput.st;
+  vec4 tex = texture(u_image, st);
+
+  // Raw reference view when Seamless Blending is OFF
+  if (u_seamless < 0.5) {
+    float rawFade = smoothstep(200000.0, 40000.0, u_altM);
+    m.diffuse = tex.rgb;
+    m.alpha = tex.a * u_layerOpacity * rawFade;
+    return m;
+  }
+
+  // Multi-scale altitude cross-fade (all smoothstep, never a switch)
+  float tintFade = smoothstep(200000.0, 60000.0, u_altM);
+  float fullFade = smoothstep(60000.0, 10000.0, u_altM);
+  if (tintFade <= 0.001) {
+    m.diffuse = vec3(0.0);
+    m.alpha = 0.0;
+    return m;
+  }
+
+  // Distance to edge normalized to the footprint's short side
+  float dx = min(st.x, 1.0 - st.x) * u_aspect.x;
+  float dy = min(st.y, 1.0 - st.y) * u_aspect.y;
+  float distToEdge = min(dx, dy);
+
+  // Irregular low-frequency noise warp (~15% of feather band) so edge never reads as a straight rectangle
+  float featherF = 0.10;
+  float nWarp = (tile_fbm2(st * 4.8 + vec2(u_seed, u_seed * 1.37)) - 0.5) * (featherF * 0.30);
+  float warpedDist = distToEdge + nWarp;
+  float edgeAlpha = smoothstep(0.0, featherF, warpedDist);
+
+  // Soft corner rounding
+  vec2 centered = (st - 0.5) * 2.0;
+  float cornerR = length(pow(abs(centered), vec2(2.6)));
+  edgeAlpha *= 1.0 - smoothstep(0.92, 1.12, cornerR);
+
+  // Photometric match: match border ring luminance to base mu_b while preserving internal contrast
+  float rawLum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+  float safeBorder = max(u_tileBorderLum, 0.05);
+  float targetLum = clamp(u_baseMeanLum, 0.12, 0.72);
+  float ratio = clamp(targetLum / safeBorder, 0.55, 2.2);
+  // Subtle gamma + gain keeps interior crater contrast crisp while border aligns with base
+  float gammaExp = clamp(log(targetLum) / log(safeBorder), 0.72, 1.35);
+  float matchedLum = mix(pow(max(rawLum, 1e-4), gammaExp), rawLum * ratio, 0.45);
+  // Preserve full interior micro-contrast relative to tile mean
+  float detailDelta = (rawLum - u_tileMeanLum) * mix(0.85, 1.05, edgeAlpha);
+  float finalLum = clamp(matchedLum + detailDelta * 0.15, 0.02, 0.96);
+
+  // Grayscale-tinted to the base's local hue
+  vec3 tileRgb = vec3(finalLum) * u_baseHueRgb;
+  vec3 tintRgb = vec3(mix(u_baseMeanLum, u_tileMeanLum, 0.35)) * u_baseHueRgb;
+
+  // Blend between 200-60 km mean-tone tint and 60-10 km full tile
+  vec3 outRgb = mix(tintRgb, tileRgb, fullFade);
+  float outAlpha = mix(tintFade * 0.26, 1.0, fullFade) * edgeAlpha * tex.a * u_layerOpacity;
+
+  m.diffuse = outRgb;
+  m.alpha = clamp(outAlpha, 0.0, 1.0);
   return m;
 }
 `;

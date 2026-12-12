@@ -7,13 +7,16 @@ import { DEFAULT_BACKEND_URL } from "@/lib/api/client";
 import { LUNAR_RADIUS_M, normalizeLonEast180 } from "@/lib/lunar/coordinates";
 import type { RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
 import {
+  buildDrapedTileGeometry,
   computeBoulderDensityScale,
   computeMetricAnchorSplit,
   DISCOVERY_GLOBE_MATERIAL_GLSL,
+  DISCOVERY_TILE_MATERIAL_GLSL,
   formatBaseProvenance,
   LUNAR_SUN_DIR_FIXED,
   measureTilePhotometricStats,
   probeTier1Online,
+  resolveFootprintCorners,
   sampleBaseStatsAt,
   selectOfflineMoonAlbedoUrl,
   TIER1_HILLSHADE_SPEC,
@@ -191,7 +194,9 @@ export default function DiscoveryGlobeViewer({
   const viewerRef = useRef<CesiumNS.Viewer | null>(null);
   const gridDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
   const footprintDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
-  const imageryMapRef = useRef<Map<string, { layer: CesiumNS.ImageryLayer; hiRes: boolean }>>(new Map());
+  const tilePrimitiveMapRef = useRef<
+    Map<string, { primitive: CesiumNS.Primitive; material: CesiumNS.Material; hiRes: boolean; url: string }>
+  >(new Map());
   const scienceLayerMapRef = useRef<Map<string, CesiumNS.ImageryLayer>>(new Map());
   const surfaceMaterialRef = useRef<CesiumNS.Material | null>(null);
   const selectedTileWorldRef = useRef<CesiumNS.Cartesian3 | null>(null);
@@ -219,7 +224,7 @@ export default function DiscoveryGlobeViewer({
     if (!host) return;
     let cancelled = false;
     let teardown: (() => void) | null = null;
-    const imageryMap = imageryMapRef.current;
+    const tileMap = tilePrimitiveMapRef.current;
     const sciMap = scienceLayerMapRef.current;
 
     void ensureCesiumLoaded()
@@ -348,6 +353,9 @@ export default function DiscoveryGlobeViewer({
           if (!carto) return;
           const altM = Math.max(10, carto.height);
           surfaceMaterial.uniforms.u_altM = altM;
+          for (const entry of tileMap.values()) {
+            entry.material.uniforms.u_altM = altM;
+          }
 
           const detailNow = altM < 60_000 && baseTierRef.current !== "tier3_fallback";
           if (detailNow !== detailActiveRef.current) {
@@ -624,7 +632,10 @@ export default function DiscoveryGlobeViewer({
           removeMove();
           removeMoveEnd();
           removePreRender();
-          imageryMap.clear();
+          for (const entry of tileMap.values()) {
+            if (!viewer.isDestroyed()) viewer.scene.primitives.remove(entry.primitive);
+          }
+          tileMap.clear();
           sciMap.clear();
           surfaceMaterialRef.current = null;
           selectedTileWorldRef.current = null;
@@ -747,125 +758,203 @@ export default function DiscoveryGlobeViewer({
     }
   }, [ready, showCoordinateGrid]);
 
-  // Progressive footprint markers & multi-resolution Discovery pyramid layer (Parent LROC NAC strips + composited crops)
+  // Footprint outlines & legacy non-selected markers (upgraded with dashed outline + corner ticks + beacon in Commit 4)
   useEffect(() => {
     const Cesium = cesiumRef.current;
-    const viewer = viewerRef.current;
     const fpDs = footprintDsRef.current;
-    if (!ready || !Cesium || !viewer || viewer.isDestroyed() || !fpDs) return;
+    if (!ready || !Cesium || !fpDs) return;
 
-    let cancelled = false;
-    const imageryMap = imageryMapRef.current;
     fpDs.entities.removeAll();
-
-    const activeIds = new Set(discoveries.map((d) => d.id));
-    for (const [id, entry] of imageryMap.entries()) {
-      if (!activeIds.has(id)) {
-        viewer.imageryLayers.remove(entry.layer, true);
-        imageryMap.delete(id);
-      }
-    }
-
-    const footprintZoomActive = cameraAltM <= 350_000;
-    const detailZoomActive = cameraAltM <= 180_000;
-    const nativeZoomActive = cameraAltM <= 45_000;
+    const outlineAltVisible = cameraAltM <= 2_000_000;
 
     for (const rec of discoveries) {
       const showThis = rec.visible && (!currentImageOnly || rec.id === currentDiscoveryId);
       if (!showThis) continue;
-      const [w, s, e, n] = rec.registration.boundsLonLatDeg;
       const isCurrent = rec.id === currentDiscoveryId;
       const isSelected = rec.id === selectedDiscoveryId;
       const isHovered = rec.id === hoveredDiscoveryId;
       const showBorder =
-        blendingMode === "original"
-          ? footprintZoomActive || isHovered
-          : showFootprints || isHovered;
-      const showMarker =
-        !footprintZoomActive || showFootprints || (blendingMode === "original" && isHovered);
+        (showFootprints && outlineAltVisible) ||
+        isHovered ||
+        (blendingMode === "original" && outlineAltVisible);
       const highlightCss = isCurrent ? "#22d3ee" : "#f59e0b";
-      const ring = rec.registration.footprintGeoJson?.coordinates?.[0];
-      const polyFlat =
-        ring && ring.length >= 4
-          ? ring.flatMap((pt: number[]) => [pt[0], pt[1]])
-          : [w, s, e, s, e, n, w, n, w, s];
+      const { corners } = resolveFootprintCorners(rec.registration);
+      const polyFlat = [
+        corners[0][0], corners[0][1],
+        corners[1][0], corners[1][1],
+        corners[2][0], corners[2][1],
+        corners[3][0], corners[3][1],
+        corners[0][0], corners[0][1],
+      ];
+      const outlineWidth = cameraAltM < 10_000 ? 1.0 : isSelected || isHovered ? 2.0 : 1.4;
 
       fpDs.entities.add({
         id: `disc_fp_${rec.id}`,
         polyline: {
           show: showBorder,
-          positions: Cesium.Cartesian3.fromDegreesArray(polyFlat, Cesium.Ellipsoid.MOON),
-          width: isSelected || isHovered ? 2.4 : 1.5,
-          material: Cesium.Color.fromCssColorString(highlightCss).withAlpha(isHovered || isSelected ? 0.95 : 0.72),
+          positions: Cesium.Cartesian3.fromDegreesArrayHeights(
+            [
+              polyFlat[0], polyFlat[1], 24,
+              polyFlat[2], polyFlat[3], 24,
+              polyFlat[4], polyFlat[5], 24,
+              polyFlat[6], polyFlat[7], 24,
+              polyFlat[8], polyFlat[9], 24,
+            ],
+            Cesium.Ellipsoid.MOON
+          ),
+          width: outlineWidth,
+          material: Cesium.Color.fromCssColorString(highlightCss).withAlpha(isHovered || isSelected ? 0.92 : 0.68),
         },
         position: Cesium.Cartesian3.fromDegrees(
           rec.registration.centerLonDeg,
           rec.registration.centerLatDeg,
-          0,
+          24,
           Cesium.Ellipsoid.MOON
         ),
         point: {
-          show: showMarker,
-          pixelSize: isCurrent || isSelected ? 9 : 7,
+          show: !isSelected && cameraAltM > 200_000,
+          pixelSize: isCurrent ? 7 : 6,
           color: Cesium.Color.fromCssColorString(highlightCss),
           outlineColor: Cesium.Color.WHITE,
-          outlineWidth: 2,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        label: {
-          show: showMarker,
-          text: rec.datasetName,
-          font: isCurrent || isSelected ? "600 12px Inter, sans-serif" : "11px Inter, sans-serif",
-          fillColor: Cesium.Color.fromCssColorString(isCurrent ? "#a5f3fc" : "#fde68a"),
-          outlineColor: Cesium.Color.fromCssColorString("#05070c"),
-          outlineWidth: 3,
-          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-          pixelOffset: new Cesium.Cartesian2(0, -16),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 8_000_000),
+          outlineWidth: 1.5,
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
       });
     }
+  }, [
+    ready,
+    discoveries,
+    selectedDiscoveryId,
+    hoveredDiscoveryId,
+    currentDiscoveryId,
+    currentImageOnly,
+    blendingMode,
+    showFootprints,
+    cameraAltM,
+  ]);
+
+  // Draped 16x16 tessellated tile meshes with photometric matching, feathered irregular edges & multi-scale LOD
+  useEffect(() => {
+    const Cesium = cesiumRef.current;
+    const viewer = viewerRef.current;
+    if (!ready || !Cesium || !viewer || viewer.isDestroyed()) return;
+
+    let cancelled = false;
+    const tileMap = tilePrimitiveMapRef.current;
+
+    const visibleIds = new Set<string>();
+    for (const rec of discoveries) {
+      const showThis = rec.visible && (!currentImageOnly || rec.id === currentDiscoveryId);
+      if (showThis && overlayEnabled.imagery && rec.previewUrl) {
+        visibleIds.add(rec.id);
+      }
+    }
+
+    // Dispose primitives for hidden or removed discoveries immediately (prevents GPU memory growth)
+    for (const [id, entry] of tileMap.entries()) {
+      if (!visibleIds.has(id)) {
+        viewer.scene.primitives.remove(entry.primitive);
+        tileMap.delete(id);
+      }
+    }
+
+    const seamlessFlag = blendingMode === "seamless" ? 1.0 : 0.0;
+    const currentAlt =
+      Cesium.Ellipsoid.MOON.cartesianToCartographic(viewer.camera.position)?.height ?? 4_200_000;
 
     void (async () => {
       for (const rec of discoveries) {
-        if (cancelled) return;
-        const [w, s, e, n] = rec.registration.boundsLonLatDeg;
-        const rect = Cesium.Rectangle.fromDegrees(w, s, e, n);
-        const isCurrent = rec.id === currentDiscoveryId;
-        const isSelected = rec.id === selectedDiscoveryId;
-        const showThis = rec.visible && (!currentImageOnly || isCurrent);
-        const shouldShowImagery = showThis && overlayEnabled.imagery && (detailZoomActive || isSelected || isCurrent);
-        const wantsHiRes = nativeZoomActive || isSelected || isCurrent;
-        const existingEntry = imageryMap.get(rec.id);
+        if (cancelled || viewer.isDestroyed()) return;
+        if (!visibleIds.has(rec.id) || !rec.previewUrl) continue;
 
-        if (existingEntry && (!wantsHiRes || existingEntry.hiRes)) {
-          existingEntry.layer.show = shouldShowImagery;
-          existingEntry.layer.alpha = overlayOpacities.imagery;
-        } else if (rec.previewUrl && showThis) {
-          try {
-            const targetMaxDim = wantsHiRes ? 2048 : 512;
-            const targetUrl = buildDiscoveryPreviewUrl(rec.previewUrl, targetMaxDim);
-            const provider = await Cesium.SingleTileImageryProvider.fromUrl(targetUrl, {
-              rectangle: rect,
-              ellipsoid: Cesium.Ellipsoid.MOON,
-            });
-            if (!cancelled && !viewer.isDestroyed()) {
-              if (existingEntry) {
-                viewer.imageryLayers.remove(existingEntry.layer, true);
-              }
-              const layer = viewer.imageryLayers.addImageryProvider(provider);
-              layer.minificationFilter = Cesium.TextureMinificationFilter.LINEAR;
-              layer.magnificationFilter = Cesium.TextureMagnificationFilter.LINEAR;
-              layer.show = shouldShowImagery;
-              layer.alpha = overlayOpacities.imagery;
-              imageryMap.set(rec.id, { layer, hiRes: wantsHiRes });
-            }
-          } catch {
-            // Keep footprint outline visible even if preview raster is unreachable
+        const isSelected = rec.id === selectedDiscoveryId || rec.id === currentDiscoveryId;
+        const targetMaxDim = isSelected ? 2048 : 512;
+        const targetUrl = buildDiscoveryPreviewUrl(rec.previewUrl, targetMaxDim);
+        const existing = tileMap.get(rec.id);
+
+        if (existing && (existing.url === targetUrl || (!isSelected && existing.hiRes))) {
+          existing.primitive.show = true;
+          existing.material.uniforms.u_seamless = seamlessFlag;
+          existing.material.uniforms.u_layerOpacity = overlayOpacities.imagery;
+          existing.material.uniforms.u_altM = currentAlt;
+          continue;
+        }
+
+        try {
+          const [img, baseStats, tileStats] = await Promise.all([
+            new Promise<HTMLImageElement>((resolve, reject) => {
+              const el = new Image();
+              el.crossOrigin = "anonymous";
+              el.onload = () => resolve(el);
+              el.onerror = () => reject(new Error("Tile image failed"));
+              el.src = targetUrl;
+            }),
+            sampleBaseStatsAt(rec.registration.centerLonDeg, rec.registration.centerLatDeg),
+            measureTilePhotometricStats(targetUrl),
+          ]);
+          if (cancelled || viewer.isDestroyed()) return;
+
+          if (existing) {
+            viewer.scene.primitives.remove(existing.primitive);
+            tileMap.delete(rec.id);
           }
-        } else if (existingEntry) {
-          existingEntry.layer.show = false;
+
+          const { corners, aspect } = resolveFootprintCorners(rec.registration);
+          const geometry = buildDrapedTileGeometry(Cesium, corners, 16);
+          const seed =
+            Math.abs(rec.registration.centerLonDeg * 13.7 + rec.registration.centerLatDeg * 29.3) % 97.0;
+
+          const material = new Cesium.Material({
+            fabric: {
+              type: "LunarisDiscoveryTile",
+              uniforms: {
+                u_image: img,
+                u_altM: currentAlt,
+                u_seamless: seamlessFlag,
+                u_layerOpacity: overlayOpacities.imagery,
+                u_aspect: new Cesium.Cartesian2(aspect[0], aspect[1]),
+                u_seed: seed,
+                u_tileMeanLum: tileStats.meanLum,
+                u_tileBorderLum: tileStats.borderMeanLum,
+                u_baseMeanLum: baseStats.meanLum,
+                u_baseHueRgb: new Cesium.Cartesian3(
+                  baseStats.hueRgb[0],
+                  baseStats.hueRgb[1],
+                  baseStats.hueRgb[2]
+                ),
+              },
+              source: DISCOVERY_TILE_MATERIAL_GLSL,
+            },
+            translucent: true,
+          });
+
+          const appearance = new Cesium.MaterialAppearance({
+            material,
+            flat: true, // No double lighting: NAC imagery already carries its own solar shading
+            translucent: true,
+            faceForward: true,
+            renderState: {
+              depthTest: { enabled: true },
+              depthMask: false,
+              polygonOffset: {
+                enabled: true,
+                factor: -1,
+                units: -1,
+              },
+            },
+          });
+
+          const primitive = new Cesium.Primitive({
+            geometryInstances: new Cesium.GeometryInstance({ geometry }),
+            appearance,
+            asynchronous: false,
+            releaseGeometryInstances: true,
+          });
+
+          viewer.scene.primitives.add(primitive);
+          tileMap.set(rec.id, { primitive, material, hiRes: isSelected, url: targetUrl });
+        } catch {
+          // Silently skip unreachable tile preview while keeping outline/beacon intact
         }
       }
     })();
@@ -877,14 +966,11 @@ export default function DiscoveryGlobeViewer({
     ready,
     discoveries,
     selectedDiscoveryId,
-    hoveredDiscoveryId,
     currentDiscoveryId,
     currentImageOnly,
     blendingMode,
-    showFootprints,
     overlayEnabled.imagery,
     overlayOpacities.imagery,
-    cameraAltM,
   ]);
 
   // Pre-fetch intelligence for visible discoveries in or near the viewport at regional/close zoom
