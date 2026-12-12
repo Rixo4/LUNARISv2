@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
 import {
   HUD_LABELS,
   INTRO_HEADER,
@@ -8,8 +9,8 @@ import {
   LUNAR_EVENTS,
   SCENE1_CHART,
   TASK_LOG_ROWS,
-  type MissionSilhouetteId,
 } from "./landingContent";
+import { createRoverRig, type RoverRig } from "./RoverModel";
 import type { HudTimelineState } from "./useIntroTimeline";
 
 export interface IntroTelemetryData {
@@ -92,53 +93,82 @@ function sampleOrbitPath(d: string, tRaw: number): { x: number; y: number } {
   return { x, y };
 }
 
-/** Monochrome line-art spacecraft silhouettes for events without local imagery */
-function MissionSilhouette({ id }: { id: MissionSilhouetteId }) {
-  if (id === "luna2") {
-    return (
-      <svg viewBox="0 0 180 110" className="h-full w-full" aria-hidden="true">
-        <circle cx="90" cy="48" r="14" fill="none" stroke="#BDBDBD" strokeWidth="1.2" />
-        <ellipse cx="90" cy="48" rx="14" ry="5" fill="none" stroke="#6E6E6E" strokeWidth="0.8" />
-        <line x1="90" y1="34" x2="90" y2="12" stroke="#BDBDBD" strokeWidth="1" />
-        <line x1="78" y1="54" x2="48" y2="88" stroke="#9A9A9A" strokeWidth="0.9" />
-        <line x1="86" y1="61" x2="72" y2="96" stroke="#9A9A9A" strokeWidth="0.9" />
-        <line x1="96" y1="61" x2="112" y2="95" stroke="#9A9A9A" strokeWidth="0.9" />
-        <line x1="102" y1="54" x2="134" y2="84" stroke="#9A9A9A" strokeWidth="0.9" />
-        <circle cx="90" cy="48" r="2.2" fill="#E2E2E2" />
-      </svg>
-    );
-  }
-  if (id === "apollo11") {
-    return (
-      <svg viewBox="0 0 180 110" className="h-full w-full" aria-hidden="true">
-        {/* Lunar Module Eagle line-art */}
-        <polygon points="78,24 102,24 108,42 72,42" fill="none" stroke="#C8C8C8" strokeWidth="1.1" />
-        <rect x="68" y="42" width="44" height="18" fill="none" stroke="#A6A6A6" strokeWidth="1.1" />
-        <line x1="68" y1="56" x2="44" y2="88" stroke="#BDBDBD" strokeWidth="1" />
-        <line x1="112" y1="56" x2="136" y2="88" stroke="#BDBDBD" strokeWidth="1" />
-        <line x1="84" y1="60" x2="80" y2="88" stroke="#8C8C8C" strokeWidth="0.9" />
-        <line x1="96" y1="60" x2="100" y2="88" stroke="#8C8C8C" strokeWidth="0.9" />
-        <line x1="38" y1="88" x2="50" y2="88" stroke="#D0D0D0" strokeWidth="1.2" />
-        <line x1="130" y1="88" x2="142" y2="88" stroke="#D0D0D0" strokeWidth="1.2" />
-        <line x1="90" y1="24" x2="90" y2="12" stroke="#8C8C8C" strokeWidth="0.9" />
-        <circle cx="90" cy="11" r="2" fill="none" stroke="#BDBDBD" strokeWidth="0.9" />
-      </svg>
-    );
-  }
-  // Chandrayaan-3 Vikram lander line-art
+/**
+ * Tiny isolated WebGL viewport inside the Scene 6-7 callout card showing a live
+ * procedural 6-wheel rover. Pure function of timeline time `t` (scrub-safe).
+ */
+function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: number }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ctxRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    camera: THREE.PerspectiveCamera;
+    rig: RoverRig;
+    lost: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(194, 114, false);
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 194 / 114, 0.1, 20);
+    const rig = createRoverRig();
+    scene.add(rig.group);
+
+    const state = { renderer, scene, camera, rig, lost: false };
+    ctxRef.current = state;
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      state.lost = true;
+    };
+    const onContextRestored = () => {
+      state.lost = false;
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+    return () => {
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      ctxRef.current = null;
+      rig.dispose();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+    };
+  }, []);
+
+  useEffect(() => {
+    const c = ctxRef.current;
+    if (!c || c.lost) return;
+    c.rig.update(timeSec, c.camera, edgeFade);
+    c.renderer.render(c.scene, c.camera);
+  }, [timeSec, edgeFade]);
+
   return (
-    <svg viewBox="0 0 180 110" className="h-full w-full" aria-hidden="true">
-      <rect x="70" y="28" width="40" height="30" fill="none" stroke="#C8C8C8" strokeWidth="1.1" />
-      <line x1="70" y1="38" x2="110" y2="38" stroke="#6E6E6E" strokeWidth="0.8" />
-      <line x1="70" y1="48" x2="110" y2="48" stroke="#6E6E6E" strokeWidth="0.8" />
-      <line x1="72" y1="58" x2="52" y2="88" stroke="#BDBDBD" strokeWidth="1" />
-      <line x1="108" y1="58" x2="128" y2="88" stroke="#BDBDBD" strokeWidth="1" />
-      <line x1="82" y1="58" x2="76" y2="86" stroke="#8C8C8C" strokeWidth="0.9" />
-      <line x1="98" y1="58" x2="104" y2="86" stroke="#8C8C8C" strokeWidth="0.9" />
-      <line x1="46" y1="88" x2="58" y2="88" stroke="#D0D0D0" strokeWidth="1.2" />
-      <line x1="122" y1="88" x2="134" y2="88" stroke="#D0D0D0" strokeWidth="1.2" />
-      <rect x="82" y="18" width="16" height="6" fill="none" stroke="#9A9A9A" strokeWidth="0.9" />
-    </svg>
+    <canvas
+      ref={canvasRef}
+      width={194}
+      height={114}
+      className="block h-full w-full"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -717,7 +747,9 @@ export function HudLayer({
                 fill="#D8382A"
               />
 
-              {/* Traveling solid red dot + 1px red callout card */}
+              {/* Traveling solid red dot + 1px red callout card.
+                  The orbiting red dot stays as it is: a rover does not orbit;
+                  the card shows the rover that the mission carried. */}
               {hud.eventCardOpacity > 0.01 && (
                 <g opacity={hud.eventCardOpacity}>
                   <circle cx={dotPos.x} cy={dotPos.y} r="4.5" fill="#D8382A" />
@@ -733,16 +765,10 @@ export function HudLayer({
                     />
                     <foreignObject x="4" y="4" width="194" height="114">
                       <div className="flex h-full w-full items-center justify-center overflow-hidden bg-black">
-                        {activeEvent.thumbSrc ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={activeEvent.thumbSrc}
-                            alt={activeEvent.objectLabel}
-                            className="h-full w-full object-cover grayscale contrast-110 brightness-75"
-                          />
-                        ) : (
-                          <MissionSilhouette id={activeEvent.id} />
-                        )}
+                        <RoverCardCanvas
+                          timeSec={hud.t}
+                          edgeFade={hud.eventCardOpacity}
+                        />
                       </div>
                     </foreignObject>
                     <text
