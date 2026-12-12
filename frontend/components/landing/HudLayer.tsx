@@ -353,7 +353,7 @@ export function HudLayer({
         >
           {/* Upper plot area (81% of frame height) */}
           <div className="relative h-[81%] w-full overflow-hidden">
-            {/* Background 1px grid */}
+            {/* Background 1px grid (radially masked ~1.25x Moon radius so lines don't cut across the Moon) */}
             <div
               aria-hidden="true"
               className="absolute inset-0"
@@ -361,6 +361,14 @@ export function HudLayer({
                 backgroundImage:
                   "linear-gradient(to right, #1D1D1D 1px, transparent 1px), linear-gradient(to bottom, #1D1D1D 1px, transparent 1px)",
                 backgroundSize: "5.4% 6.25%",
+                ...(hud.scene1RevealProgress > 0.02
+                  ? {
+                      maskImage:
+                        "radial-gradient(circle at 50% 47%, transparent 0%, transparent 11.5%, black 18%)",
+                      WebkitMaskImage:
+                        "radial-gradient(circle at 50% 47%, transparent 0%, transparent 11.5%, black 18%)",
+                    }
+                  : {}),
               }}
             />
 
@@ -381,6 +389,28 @@ export function HudLayer({
               className="absolute inset-0 h-full w-full"
               aria-hidden="true"
             >
+              <defs>
+                {/* Dim red orbit arcs to ~35% opacity over the Moon's disc */}
+                <mask id="scene1-moon-dim">
+                  <rect x="0" y="0" width="1460" height="790" fill="white" />
+                  <circle cx="730" cy="378" r="106" fill="#595959" />
+                </mask>
+              </defs>
+
+              {/* Optional thin red reveal ring shrinking 1.7x -> 1.08x Moon radius over 0.7..2.1s */}
+              {hud.scene1RevealProgress > 0.01 && hud.scene1RevealProgress < 0.99 && (
+                <circle
+                  cx="730"
+                  cy="378"
+                  r={104 * (1.7 - 0.62 * (1 - Math.pow(1 - hud.scene1RevealProgress, 2)))}
+                  fill="none"
+                  stroke="#D8382A"
+                  strokeWidth="1"
+                  opacity={(1 - hud.scene1RevealProgress) * 0.75}
+                />
+              )}
+
+              <g mask={hud.scene1RevealProgress > 0.05 ? "url(#scene1-moon-dim)" : undefined}>
               {/* Arc 1 (bottom-left to upper-right) */}
               <path
                 d="M 380 560 C 370 675, 575 720, 810 470 C 920 350, 990 250, 1025 140"
@@ -434,6 +464,7 @@ export function HudLayer({
                   </text>
                 </>
               )}
+              </g>
             </svg>
 
             {/* Bottom-left plot caption right above divider */}

@@ -12,6 +12,8 @@ export interface HudTimelineState {
   scene1Opacity: number;
   /** Scene 1 red orbit arcs draw progress 0..1 */
   scene1OrbitsProgress: number;
+  /** Scene 1 Moon reveal progress 0..1 over 0.7..2.1s */
+  scene1RevealProgress: number;
   /** Scene 2 (task log) visible */
   scene2Visible: boolean;
   /** Elapsed seconds inside Scene 2 (for deterministic row typing/progress) */
@@ -54,6 +56,7 @@ const INITIAL_HUD_STATE: HudTimelineState = {
   t: 0,
   scene1Opacity: 1,
   scene1OrbitsProgress: 0,
+  scene1RevealProgress: 0,
   scene2Visible: false,
   scene2Elapsed: 0,
   taglineChars: 0,
@@ -86,6 +89,7 @@ function computeHudState(t: number): HudTimelineState {
   const scene1Opacity =
     t < 4.0 ? 1 : t < 4.55 ? 1 - lerpWindow(4.0, 4.55) : 0;
   const scene1OrbitsProgress = t < 4.6 ? lerpWindow(0.1, 2.2) : 0;
+  const scene1RevealProgress = t < 4.6 ? lerpWindow(0.7, 2.1) : 0;
 
   // Scene 2: 4.8 - 10.5s
   const scene2Visible = t >= 4.8 && t < 10.5;
@@ -174,6 +178,7 @@ function computeHudState(t: number): HudTimelineState {
     t,
     scene1Opacity,
     scene1OrbitsProgress,
+    scene1RevealProgress,
     scene2Visible,
     scene2Elapsed,
     taglineChars,
@@ -235,10 +240,10 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
     // --- SCENE 1: Orbit schematic (0.0 - 4.6s) ---
     tl.addLabel("scene1", 0);
     tl.to(s, { wireRotY: 0.95, wireRotX: 0.24, duration: 4.4, ease: "none" }, 0);
-    // Moon fades & scales in at wireframe center between 0.7s and 2.1s
+    // Moon fades & scales in at wireframe center between 0.7s and 2.1s (0.88 -> 1.0 of ~35% sphere dia)
     tl.to(
       s,
-      { moonOpacity: 1, moonScale: 0.48, moonY: 0.25, duration: 1.4, ease: "power2.out" },
+      { moonOpacity: 1, moonScale: 0.42, moonY: 0.25, duration: 1.4, ease: "power2.out" },
       0.7
     );
     // Slight slow rotation during Scene 1

@@ -42,9 +42,9 @@ export const INITIAL_SCENE3D_STATE: Scene3DState = {
   wireRotY: -0.35,
   wireRotX: 0.14,
   moonOpacity: 0,
-  moonScale: 0.12,
+  moonScale: 0.37,
   moonX: 0,
-  moonY: 0.22,
+  moonY: 0.25,
   moonZ: 0,
   moonRotY: 0,
   moonTiltZ: -0.14,
@@ -215,9 +215,11 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
         metalness: 0.0,
         transparent: true,
         opacity: 0,
+        depthWrite: true,
       })
     );
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+    moonMesh.renderOrder = 1;
     // Base Y-rotation so near side (u=0.5, lon 0°) faces +Z camera:
     // Mare Tranquillitatis / Serenitatis central, Mare Crisium right, Apollo 17 (20.19N, 30.77E) sunlit.
     const BASE_MOON_Y_ROT = -Math.PI / 2 - 0.18;
@@ -295,24 +297,53 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     const wireRotGroup = new THREE.Group();
     wireRoot.add(wireRotGroup);
 
-    const solidMat = trackMat(
-      new THREE.LineBasicMaterial({ color: 0xd9d9d9, transparent: true, opacity: 0.85 })
+    // Dim front-side wireframe lines to ~35% opacity where they pass over the Moon's disc
+    const moonDiscUniforms = {
+      uMoonCenterPx: { value: new THREE.Vector2(0, 0) },
+      uMoonRadiusPx: { value: 0 },
+      uMoonVis: { value: 0 },
+    };
+    const attachMoonDiscFade = (mat: THREE.LineBasicMaterial | THREE.LineDashedMaterial) => {
+      mat.depthTest = true;
+      mat.depthWrite = false;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uMoonCenterPx = moonDiscUniforms.uMoonCenterPx;
+        shader.uniforms.uMoonRadiusPx = moonDiscUniforms.uMoonRadiusPx;
+        shader.uniforms.uMoonVis = moonDiscUniforms.uMoonVis;
+        shader.fragmentShader =
+          `uniform vec2 uMoonCenterPx;\nuniform float uMoonRadiusPx;\nuniform float uMoonVis;\n` +
+          shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `float dMoon = distance(gl_FragCoord.xy, uMoonCenterPx);
+             float overMoon = (1.0 - smoothstep(uMoonRadiusPx - 2.0, uMoonRadiusPx + 2.0, dMoon)) * uMoonVis;
+             diffuseColor.a *= mix(1.0, 0.35, overMoon);
+             #include <opaque_fragment>`
+          );
+      };
+      return mat;
+    };
+
+    const solidMat = attachMoonDiscFade(
+      trackMat(new THREE.LineBasicMaterial({ color: 0xd9d9d9, transparent: true, opacity: 0.85 }))
     );
-    const dimSolidMat = trackMat(
-      new THREE.LineBasicMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0.65 })
+    const dimSolidMat = attachMoonDiscFade(
+      trackMat(new THREE.LineBasicMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0.65 }))
     );
-    const dashMat = trackMat(
-      new THREE.LineDashedMaterial({
-        color: 0x9a9a9a,
-        dashSize: 0.11,
-        gapSize: 0.09,
-        transparent: true,
-        opacity: 0.7,
-      })
+    const dashMat = attachMoonDiscFade(
+      trackMat(
+        new THREE.LineDashedMaterial({
+          color: 0x9a9a9a,
+          dashSize: 0.11,
+          gapSize: 0.09,
+          transparent: true,
+          opacity: 0.7,
+        })
+      )
     );
 
     // Outer silhouette circle (static facing camera)
     const outerCircle = new THREE.Line(trackGeo(createCircleGeometry(WIRE_RADIUS)), solidMat);
+    outerCircle.renderOrder = 2;
     wireRoot.add(outerCircle);
 
     // Vertical Z-N1 axis
@@ -322,7 +353,9 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
         new THREE.Vector3(0, -WIRE_RADIUS, 0),
       ])
     );
-    wireRoot.add(new THREE.Line(zAxisGeo, solidMat));
+    const zAxisLine = new THREE.Line(zAxisGeo, solidMat);
+    zAxisLine.renderOrder = 2;
+    wireRoot.add(zAxisLine);
 
     // Tilted great circles (rotating in 3D)
     const addRing = (
@@ -336,6 +369,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
       if (dashed) line.computeLineDistances();
       line.rotation.set(rot[0], rot[1], rot[2]);
       line.position.y = yOffset;
+      line.renderOrder = 2;
       wireRotGroup.add(line);
     };
 
@@ -444,6 +478,8 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
 
     // --- Single RAF Render Loop (pauses when tab hidden) ---
     const projVec = new THREE.Vector3();
+    const moonCenterProj = new THREE.Vector3();
+    const moonEdgeProj = new THREE.Vector3();
 
     const renderFrame = () => {
       if (disposed || !renderer) return;
@@ -451,9 +487,21 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
       if (document.hidden) return;
 
       const s = stateRef.current;
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+      const dpr = renderer.getPixelRatio();
 
       camera.position.set(s.camX, s.camY, s.camZ);
       camera.lookAt(s.lookX, s.lookY, 0);
+      camera.updateMatrixWorld();
+
+      // Project Moon screen center & radius for wireframe disc dimming + label culling
+      moonCenterProj.set(s.moonX, s.moonY, s.moonZ).project(camera);
+      moonEdgeProj.set(s.moonX + 1.5 * s.moonScale, s.moonY, s.moonZ).project(camera);
+      const moonScreenX = (moonCenterProj.x * 0.5 + 0.5) * cw;
+      const moonScreenY = (-moonCenterProj.y * 0.5 + 0.5) * ch;
+      const moonEdgeX = (moonEdgeProj.x * 0.5 + 0.5) * cw;
+      const moonRadPx = Math.abs(moonEdgeX - moonScreenX);
 
       // Update Moon
       const showMoon = s.moonOpacity > 0.005;
@@ -481,13 +529,15 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
         solidMat.opacity = 0.85 * s.wireOpacity;
         dimSolidMat.opacity = 0.62 * s.wireOpacity;
         dashMat.opacity = 0.65 * s.wireOpacity;
+        moonDiscUniforms.uMoonCenterPx.value.set(moonScreenX * dpr, (ch - moonScreenY) * dpr);
+        moonDiscUniforms.uMoonRadiusPx.value = moonRadPx * dpr;
+        moonDiscUniforms.uMoonVis.value = showMoon ? s.moonOpacity : 0;
       }
 
       renderer.render(scene, camera);
 
-      // Project 3D wireframe labels to DOM overlay
-      const cw = container.clientWidth;
-      const ch = container.clientHeight;
+      // Project 3D wireframe labels to DOM overlay (cull inside Moon disc +8px; hide center O once Moon appears)
+      const moonPresent = s.moonOpacity > 0.05;
       for (let i = 0; i < SPHERE_LABELS.length; i++) {
         const el = labelElsRef.current[i];
         if (!el) continue;
@@ -510,7 +560,11 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
         const sx = (projVec.x * 0.5 + 0.5) * cw;
         const sy = (-projVec.y * 0.5 + 0.5) * ch;
         el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        el.style.opacity = String(s.wireOpacity * 0.88);
+
+        const hiddenByMoon =
+          moonPresent &&
+          (anchor.text === "O" || Math.hypot(sx - moonScreenX, sy - moonScreenY) < moonRadPx + 8);
+        el.style.opacity = hiddenByMoon ? "0" : String(s.wireOpacity * 0.88);
       }
     };
 
@@ -541,7 +595,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
             ref={(el) => {
               labelElsRef.current[idx] = el;
             }}
-            style={{ opacity: 0, willChange: "transform, opacity" }}
+            style={{ opacity: 0, willChange: "transform, opacity", transition: "opacity 200ms ease" }}
             className="font-mono-tech absolute top-0 left-0 select-none text-[clamp(10px,0.8vw,12px)] tracking-[0.04em] text-[#C9C9C9]"
           >
             {lbl.text}
