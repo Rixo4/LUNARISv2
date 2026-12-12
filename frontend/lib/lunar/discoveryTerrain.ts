@@ -287,7 +287,7 @@ export const DISCOVERY_GLOBE_MATERIAL_GLSL = /* glsl */ `
 uniform sampler2D u_normalMap;
 uniform float u_useNormalMap;
 uniform float u_shadingStrength;
-uniform vec3 u_sunDirWorld;
+uniform vec3 u_sunDirEC;
 uniform float u_altM;
 
 uniform vec3 u_anchorPosEC;
@@ -367,17 +367,19 @@ float disc_craterBand(vec2 localM, float cellSize, vec2 anchorCell, vec2 anchorF
       if (dist > r * 1.38) continue;
 
       float nr = dist / max(r, 0.001);
+      // Subtle organic rim irregularity so synthetic craters never read as perfect circles
+      nr += (disc_vnoise(localM / max(cellSize * 0.22, 1.0) + cid) - 0.5) * 0.12;
       vec2 dir = dist > 0.0001 ? (d / dist) : vec2(0.0, 1.0);
       // Directional shading from the SAME sun vector projected into local ENU plane
       float sunAlign = dot(dir, sun2D);
 
       // Bowl interior: shadowed on sunward inner wall, lit on opposite inner wall
-      float bowlMask = 1.0 - smoothstep(0.62, 1.0, nr);
-      float bowlShade = -sunAlign * bowlMask * smoothstep(0.0, 0.55, nr) * 0.52 - bowlMask * 0.08;
+      float bowlMask = 1.0 - smoothstep(0.60, 1.0, nr);
+      float bowlShade = -sunAlign * bowlMask * smoothstep(0.0, 0.55, nr) * 0.44 - bowlMask * 0.06;
 
-      // Raised crater rim: lit on sun-facing outer slope, slightly darkened on leeward slope
-      float rimProfile = exp(-pow((nr - 1.02) / 0.16, 2.0));
-      float rimShade = sunAlign * rimProfile * 0.34;
+      // Raised crater rim: lit on sun-facing outer wall, slightly darkened on leeward side
+      float rimProfile = exp(-pow((nr - 1.02) / 0.17, 2.0));
+      float rimShade = sunAlign * rimProfile * 0.28;
 
       delta += (bowlShade + rimShade) * mix(0.6, 1.0, r / 0.42);
     }
@@ -387,8 +389,8 @@ float disc_craterBand(vec2 localM, float cellSize, vec2 anchorCell, vec2 anchorF
 
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material m = czm_getDefaultMaterial(materialInput);
-  vec3 nEC = normalize(materialInput.normalEC);
-  vec3 sunEC = normalize(czm_viewRotation * u_sunDirWorld);
+  vec3 nEC = normalize(materialInput.tangentToEyeMatrix[2]);
+  vec3 sunEC = normalize(u_sunDirEC);
 
   vec3 shadedNormal = nEC;
   if (u_useNormalMap > 0.5) {
@@ -398,7 +400,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   }
 
   float ndl = max(dot(shadedNormal, sunEC), 0.0);
-  float illum = mix(1.0, 0.22 + 0.92 * ndl, u_shadingStrength);
+  float illum = mix(1.0, 0.34 + 0.88 * ndl, u_shadingStrength);
 
   // Procedural detail synthesis below 60 km (fades in smoothly, fully on by ~8 km)
   float detailFade = u_detailEnabled * smoothstep(60000.0, 8000.0, u_altM);
@@ -413,34 +415,35 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
     // Project the SAME sun direction into the anchor ENU plane
     vec2 sun2D = normalize(vec2(dot(sunEC, u_anchorEastEC), dot(sunEC, u_anchorNorthEC)) + vec2(1e-5, 0.0));
 
-    // 4-5 octave fractal regolith grain (+/- 8% albedo modulation)
-    vec2 grainCoord = (localM + u_anchorFrac25) / 14.0 + u_anchorCell25 * 1.7857;
-    float grain = (disc_fbm(grainCoord) - 0.5) * 0.16;
+    // 4-5 octave fractal regolith grain (+/- 9% albedo modulation)
+    vec2 grainCoord = (localM + u_anchorFrac25) / 8.5 + u_anchorCell25 * 2.9412;
+    float grain = (disc_fbm(grainCoord) - 0.5) * 0.26;
 
     // 3 crater size bands (~120m, ~25m, ~5m) fading smoothly with altitude
     float w120 = smoothstep(60000.0, 15000.0, u_altM);
     float w25  = smoothstep(22000.0, 5500.0, u_altM);
     float w5   = smoothstep(6500.0, 1600.0, u_altM);
 
-    float c120 = w120 > 0.01 ? disc_craterBand(localM, 120.0, u_anchorCell120, u_anchorFrac120, sun2D, 1.0, 11.0) * w120 : 0.0;
+    float c120 = w120 > 0.01 ? disc_craterBand(localM, 120.0, u_anchorCell120, u_anchorFrac120, sun2D, 0.85, 11.0) * w120 : 0.0;
     float c25  = w25  > 0.01 ? disc_craterBand(localM, 25.0,  u_anchorCell25,  u_anchorFrac25,  sun2D, u_boulderScale, 37.0) * w25 : 0.0;
     float c5   = w5   > 0.01 ? disc_craterBand(localM, 5.0,   u_anchorCell5,   u_anchorFrac5,   sun2D, u_boulderScale, 83.0) * w5 : 0.0;
 
     float contrastBoost = 1.0;
     if (u_statsActive > 0.5 && u_tileRadiusM > 1.0) {
       float distToTile = length(fragPosEC - u_tilePosEC);
-      statsPullW = smoothstep(u_tileRadiusM * 3.2, u_tileRadiusM * 0.85, distToTile) * detailFade;
-      contrastBoost = mix(1.0, clamp(u_tileStdLum / 0.11, 0.7, 1.45), statsPullW);
+      statsPullW = smoothstep(u_tileRadiusM * 4.5, u_tileRadiusM * 0.75, distToTile) * detailFade;
+      contrastBoost = mix(1.0, clamp(u_tileStdLum / 0.11, 0.85, 1.4), statsPullW);
     }
 
-    delta = (grain + (c120 * 0.55 + c25 * 0.42 + c5 * 0.30)) * contrastBoost * detailFade;
+    delta = (grain + (c120 * 0.38 + c25 * 0.42 + c5 * 0.40)) * contrastBoost * detailFade;
   }
 
   // Combine global illumination, procedural detail, and local tile statistics matching
   float lumScale = illum * (1.0 + delta);
   if (statsPullW > 0.001) {
-    float targetRatio = clamp(u_tileMeanLum / max(u_baseMeanLum, 0.08), 0.35, 1.85);
-    lumScale *= mix(1.0, targetRatio, statsPullW * 0.82);
+    float effectiveBase = max(u_baseMeanLum * illum, 0.12);
+    float targetRatio = clamp(u_tileMeanLum / effectiveBase, 0.65, 1.28);
+    lumScale *= mix(1.0, targetRatio, statsPullW * 0.78);
   }
 
   if (lumScale < 1.0) {
@@ -726,28 +729,29 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float dy = min(st.y, 1.0 - st.y) * u_aspect.y;
   float distToEdge = min(dx, dy);
 
-  // Irregular low-frequency noise warp (~15% of feather band) so edge never reads as a straight rectangle
-  float featherF = 0.10;
-  float nWarp = (tile_fbm2(st * 4.8 + vec2(u_seed, u_seed * 1.37)) - 0.5) * (featherF * 0.30);
+  // Irregular low-frequency noise warp (~15-20% of feather band) so edge never reads as a straight rectangle
+  float featherF = 0.14;
+  float nWarp = (tile_fbm2(st * 5.2 + vec2(u_seed, u_seed * 1.37)) - 0.5) * (featherF * 0.55);
   float warpedDist = distToEdge + nWarp;
   float edgeAlpha = smoothstep(0.0, featherF, warpedDist);
 
-  // Soft corner rounding
+  // Soft organic corner attenuation
   vec2 centered = (st - 0.5) * 2.0;
-  float cornerR = length(pow(abs(centered), vec2(2.6)));
-  edgeAlpha *= 1.0 - smoothstep(0.92, 1.12, cornerR);
+  float cornerR = length(pow(abs(centered), vec2(2.2))) + nWarp * 1.2;
+  edgeAlpha *= 1.0 - smoothstep(0.84, 1.08, cornerR);
 
-  // Photometric match: match border ring luminance to base mu_b while preserving internal contrast
+  // Photometric match: match border ring luminance to the locally-matched base surround while preserving interior contrast
   float rawLum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   float safeBorder = max(u_tileBorderLum, 0.05);
-  float targetLum = clamp(u_baseMeanLum, 0.12, 0.72);
-  float ratio = clamp(targetLum / safeBorder, 0.55, 2.2);
-  // Subtle gamma + gain keeps interior crater contrast crisp while border aligns with base
-  float gammaExp = clamp(log(targetLum) / log(safeBorder), 0.72, 1.35);
+  // Surround within 1x radius is pulled ~92% toward u_tileMeanLum; align tile border to that exact surround tone
+  float surroundLum = mix(u_baseMeanLum * 0.78, u_tileMeanLum, 0.85);
+  float targetLum = clamp(surroundLum, 0.14, 0.65);
+  float ratio = clamp(targetLum / safeBorder, 0.65, 1.75);
+  float gammaExp = clamp(log(targetLum) / log(safeBorder), 0.78, 1.28);
   float matchedLum = mix(pow(max(rawLum, 1e-4), gammaExp), rawLum * ratio, 0.45);
   // Preserve full interior micro-contrast relative to tile mean
   float detailDelta = (rawLum - u_tileMeanLum) * mix(0.85, 1.05, edgeAlpha);
-  float finalLum = clamp(matchedLum + detailDelta * 0.15, 0.02, 0.96);
+  float finalLum = clamp(matchedLum + detailDelta * 0.12, 0.02, 0.96);
 
   // Grayscale-tinted to the base's local hue
   vec3 tileRgb = vec3(finalLum) * u_baseHueRgb;

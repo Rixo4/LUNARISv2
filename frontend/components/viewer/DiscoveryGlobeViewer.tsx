@@ -305,7 +305,7 @@ export default function DiscoveryGlobeViewer({
               u_normalMap: TIER2_NORMAL_4K,
               u_useNormalMap: 0.0,
               u_shadingStrength: 1.0,
-              u_sunDirWorld: sunDirWorld,
+              u_sunDirEC: new Cesium.Cartesian3(0.5, 0.4, 0.75),
               u_altM: 4_200_000.0,
               u_anchorPosEC: new Cesium.Cartesian3(0, 0, 0),
               u_anchorEastEC: new Cesium.Cartesian3(1, 0, 0),
@@ -349,6 +349,7 @@ export default function DiscoveryGlobeViewer({
         const scratchEastEC = new Cesium.Cartesian3();
         const scratchNorthEC = new Cesium.Cartesian3();
         const scratchTileEC = new Cesium.Cartesian3();
+        const scratchSunEC = new Cesium.Cartesian3();
         const scratchEnu = new Cesium.Matrix4();
         let lastAnchorKey = "";
         let cachedAnchorWorld = new Cesium.Cartesian3();
@@ -357,6 +358,11 @@ export default function DiscoveryGlobeViewer({
 
         const removePreRender = viewer.scene.preRender.addEventListener(() => {
           if (viewer.isDestroyed()) return;
+          const viewMat = viewer.camera.viewMatrix;
+          Cesium.Matrix4.multiplyByPointAsVector(viewMat, sunDirWorld, scratchSunEC);
+          Cesium.Cartesian3.normalize(scratchSunEC, scratchSunEC);
+          surfaceMaterial.uniforms.u_sunDirEC = Cesium.Cartesian3.clone(scratchSunEC);
+
           const carto = Cesium.Ellipsoid.MOON.cartesianToCartographic(viewer.camera.position);
           if (!carto) return;
           const altM = Math.max(10, carto.height);
@@ -396,7 +402,6 @@ export default function DiscoveryGlobeViewer({
               surfaceMaterial.uniforms.u_anchorFrac5 = new Cesium.Cartesian2(split.b5.frac[0], split.b5.frac[1]);
             }
 
-            const viewMat = viewer.camera.viewMatrix;
             Cesium.Matrix4.multiplyByPoint(viewMat, cachedAnchorWorld, scratchAnchorEC);
             Cesium.Matrix4.multiplyByPointAsVector(viewMat, cachedEastWorld, scratchEastEC);
             Cesium.Matrix4.multiplyByPointAsVector(viewMat, cachedNorthWorld, scratchNorthEC);
