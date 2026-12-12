@@ -301,6 +301,7 @@ uniform vec2 u_anchorCell5;
 uniform vec2 u_anchorFrac5;
 
 uniform float u_detailEnabled;
+uniform float u_suppressDimples;
 uniform float u_boulderScale;
 uniform float u_statsActive;
 uniform vec3 u_tilePosEC;
@@ -402,8 +403,8 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float ndl = max(dot(shadedNormal, sunEC), 0.0);
   float illum = mix(1.0, 0.34 + 0.88 * ndl, u_shadingStrength);
 
-  // Procedural detail synthesis below 60 km (fades in smoothly, fully on by ~8 km)
-  float detailFade = u_detailEnabled * smoothstep(60000.0, 8000.0, u_altM);
+  // Procedural detail synthesis below 60 km (suppressed when Round-2 worker context patch is active)
+  float detailFade = u_detailEnabled * (1.0 - u_suppressDimples) * smoothstep(60000.0, 8000.0, u_altM);
   float delta = 0.0;
   float statsPullW = 0.0;
 
@@ -566,15 +567,16 @@ export function resolveFootprintCorners(reg: SpatialRegistrationMetadata): Resol
 }
 
 /**
- * Build a 16x16 tessellated quad mesh draped on Ellipsoid.MOON at radius * (1 + 1e-5).
+ * Build a 16x16 tessellated quad mesh draped on Ellipsoid.MOON at radius * (1 + 1e-5) + extraHeightM.
  */
 export function buildDrapedTileGeometry(
   Cesium: typeof CesiumNS,
   corners: [[number, number], [number, number], [number, number], [number, number]],
-  segments = 16
+  segments = 16,
+  extraHeightM = 0
 ): CesiumNS.Geometry {
   const [sw, se, ne, nw] = corners;
-  const heightM = LUNAR_RADIUS_M * 1e-5; // ~17.37 m above lunar reference sphere
+  const heightM = LUNAR_RADIUS_M * 1e-5 + extraHeightM; // ~17.37 m above lunar reference sphere
   const vertsPerSide = segments + 1;
   const positions = new Float64Array(vertsPerSide * vertsPerSide * 3);
   const sts = new Float32Array(vertsPerSide * vertsPerSide * 2);
@@ -763,6 +765,93 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
 
   m.diffuse = outRgb;
   m.alpha = clamp(outAlpha, 0.0, 1.0);
+  return m;
+}
+`;
+
+/** Scale 4 footprint corners [SW, SE, NE, NW] around their centroid by `scale` while preserving rotation. */
+export function scaleFootprintCorners(
+  corners: [[number, number], [number, number], [number, number], [number, number]],
+  scale: number
+): [[number, number], [number, number], [number, number], [number, number]] {
+  const cx = (corners[0][0] + corners[1][0] + corners[2][0] + corners[3][0]) * 0.25;
+  const cy = (corners[0][1] + corners[1][1] + corners[2][1] + corners[3][1]) * 0.25;
+  const s = (pt: [number, number]): [number, number] => [
+    cx + (pt[0] - cx) * scale,
+    Math.max(-89.5, Math.min(89.5, cy + (pt[1] - cy) * scale)),
+  ];
+  return [s(corners[0]), s(corners[1]), s(corners[2]), s(corners[3])];
+}
+
+/** Compute approximate metric width & height of a 4-corner footprint on Ellipsoid.MOON. */
+export function computeFootprintSpanMeters(
+  corners: [[number, number], [number, number], [number, number], [number, number]],
+  centerLatDeg: number
+): { widthM: number; heightM: number } {
+  const cosLat = Math.max(0.15, Math.cos((centerLatDeg * Math.PI) / 180));
+  const mPerDegLat = (Math.PI * LUNAR_RADIUS_M) / 180;
+  const mPerDegLon = mPerDegLat * cosLat;
+  const widthM = Math.hypot(
+    (corners[1][0] - corners[0][0]) * mPerDegLon,
+    (corners[1][1] - corners[0][1]) * mPerDegLat
+  );
+  const heightM = Math.hypot(
+    (corners[3][0] - corners[0][0]) * mPerDegLon,
+    (corners[3][1] - corners[0][1]) * mPerDegLat
+  );
+  return { widthM: Math.max(30, widthM), heightM: Math.max(30, heightM) };
+}
+
+/**
+ * GLSL material for draped worker-baked context patches (inner 3x Laplacian-blended tile + outer 8x surround).
+ * Softly feathers the outer edge radially into the underlying real Tier 1/2 base map across altitude smoothsteps.
+ */
+export const DISCOVERY_CONTEXT_PATCH_MATERIAL_GLSL = /* glsl */ `
+uniform sampler2D u_image;
+uniform float u_altM;
+uniform float u_layerOpacity;
+uniform float u_fadeStartM;
+uniform float u_fadeEndM;
+uniform float u_featherInner;
+uniform float u_seed;
+
+float ctx_hash(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
+  return fract(p.x * p.y);
+}
+
+float ctx_vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(ctx_hash(i), ctx_hash(i + vec2(1.0, 0.0)), f.x),
+    mix(ctx_hash(i + vec2(0.0, 1.0)), ctx_hash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+
+czm_material czm_getMaterial(czm_materialInput materialInput) {
+  czm_material m = czm_getDefaultMaterial(materialInput);
+  float altFade = smoothstep(u_fadeStartM, u_fadeEndM, u_altM);
+  if (altFade <= 0.001) {
+    m.diffuse = vec3(0.0);
+    m.alpha = 0.0;
+    return m;
+  }
+
+  vec2 st = materialInput.st;
+  vec4 tex = texture(u_image, st);
+
+  // Smooth noise-warped radial outer fade so the context patch dissolves invisibly into the real base map
+  vec2 c = (st - 0.5) * 2.0;
+  float r = length(c);
+  float n = (ctx_vnoise(st * 4.2 + vec2(u_seed, u_seed * 1.3)) - 0.5) * 0.10;
+  float radialAlpha = 1.0 - smoothstep(u_featherInner, 0.98, r + n);
+
+  m.diffuse = tex.rgb;
+  m.alpha = clamp(tex.a * radialAlpha * altFade * u_layerOpacity, 0.0, 1.0);
   return m;
 }
 `;

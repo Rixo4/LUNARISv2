@@ -691,6 +691,123 @@ function shadeHeightToRgba(
   return { rgba, lum: lumOut };
 }
 
+/**
+ * 4-band Laplacian pyramid blend of the real tile into the synthetic inner context patch.
+ * Low frequencies blend over ~40% of footprint width; high frequencies over ~6% with a
+ * noise-warped irregular contour. Interior of the real tile stays 100% true pixel data.
+ */
+function laplacianMultibandBlend(
+  synthLum: Float32Array,
+  tileLum: Float32Array,
+  tileW: number,
+  tileH: number,
+  innerSize: number,
+  innerScale: number,
+  hueRgb: [number, number, number],
+  seed: number
+): Uint8ClampedArray {
+  const n = innerSize * innerSize;
+  const tileFull = new Float32Array(n);
+  const mask0 = new Float32Array(n);
+
+  // Real tile occupies the central [0.5 - halfFrac .. 0.5 + halfFrac] of the inner patch
+  const halfFrac = 0.5 / innerScale;
+  const startPx = (0.5 - halfFrac) * innerSize;
+  const spanPx = (2 * halfFrac) * innerSize;
+  const invSpan = 1 / Math.max(1, spanPx);
+
+  // Fill tileFull by bilinearly sampling the real tile inside its box and clamping border outward
+  // so coarse Gaussian blurs never bleed zeros across the seam.
+  for (let py = 0; py < innerSize; py++) {
+    const vRaw = (py - startPx) * invSpan;
+    const vClamped = Math.max(0, Math.min(1, vRaw));
+    const ty = vClamped * (tileH - 1);
+    const ty0 = Math.floor(ty);
+    const ty1 = Math.min(tileH - 1, ty0 + 1);
+    const fy = ty - ty0;
+
+    const row = py * innerSize;
+    for (let px = 0; px < innerSize; px++) {
+      const uRaw = (px - startPx) * invSpan;
+      const uClamped = Math.max(0, Math.min(1, uRaw));
+      const tx = uClamped * (tileW - 1);
+      const tx0 = Math.floor(tx);
+      const tx1 = Math.min(tileW - 1, tx0 + 1);
+      const fx = tx - tx0;
+
+      const s00 = tileLum[ty0 * tileW + tx0];
+      const s10 = tileLum[ty0 * tileW + tx1];
+      const s01 = tileLum[ty1 * tileW + tx0];
+      const s11 = tileLum[ty1 * tileW + tx1];
+      const val = s00 * (1 - fx) * (1 - fy) + s10 * fx * (1 - fy) + s01 * (1 - fx) * fy + s11 * fx * fy;
+      tileFull[row + px] = val;
+
+      // Noise-warped irregular footprint mask (never a straight rectangle)
+      const warp = (valueNoise2D(uRaw * 5.5 + 3.1, vRaw * 5.5 + 7.4, seed ^ 0x45d9f3b) - 0.5) * 0.085;
+      const du = Math.min(uRaw, 1 - uRaw) + warp;
+      const dv = Math.min(vRaw, 1 - vRaw) + warp;
+      const dEdge = Math.min(du, dv);
+      // Slight corner rounding
+      const cx = (uRaw - 0.5) * 2;
+      const cy = (vRaw - 0.5) * 2;
+      const corner = Math.pow(Math.abs(cx), 3.0) + Math.pow(Math.abs(cy), 3.0);
+      mask0[row + px] = dEdge > 0.025 && corner < 1.05 ? 1.0 : 0.0;
+    }
+  }
+
+  // 4-band radii relative to tile footprint width in inner patch pixels:
+  // r0 (~3% radius -> ~6% feather) for high freq, r1 (~10%) mid, r2 (~22% radius -> ~40% feather) low freq
+  const r0 = Math.max(2, Math.round(spanPx * 0.028));
+  const r1 = Math.max(5, Math.round(spanPx * 0.095));
+  const r2 = Math.max(12, Math.round(spanPx * 0.21));
+
+  const tG1 = gaussianApproxBlur(tileFull, innerSize, innerSize, r0);
+  const tG2 = gaussianApproxBlur(tG1, innerSize, innerSize, r1);
+  const tG3 = gaussianApproxBlur(tG2, innerSize, innerSize, r2);
+
+  const sG1 = gaussianApproxBlur(synthLum, innerSize, innerSize, r0);
+  const sG2 = gaussianApproxBlur(sG1, innerSize, innerSize, r1);
+  const sG3 = gaussianApproxBlur(sG2, innerSize, innerSize, r2);
+
+  const m0 = gaussianApproxBlur(mask0, innerSize, innerSize, r0);
+  const m1 = gaussianApproxBlur(m0, innerSize, innerSize, r1);
+  const m2 = gaussianApproxBlur(m1, innerSize, innerSize, r2);
+
+  const rgba = new Uint8ClampedArray(n * 4);
+  for (let i = 0; i < n; i++) {
+    const tL0 = tileFull[i] - tG1[i];
+    const tL1 = tG1[i] - tG2[i];
+    const tL2 = tG2[i] - tG3[i];
+    const tL3 = tG3[i];
+
+    const sL0 = synthLum[i] - sG1[i];
+    const sL1 = sG1[i] - sG2[i];
+    const sL2 = sG2[i] - sG3[i];
+    const sL3 = sG3[i];
+
+    const w0 = m0[i];
+    const w1 = m1[i];
+    const w2 = m2[i];
+
+    const lum = Math.max(
+      0.015,
+      Math.min(
+        0.97,
+        (tL0 * w0 + sL0 * (1 - w0)) +
+          (tL1 * w1 + sL1 * (1 - w1)) +
+          (tL2 * w2 + sL2 * (1 - w2)) +
+          (tL3 * w2 + sL3 * (1 - w2))
+      )
+    );
+    const idx = i * 4;
+    rgba[idx] = Math.round(Math.min(255, lum * hueRgb[0] * 255));
+    rgba[idx + 1] = Math.round(Math.min(255, lum * hueRgb[1] * 255));
+    rgba[idx + 2] = Math.round(Math.min(255, lum * hueRgb[2] * 255));
+    rgba[idx + 3] = 255;
+  }
+  return rgba;
+}
+
 export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResult {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const seed = hashString32(req.imageId);
@@ -700,7 +817,7 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
   const outerScale = req.outerScale ?? 8.0;
 
   const tileRgba = new Uint8ClampedArray(req.tileRgba);
-  const { stats } = estimateTileSpectrum(tileRgba, req.tileWidthPx, req.tileHeightPx);
+  const { lum: tileLum, stats } = estimateTileSpectrum(tileRgba, req.tileWidthPx, req.tileHeightPx);
 
   const footSpanM = Math.max(req.tileWidthM, req.tileHeightM, 80);
   const innerSpanM = footSpanM * innerScale;
@@ -745,10 +862,22 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
     outerSpanM / outerSize,
     req.sunAzimuthDeg,
     req.sunIncidenceDeg,
-    stats.borderMean * 0.65 + req.baseMeanLum * 0.35,
+    stats.borderMean * 0.72 + req.baseMeanLum * 0.28,
     stats.std * 0.92,
     req.baseHueRgb,
     seed ^ 0x9e3779b9
+  );
+
+  // Laplacian multiband blend of the real tile directly into the inner context patch
+  const blendedInnerRgba = laplacianMultibandBlend(
+    innerShaded.lum,
+    tileLum,
+    req.tileWidthPx,
+    req.tileHeightPx,
+    innerSize,
+    innerScale,
+    req.baseHueRgb,
+    seed
   );
 
   const bakeMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0;
@@ -759,7 +888,7 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
     outerSize,
     innerScale,
     outerScale,
-    innerRgba: innerShaded.rgba.buffer as ArrayBuffer,
+    innerRgba: blendedInnerRgba.buffer as ArrayBuffer,
     outerRgba: outerShaded.rgba.buffer as ArrayBuffer,
     spectralSlope: stats.spectralSlope,
     bakeMs,
