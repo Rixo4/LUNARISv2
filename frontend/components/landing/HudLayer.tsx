@@ -98,7 +98,7 @@ function sampleOrbitPath(d: string, tRaw: number): { x: number; y: number } {
  * procedural 6-wheel rover. Pure function of timeline time `t` (scrub-safe).
  */
 function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: number }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const ctxRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -108,8 +108,17 @@ function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: num
   } | null>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    // Create a fresh <canvas> per mount so forceContextLoss() on unmount never
+    // poisons React StrictMode's remount on the same DOM node.
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    container.appendChild(canvas);
+
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -119,6 +128,7 @@ function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: num
         powerPreference: "low-power",
       });
     } catch {
+      canvas.remove();
       return;
     }
 
@@ -151,6 +161,7 @@ function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: num
       rig.dispose();
       renderer?.dispose();
       renderer?.forceContextLoss();
+      canvas.remove();
     };
   }, []);
 
@@ -161,15 +172,7 @@ function RoverCardCanvas({ timeSec, edgeFade }: { timeSec: number; edgeFade: num
     c.renderer.render(c.scene, c.camera);
   }, [timeSec, edgeFade]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      width={194}
-      height={114}
-      className="block h-full w-full"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={containerRef} className="h-full w-full" aria-hidden="true" />;
 }
 
 const SCENE1_Y_TICKS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6];
@@ -765,86 +768,88 @@ export function HudLayer({
             </aside>
           )}
 
-          {/* Red Elliptical Orbit + Traveling Dot + 1px Red Callout Card */}
+          {/* Red Elliptical Orbit + Traveling Dot + 1px Red Callout Card.
+              The orbiting red dot stays as it is: a rover does not orbit;
+              the card shows the rover that the mission carried. */}
           {hud.eventOrbitProgress > 0.01 && (
-            <svg
-              viewBox="0 0 1536 1096"
-              preserveAspectRatio="xMidYMid meet"
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-              aria-hidden="true"
-            >
-              <defs>
-                <marker
-                  id="lunaris-red-arrow"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
+              <div className="relative aspect-[1536/1096] max-h-full max-w-full w-full">
+                <svg
+                  viewBox="0 0 1536 1096"
+                  preserveAspectRatio="xMidYMid meet"
+                  className="absolute inset-0 h-full w-full"
+                  aria-hidden="true"
                 >
-                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#D8382A" />
-                </marker>
-              </defs>
-
-              {/* Illustrative elliptical orbit path passing in front of the Moon */}
-              <path
-                d={activeEvent.orbitPath}
-                fill="none"
-                stroke="#D8382A"
-                strokeWidth="1.35"
-                pathLength={1}
-                strokeDasharray="1"
-                strokeDashoffset={1 - hud.eventOrbitProgress}
-                markerEnd={hud.eventOrbitProgress > 0.92 ? "url(#lunaris-red-arrow)" : undefined}
-              />
-
-              {/* Orbit origin dot */}
-              <circle
-                cx={Number(activeEvent.orbitPath.match(/-?\d+(\.\d+)?/g)?.[0] ?? 1205)}
-                cy={Number(activeEvent.orbitPath.match(/-?\d+(\.\d+)?/g)?.[1] ?? 385)}
-                r="3.2"
-                fill="#D8382A"
-              />
-
-              {/* Traveling solid red dot + 1px red callout card.
-                  The orbiting red dot stays as it is: a rover does not orbit;
-                  the card shows the rover that the mission carried. */}
-              {hud.eventCardOpacity > 0.01 && (
-                <g opacity={hud.eventCardOpacity}>
-                  <circle cx={dotPos.x} cy={dotPos.y} r="4.5" fill="#D8382A" />
-                  <g transform={`translate(${(dotPos.x + 6).toFixed(1)}, ${(dotPos.y + 18).toFixed(1)})`}>
-                    <rect
-                      x="0"
-                      y="0"
-                      width="202"
-                      height="148"
-                      fill="#000000"
-                      stroke="#D8382A"
-                      strokeWidth="1.2"
-                    />
-                    <foreignObject x="4" y="4" width="194" height="114">
-                      <div className="flex h-full w-full items-center justify-center overflow-hidden bg-black">
-                        <RoverCardCanvas
-                          timeSec={hud.t}
-                          edgeFade={hud.eventCardOpacity}
-                        />
-                      </div>
-                    </foreignObject>
-                    <text
-                      x="10"
-                      y="137"
-                      fill="#D8382A"
-                      fontSize="12"
-                      letterSpacing="0.06em"
-                      fontFamily="var(--font-mono)"
+                  <defs>
+                    <marker
+                      id="lunaris-red-arrow"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="6"
+                      markerHeight="6"
+                      orient="auto-start-reverse"
                     >
+                      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#D8382A" />
+                    </marker>
+                  </defs>
+
+                  {/* Illustrative elliptical orbit path passing in front of the Moon */}
+                  <path
+                    d={activeEvent.orbitPath}
+                    fill="none"
+                    stroke="#D8382A"
+                    strokeWidth="1.35"
+                    pathLength={1}
+                    strokeDasharray="1"
+                    strokeDashoffset={1 - hud.eventOrbitProgress}
+                    markerEnd={hud.eventOrbitProgress > 0.92 ? "url(#lunaris-red-arrow)" : undefined}
+                  />
+
+                  {/* Orbit origin dot */}
+                  <circle
+                    cx={Number(activeEvent.orbitPath.match(/-?\d+(\.\d+)?/g)?.[0] ?? 1205)}
+                    cy={Number(activeEvent.orbitPath.match(/-?\d+(\.\d+)?/g)?.[1] ?? 385)}
+                    r="3.2"
+                    fill="#D8382A"
+                  />
+
+                  {hud.eventCardOpacity > 0.01 && (
+                    <circle
+                      cx={dotPos.x}
+                      cy={dotPos.y}
+                      r="4.5"
+                      fill="#D8382A"
+                      opacity={hud.eventCardOpacity}
+                    />
+                  )}
+                </svg>
+
+                {/* Native HTML callout card (WebGL canvas outside SVG foreignObject so Chromium composites it cleanly) */}
+                {hud.eventCardOpacity > 0.01 && (
+                  <div
+                    style={{
+                      opacity: hud.eventCardOpacity,
+                      left: `${((dotPos.x + 6) / 1536) * 100}%`,
+                      top: `${((dotPos.y + 18) / 1096) * 100}%`,
+                      width: `${(202 / 1536) * 100}%`,
+                      height: `${(148 / 1096) * 100}%`,
+                    }}
+                    className="absolute flex flex-col justify-between border border-[#D8382A] bg-black p-[3px]"
+                  >
+                    <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+                      <RoverCardCanvas timeSec={hud.t} edgeFade={hud.eventCardOpacity} />
+                    </div>
+                    <div className="px-1.5 pt-0.5 pb-0.5 text-[clamp(11px,0.78vw,12px)] leading-none tracking-[0.06em] text-[#D8382A]">
                       {cardLabelText}
-                    </text>
-                  </g>
-                </g>
-              )}
-            </svg>
+                      {cardLabelText.length > 0 && cardLabelText.length < activeEvent.objectLabel.length && (
+                        <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#D8382A]" />
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {/* Bottom Strip: MAPPED BOULDERS + TIME REFERENCE + Sparkline */}
