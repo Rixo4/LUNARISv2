@@ -35,6 +35,13 @@ import {
   type RegisteredDiscoveryRecord,
   type UnregisteredDatasetRecord,
 } from "@/lib/lunar/discoveryLocalization";
+import {
+  buildIllustrativePlacement,
+  resolveDisplayPlacement,
+  type DisplayPlacementResult,
+  type PlacementTier,
+  type UnlocatedAtlasInput,
+} from "@/lib/lunar/discoveryPlacement";
 import { formatLunarLonLat } from "@/lib/utilities/format";
 import { useDiscoveryStore } from "@/stores/discoveryStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -137,6 +144,10 @@ export default function DiscoveryMoonPage() {
 
   const [inspectedCoord, setInspectedCoord] = useState<{ lonDeg: number; latDeg: number } | null>(null);
   const [baseSource, setBaseSource] = useState<string>("Offline relief (NASA SVS)");
+  // Display-only placements for unlocated images (never written to discoveryStore or exports)
+  const [unlocatedPlacements, setUnlocatedPlacements] = useState<DisplayPlacementResult[]>([]);
+  const [unlocatedVisibility, setUnlocatedVisibility] = useState<Record<string, boolean>>({});
+  const [unlocatedPreviewOk, setUnlocatedPreviewOk] = useState<Record<string, boolean>>({});
   const [cameraCommand, setCameraCommand] = useState<{
     kind: "reset" | "zoom_in" | "zoom_out";
     seq: number;
@@ -259,11 +270,126 @@ export default function DiscoveryMoonPage() {
     return registeredDiscoveries[0]?.id ?? null;
   }, [activeAnalysisId, activeDatasetId, registeredDiscoveries]);
 
-  const selectedRecord = currentImageOnly
-    ? registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ?? null
-    : registeredDiscoveries.find((d) => d.id === selectedDiscoveryId) ??
-      registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ??
+  // Resolve display-only placements (ODE catalog lookup -> deterministic illustrative) for all unlocated images
+  useEffect(() => {
+    const rawUnlocated: UnlocatedAtlasInput[] = (atlasStats?.unregistered_images ?? []).map((u) => ({
+      datasetId: u.dataset_id,
+      name: u.name,
+      analysisId: u.analysis_id,
+      widthPx: u.width_px,
+      heightPx: u.height_px,
+      createdUtc: u.created_utc,
+      previewUrl: `${DEFAULT_BACKEND_URL}/v1/datasets/${encodeURIComponent(u.dataset_id)}/preview?max_dim=1024`,
+    }));
+
+    // Fall back to unregisteredQueue if atlasStats hasn't loaded yet
+    const inputs: UnlocatedAtlasInput[] =
+      rawUnlocated.length > 0
+        ? rawUnlocated
+        : unregisteredQueue.map((u) => ({
+            datasetId: u.datasetId,
+            name: u.name,
+            analysisId: null,
+            widthPx: u.widthPx,
+            heightPx: u.heightPx,
+            createdUtc: u.createdUtc,
+            previewUrl: `${DEFAULT_BACKEND_URL}/v1/datasets/${encodeURIComponent(u.datasetId)}/preview?max_dim=1024`,
+          }));
+
+    if (inputs.length === 0) {
+      setUnlocatedPlacements([]);
+      return;
+    }
+
+    let cancelled = false;
+    // Set immediate deterministic illustrative placements so items appear without blocking
+    const initial = inputs.map((item, idx) =>
+      buildIllustrativePlacement(item, registeredDiscoveries, idx)
+    );
+    setUnlocatedPlacements(initial);
+
+    // Upgrade any M######### LROC NAC items via NASA PDS ODE catalog lookup (cached in IndexedDB)
+    void Promise.all(
+      inputs.map((item, idx) => resolveDisplayPlacement(item, registeredDiscoveries, idx))
+    ).then((resolved) => {
+      if (!cancelled) setUnlocatedPlacements(resolved);
+    });
+
+    // Verify preview pixel availability for unlocated items (no tile on globe if pixel data missing)
+    for (const item of inputs) {
+      if (!item.previewUrl) {
+        setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: false }));
+        continue;
+      }
+      void fetch(item.previewUrl, { method: "HEAD" })
+        .then((r) => {
+          if (!cancelled) {
+            setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: r.ok }));
+          }
+        })
+        .catch(() => {
+          // Fallback GET check in case HEAD is unsupported by a proxy
+          if (!cancelled) {
+            setUnlocatedPreviewOk((prev) =>
+              prev[item.datasetId] !== undefined ? prev : { ...prev, [item.datasetId]: true }
+            );
+          }
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [atlasStats, unregisteredQueue, registeredDiscoveries]);
+
+  const PLACEMENT_TOOLTIP =
+    "Exact lunar location not indexed; shown at an illustrative position for visualization. Not used in measurements or exports.";
+
+  // Combined display-only list for globe rendering & Discovery History (never mutates discoveryStore)
+  const displayItems = useMemo(() => {
+    const out: Array<{
+      record: RegisteredDiscoveryRecord;
+      placementTier: PlacementTier;
+      hasPreview: boolean;
+    }> = registeredDiscoveries.map((rec) => ({
+      record: rec,
+      placementTier: "registered",
+      hasPreview: Boolean(rec.previewUrl),
+    }));
+
+    for (const p of unlocatedPlacements) {
+      const hasPrev = unlocatedPreviewOk[p.record.datasetId] !== false && Boolean(p.record.previewUrl);
+      const vis = unlocatedVisibility[p.record.id] ?? true;
+      out.push({
+        record: { ...p.record, visible: vis && hasPrev, previewUrl: hasPrev ? p.record.previewUrl : null },
+        placementTier: p.placementTier,
+        hasPreview: hasPrev,
+      });
+    }
+    return out;
+  }, [registeredDiscoveries, unlocatedPlacements, unlocatedVisibility, unlocatedPreviewOk]);
+
+  const allGlobeDiscoveries = useMemo(
+    () => displayItems.filter((item) => item.hasPreview).map((item) => item.record),
+    [displayItems]
+  );
+
+  const placementById = useMemo(() => {
+    const map: Record<string, PlacementTier> = {};
+    for (const item of displayItems) {
+      map[item.record.id] = item.placementTier;
+    }
+    return map;
+  }, [displayItems]);
+
+  const selectedDisplayItem = currentImageOnly
+    ? displayItems.find((d) => d.record.id === currentDiscoveryId) ?? null
+    : displayItems.find((d) => d.record.id === selectedDiscoveryId) ??
+      displayItems.find((d) => d.record.id === currentDiscoveryId) ??
+      displayItems[0] ??
       null;
+  const selectedRecord = selectedDisplayItem?.record ?? null;
+  const selectedPlacementTier: PlacementTier = selectedDisplayItem?.placementTier ?? "registered";
 
   const intelligence = selectedRecord
     ? (intelligenceByDataset[selectedRecord.datasetId] ?? null)
@@ -336,23 +462,25 @@ export default function DiscoveryMoonPage() {
   };
 
   const qLower = searchQuery.trim().toLowerCase();
-  const filteredRegistered = useMemo(
+  const filteredDisplayItems = useMemo(
     () =>
-      registeredDiscoveries.filter((rec) => {
+      displayItems.filter((item) => {
         if (!qLower) return true;
         return (
-          rec.datasetName.toLowerCase().includes(qLower) ||
-          rec.datasetId.toLowerCase().includes(qLower)
+          item.record.datasetName.toLowerCase().includes(qLower) ||
+          item.record.datasetId.toLowerCase().includes(qLower)
         );
       }),
-    [registeredDiscoveries, qLower]
+    [displayItems, qLower]
   );
 
-  // Unlocated analyzed images (explicitly rejected or awaiting localization)
-  const unlocatedAnalyzed = useMemo(
-    () => unregisteredQueue.filter((u) => u.localizationStatus === "failed"),
-    [unregisteredQueue]
-  );
+  const handleToggleItemVisibility = (id: string, tier: PlacementTier) => {
+    if (tier === "registered") {
+      toggleDiscoveryVisibility(id);
+    } else {
+      setUnlocatedVisibility((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+    }
+  };
 
   const content = (
     <div
@@ -363,10 +491,11 @@ export default function DiscoveryMoonPage() {
       }
     >
       <DiscoveryDynamicHost
-        discoveries={registeredDiscoveries}
+        discoveries={allGlobeDiscoveries}
         selectedDiscoveryId={selectedRecord?.id ?? null}
         currentDiscoveryId={currentDiscoveryId}
         currentImageOnly={currentImageOnly}
+        placementById={placementById}
         blendingMode={blendingMode}
         showFootprints={showFootprints}
         intelligence={intelligence}
@@ -381,8 +510,8 @@ export default function DiscoveryMoonPage() {
         onBaseSourceChange={setBaseSource}
         onInspectCoordinate={setInspectedCoord}
         onSelectDiscovery={(id) => {
-          const rec = registeredDiscoveries.find((d) => d.id === id);
-          if (rec) handleSelectAndFly(rec);
+          const hit = displayItems.find((d) => d.record.id === id);
+          if (hit) handleSelectAndFly(hit.record);
         }}
       />
 
@@ -657,9 +786,11 @@ export default function DiscoveryMoonPage() {
             {selectedRecord && (
               <div
                 className={`rounded-lg border p-2.5 space-y-2 ${
-                  selectedRecord.id === currentDiscoveryId
-                    ? "border-cyan-400/50 bg-cyan-950/25"
-                    : "border-amber-400/40 bg-amber-950/20"
+                  selectedPlacementTier !== "registered"
+                    ? "border-[var(--border-strong)] bg-[var(--bg-surface)]/80"
+                    : selectedRecord.id === currentDiscoveryId
+                      ? "border-cyan-400/50 bg-cyan-950/25"
+                      : "border-amber-400/40 bg-amber-950/20"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -668,24 +799,42 @@ export default function DiscoveryMoonPage() {
                       {selectedRecord.datasetName}
                     </div>
                     <div className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                      {formatLunarLonLat(
-                        selectedRecord.registration.centerLonDeg,
-                        selectedRecord.registration.centerLatDeg
-                      )}
+                      {!selectedDisplayItem?.hasPreview
+                        ? "Preview unavailable"
+                        : selectedPlacementTier === "illustrative"
+                          ? "Location not indexed"
+                          : selectedPlacementTier === "approximate"
+                            ? `~${formatLunarLonLat(
+                                selectedRecord.registration.centerLonDeg,
+                                selectedRecord.registration.centerLatDeg
+                              )}`
+                            : formatLunarLonLat(
+                                selectedRecord.registration.centerLonDeg,
+                                selectedRecord.registration.centerLatDeg
+                              )}
                     </div>
                   </div>
-                  <span
-                    className={`shrink-0 rounded px-1.5 py-0.5 font-mono-tech text-[9px] ${
-                      selectedRecord.id === currentDiscoveryId
-                        ? "bg-cyan-500/20 text-cyan-300"
-                        : "bg-amber-500/20 text-amber-300"
-                    }`}
-                  >
-                    {selectedRecord.id === currentDiscoveryId ? "Current" : "Previous"} ·{" "}
-                    {selectedRecord.registration.confidence != null
-                      ? `${(selectedRecord.registration.confidence * 100).toFixed(0)}%`
-                      : "OK"}
-                  </span>
+                  {selectedPlacementTier === "registered" ? (
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-0.5 font-mono-tech text-[9px] ${
+                        selectedRecord.id === currentDiscoveryId
+                          ? "bg-cyan-500/20 text-cyan-300"
+                          : "bg-amber-500/20 text-amber-300"
+                      }`}
+                    >
+                      {selectedRecord.id === currentDiscoveryId ? "Current" : "Previous"} ·{" "}
+                      {selectedRecord.registration.confidence != null
+                        ? `${(selectedRecord.registration.confidence * 100).toFixed(0)}%`
+                        : "OK"}
+                    </span>
+                  ) : (
+                    <span
+                      title={PLACEMENT_TOOLTIP}
+                      className="shrink-0 rounded border border-slate-500/30 bg-slate-500/15 px-1.5 py-0.5 font-mono-tech text-[9px] text-slate-300"
+                    >
+                      {selectedPlacementTier === "approximate" ? "Approx. placement" : "Illustrative placement"}
+                    </span>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-1 font-mono-tech text-[10px] text-[var(--text-secondary)]">
@@ -718,7 +867,7 @@ export default function DiscoveryMoonPage() {
             )}
 
             {/* Search */}
-            {registeredDiscoveries.length > 0 && (
+            {displayItems.length > 0 && (
               <div className="relative">
                 <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
                 <input
@@ -731,12 +880,12 @@ export default function DiscoveryMoonPage() {
               </div>
             )}
 
-            {/* Discovery History */}
+            {/* Discovery History (includes all available images with neutral chips for non-registered placements) */}
             <div className="space-y-1.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Discovery History ({filteredRegistered.length})
+                Discovery History ({filteredDisplayItems.length})
               </div>
-              {filteredRegistered.length === 0 ? (
+              {filteredDisplayItems.length === 0 ? (
                 <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   Globe is blank. Upload and analyze a lunar image in{" "}
                   <Link href="/analysis" className="text-[var(--accent-primary)] underline">
@@ -746,17 +895,34 @@ export default function DiscoveryMoonPage() {
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  {filteredRegistered.map((rec) => {
-                    const isCurrent = rec.id === currentDiscoveryId;
+                  {filteredDisplayItems.map(({ record: rec, placementTier, hasPreview }) => {
+                    const isRegistered = placementTier === "registered";
+                    const isCurrent = isRegistered && rec.id === currentDiscoveryId;
                     const active = rec.id === selectedRecord?.id;
+                    const rowVisible = isRegistered ? rec.visible : (unlocatedVisibility[rec.id] ?? true);
+                    const dotClass = !isRegistered
+                      ? "bg-slate-400"
+                      : isCurrent
+                        ? "bg-cyan-400"
+                        : "bg-amber-400";
+                    const coordLine = !hasPreview
+                      ? "Preview unavailable"
+                      : placementTier === "illustrative"
+                        ? "Location not indexed"
+                        : placementTier === "approximate"
+                          ? `~${formatLunarLonLat(rec.registration.centerLonDeg, rec.registration.centerLatDeg)}`
+                          : formatLunarLonLat(rec.registration.centerLonDeg, rec.registration.centerLatDeg);
+
                     return (
                       <div
                         key={rec.id}
                         className={`rounded-lg border p-2 transition-colors ${
                           active
-                            ? isCurrent
-                              ? "border-cyan-400 bg-cyan-500/10"
-                              : "border-amber-400 bg-amber-500/10"
+                            ? !isRegistered
+                              ? "border-slate-400/60 bg-slate-500/10"
+                              : isCurrent
+                                ? "border-cyan-400 bg-cyan-500/10"
+                                : "border-amber-400 bg-amber-500/10"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/75"
                         }`}
                       >
@@ -766,24 +932,30 @@ export default function DiscoveryMoonPage() {
                             onClick={() => handleSelectAndFly(rec)}
                             className="flex flex-1 items-center gap-1.5 text-left font-medium text-[var(--text-primary)] truncate hover:text-cyan-300"
                           >
-                            <span
-                              className={`h-2 w-2 shrink-0 rounded-full ${
-                                isCurrent ? "bg-cyan-400" : "bg-amber-400"
-                              }`}
-                            />
+                            <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} />
                             <span className="truncate">{rec.datasetName}</span>
                           </button>
                           <button
                             type="button"
-                            onClick={() => toggleDiscoveryVisibility(rec.id)}
-                            title={rec.visible ? "Hide on globe" : "Show on globe"}
+                            onClick={() => handleToggleItemVisibility(rec.id, placementTier)}
+                            title={rowVisible ? "Hide on globe" : "Show on globe"}
                             className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                           >
-                            {rec.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                            {rowVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                           </button>
                         </div>
-                        <div className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
-                          {formatLunarLonLat(rec.registration.centerLonDeg, rec.registration.centerLatDeg)}
+                        <div className="mt-0.5 flex items-center justify-between gap-2">
+                          <span className="font-mono-tech text-[10px] text-[var(--text-muted)] truncate">
+                            {coordLine}
+                          </span>
+                          {!isRegistered && (
+                            <span
+                              title={PLACEMENT_TOOLTIP}
+                              className="shrink-0 rounded border border-slate-500/30 bg-slate-500/15 px-1.5 py-0.5 font-mono-tech text-[9px] text-slate-300"
+                            >
+                              {placementTier === "approximate" ? "Approx. placement" : "Illustrative placement"}
+                            </span>
+                          )}
                         </div>
                       </div>
                     );
@@ -791,26 +963,6 @@ export default function DiscoveryMoonPage() {
                 </div>
               )}
             </div>
-
-            {/* Concise Unlocated Status (no manual buttons or fake placement) */}
-            {unlocatedAnalyzed.length > 0 && (
-              <div className="space-y-1 border-t border-[var(--border-subtle)] pt-2">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
-                  Could Not Geographically Locate ({unlocatedAnalyzed.length})
-                </div>
-                {unlocatedAnalyzed.slice(0, 3).map((u) => (
-                  <div
-                    key={u.datasetId}
-                    className="rounded-md border border-amber-500/30 bg-amber-950/30 px-2 py-1.5 text-[10px] text-amber-200/90"
-                  >
-                    <div className="font-medium truncate">{u.name}</div>
-                    <div className="text-[9px] text-amber-200/75">
-                      Local analysis preserved; outside indexed lunar reference coverage.
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </aside>
         )}
       </div>
@@ -832,6 +984,14 @@ export default function DiscoveryMoonPage() {
         <span className="text-[10px] text-[var(--text-muted)]" data-testid="discovery-base-source">
           Base: {baseSource}
         </span>
+        {selectedPlacementTier !== "registered" && (
+          <span
+            className="text-[10px] text-[var(--text-muted)]"
+            data-testid="discovery-placement-source"
+          >
+            Placement: {selectedPlacementTier === "approximate" ? "approx." : "illustrative"}
+          </span>
+        )}
       </div>
     </div>
   );
