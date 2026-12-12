@@ -82,7 +82,9 @@ def generate_coarse_candidates(
 
     # Safe lower-bound inscribed clearance + grid half-diagonal slack so non-circular rotated footprints are NEVER falsely rejected!
     grid_diag_slack = 0.75 * math.hypot(grid.cell_size_x_m, grid.cell_size_y_m)
-    safe_min_obs_dist = max(0.0, profile.nominal_inscribed_radius_m - grid_diag_slack)
+    effective_margin = profile.horizontal_clearance_margin_m if profile.max_mapped_exposure_fraction == 0.0 else 0.0
+    safe_min_obs_dist = max(0.0, profile.nominal_inscribed_radius_m + effective_margin - grid_diag_slack)
+    safe_min_edge_dist = max(0.0, profile.nominal_inscribed_radius_m + profile.horizontal_clearance_margin_m - grid_diag_slack)
 
     # Build angle sweep; circular hulls without asymmetric feet need only 1 orientation unless asymmetric legs exist
     is_rotationally_invariant = (
@@ -108,6 +110,9 @@ def generate_coarse_candidates(
     in_bounds = (cols >= 0) & (cols < grid.width) & (rows >= 0) & (rows < grid.height)
     obs_ok = np.zeros(generated, dtype=bool)
     obs_ok[in_bounds] = evidence.observed_mask[rows[in_bounds], cols[in_bounds]]
+    if evidence.distance_to_observed_edge_m is not None and safe_min_edge_dist > 0.0:
+        edge_ok = evidence.distance_to_observed_edge_m[rows[in_bounds], cols[in_bounds]] >= (safe_min_edge_dist - 1e-6)
+        obs_ok[in_bounds] &= edge_ok
     n_outside = int(generated - np.count_nonzero(obs_ok))
 
     unk_bad = np.zeros(generated, dtype=bool)

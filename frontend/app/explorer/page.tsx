@@ -352,30 +352,34 @@ export default function LunarExplorerPage() {
         </div>
       )}
 
-      {/* Bottom Coordinate + Compact Scientific Legend Pill */}
-      <div className="glass-hud font-mono-tech absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-lg px-3 py-1.5 text-[11px] text-[var(--text-primary)]">
-        <span>
-          {effectiveRenderView === "regional2d" && cursorReadout
-            ? `px (${Math.round(cursorReadout.pxX)}, ${Math.round(cursorReadout.pxY)}) · ${formatLunarLonLat(cursorReadout.lonDeg, cursorReadout.latDeg)}`
-            : formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}
-        </span>
-        <span className="hidden items-center gap-2 border-l border-[var(--border-strong)] pl-3 sm:inline-flex">
+      {/* Bottom-Left Coordinate Readout */}
+      <div className="glass-hud font-mono-tech absolute bottom-4 left-4 z-20 rounded-lg px-3 py-1.5 text-[11px] text-[var(--text-primary)]">
+        {effectiveRenderView === "regional2d" && cursorReadout
+          ? `px (${Math.round(cursorReadout.pxX)}, ${Math.round(cursorReadout.pxY)}) · ${formatLunarLonLat(cursorReadout.lonDeg, cursorReadout.latDeg)}`
+          : formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}
+      </div>
+
+      {/* Bottom-Right Hazard Legend (+ optional Exit Presentation) */}
+      <div className="absolute right-4 bottom-4 z-20 flex flex-wrap items-center justify-end gap-2">
+        <div
+          aria-label="Hazard legend"
+          className="glass-hud font-mono-tech flex flex-wrap items-center gap-2.5 rounded-lg px-3 py-1.5 text-[11px] text-[var(--text-primary)]"
+        >
           <span className="text-[var(--hazard-low)]">● Low</span>
           <span className="text-[var(--hazard-caution)]">▲ Caution</span>
           <span className="text-[var(--hazard-high)]">◆ High</span>
           <span className="text-[var(--hazard-unknown)]">? Unknown</span>
-        </span>
+        </div>
+        {experienceLevel === "presentation" && (
+          <button
+            type="button"
+            onClick={() => setExperienceLevel("professional")}
+            className="glass-hud rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+          >
+            Exit Presentation
+          </button>
+        )}
       </div>
-
-      {experienceLevel === "presentation" && (
-        <button
-          type="button"
-          onClick={() => setExperienceLevel("professional")}
-          className="glass-hud absolute right-4 bottom-4 z-20 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
-        >
-          Exit Presentation
-        </button>
-      )}
     </div>
   );
 

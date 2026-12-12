@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
 from science.mission.candidate_generation import (
     CandidateSearchConfig,
     CoarseCandidateGridResult,
@@ -48,20 +50,53 @@ def run_coarse_to_fine_landing_optimization(
     t0 = time.perf_counter()
     coarse: CoarseCandidateGridResult = generate_coarse_candidates(profile, evidence, search_cfg)
 
-    # Order coarse survivors by descending raster distance to obstacle + unknown boundaries so promising sites evaluate within budget
+    # Order coarse survivors by descending raster clearance to obstacles, observed-region border,
+    # and (when unknown terrain is constrained) unknown boundaries.
+    check_unknown = profile.max_unknown_exposure_fraction < 1.0
+    dist_edge_grid = evidence.distance_to_observed_edge_m
+
     def _center_priority(xy: tuple[float, float]) -> float:
         cell = evidence.grid.projected_to_cell(xy[0], xy[1])
         if cell is None:
             return -1.0
         col, row = cell
         d_obs = float(evidence.distance_to_obstacle_m[row, col])
-        d_unk = float(evidence.distance_to_unknown_m[row, col])
-        return min(d_obs, d_unk)
+        d_edge = float(dist_edge_grid[row, col]) if dist_edge_grid is not None else d_obs
+        best = min(d_obs, d_edge)
+        if check_unknown:
+            d_unk = float(evidence.distance_to_unknown_m[row, col])
+            best = min(best, d_unk)
+        return best
 
     prioritized_centers = sorted(coarse.surviving_xy_m, key=_center_priority, reverse=True)
-    # Respect coarse cap proportionally across centers
+    # Respect coarse cap proportionally across centers, sampling spatially distinct basins first
+    # so the search covers the entire valid image rather than clustering in a single pocket.
     max_centers_for_coarse = max(1, search_cfg.max_coarse_orient_candidates // max(1, len(coarse.orientations_deg)))
-    eval_centers = prioritized_centers[:max_centers_for_coarse]
+    if len(prioritized_centers) <= max_centers_for_coarse:
+        eval_centers = prioritized_centers
+    else:
+        basin_sep2 = (max(search_cfg.min_separation_m, profile.body_length_m * 1.5)) ** 2
+        coords = np.asarray(prioritized_centers, dtype=np.float64)
+        n_pts = coords.shape[0]
+        min_d2 = np.full(n_pts, np.inf, dtype=np.float64)
+        selected_idx: list[int] = []
+        selected_set: set[int] = set()
+        for idx in range(n_pts):
+            if min_d2[idx] >= basin_sep2:
+                selected_idx.append(idx)
+                selected_set.add(idx)
+                if len(selected_idx) >= max_centers_for_coarse:
+                    break
+                dx = coords[:, 0] - coords[idx, 0]
+                dy = coords[:, 1] - coords[idx, 1]
+                np.minimum(min_d2, dx * dx + dy * dy, out=min_d2)
+        if len(selected_idx) < max_centers_for_coarse:
+            for idx in range(n_pts):
+                if idx not in selected_set:
+                    selected_idx.append(idx)
+                    if len(selected_idx) >= max_centers_for_coarse:
+                        break
+        eval_centers = [prioritized_centers[i] for i in selected_idx]
 
     t_coarse_end = time.perf_counter()
     coarse_evals: list[CandidateConstraintEvaluation] = []

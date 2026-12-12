@@ -28,10 +28,12 @@ from science.localization.atlas import (
     upsert_discovery_registration,
 )
 from science.localization.pipeline import LunarLocalizationPipeline, compute_manual_registration
+from science.localization.tiles import EMPTY_TILE_PNG, DiscoveryTileEngine, get_wac_tile_bytes
 
 router = APIRouter(prefix="/v1/localization", tags=["localization"])
 
 _PIPELINE = LunarLocalizationPipeline()
+_TILE_ENGINE = DiscoveryTileEngine()
 
 
 class ControlPointInput(BaseModel):
@@ -356,7 +358,9 @@ def get_registered_dataset_intelligence(
         bounds = [float(x) for x in reg["bounds_lonlat_deg"]]
         qw = int(reg.get("width_px") or ds.get("width_px") or 512)
         qh = int(reg.get("height_px") or ds.get("height_px") or 512)
-        orient = float(reg.get("estimated_orientation_deg") or 0.0)
+        # SingleTileImageryProvider renders the image axis-aligned onto bounds_lonlat_deg [w, s, e, n],
+        # so boulder centroids and polygons must use the identical unrotated mapping (orientation=0.0).
+        orient = 0.0
 
         boulders: list[dict[str, Any]] = []
         overlays: list[dict[str, Any]] = []
@@ -573,4 +577,66 @@ def delete_registration(
     authorize_dataset_access(dataset_id, actor, container, minimum_role="RESEARCHER")
     with sqlite3.connect(str(_db_path(container))) as conn:
         removed = delete_discovery_registration_db(conn, dataset_id)
-    return {"dataset_id": dataset_id, "removed": removed}
+    return {"deleted": removed, "dataset_id": dataset_id}
+
+
+@router.get("/tiles/wac/{z}/{x}/{y}.png")
+def get_wac_mosaic_tile(
+    z: int,
+    x: int,
+    y: int,
+    actor: dict = Depends(require_read_access),
+) -> Response:
+    _ = actor
+    data = get_wac_tile_bytes(z, x, y)
+    if data is None:
+        return Response(
+            content=EMPTY_TILE_PNG,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+    return Response(
+        content=data,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@router.get("/tiles/discovery/{z}/{x}/{y}.png")
+def get_discovery_pyramid_tile(
+    z: int,
+    x: int,
+    y: int,
+    current_only: bool = False,
+    dataset_id: str | None = None,
+    mode: str = "composited",
+    actor: dict = Depends(require_read_access),
+    container: AppContainer = Depends(get_container),
+) -> Response:
+    _ = actor
+    if dataset_id:
+        validate_safe_identifier(dataset_id, label="dataset_id")
+    safe_mode = "original" if mode == "original" else "composited"
+    regs = list(_load_registrations(container).values())
+    datasets = container.dataset_service.list_datasets()
+    ds_paths: dict[str, Path] = {}
+    for ds in datasets:
+        did = ds.get("dataset_id")
+        uri = ds.get("storage_uri") or ds.get("file_path")
+        if did and uri:
+            ds_paths[str(did)] = Path(str(uri))
+    data = _TILE_ENGINE.render_discovery_tile(
+        z,
+        x,
+        y,
+        registrations=regs,
+        dataset_paths=ds_paths,
+        current_only=current_only,
+        current_dataset_id=dataset_id,
+        mode=safe_mode,
+    )
+    return Response(
+        content=data,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )

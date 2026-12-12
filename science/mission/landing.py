@@ -23,7 +23,7 @@ from science.mission.optimization import run_coarse_to_fine_landing_optimization
 from science.mission.profiles import SpacecraftProfile
 from science.mission.ranking import select_spatially_distinct_top_k
 
-MISSION_ENGINE_VERSION = "06AB-v3"
+MISSION_ENGINE_VERSION = "06AB-v4"
 
 
 def build_landing_mission_cache_key(

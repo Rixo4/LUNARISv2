@@ -107,16 +107,20 @@ export default function DiscoveryMoonPage() {
   const [overlayPopoverOpen, setOverlayPopoverOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [currentImageOnly, setCurrentImageOnly] = useState(false);
+  const [blendingMode, setBlendingMode] = useState<"seamless" | "original">("seamless");
+  const [showFootprints, setShowFootprints] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
   const [atlasStats, setAtlasStats] = useState<AtlasApiResponse | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [intelligence, setIntelligence] = useState<DiscoveryIntelligencePayload | null>(null);
+  const [intelligenceByDataset, setIntelligenceByDataset] = useState<
+    Record<string, DiscoveryIntelligencePayload>
+  >({});
+  const inFlightIntelRef = useRef<Set<string>>(new Set());
 
   const [overlayEnabled, setOverlayEnabled] = useState<DiscoveryOverlayToggles>({
     imagery: true,
-    boulders: true,
     density: false,
     hazard: false,
     terrain: false,
@@ -241,10 +245,45 @@ export default function DiscoveryMoonPage() {
     return registeredDiscoveries[0]?.id ?? null;
   }, [activeDatasetId, registeredDiscoveries]);
 
-  const selectedRecord =
-    registeredDiscoveries.find((d) => d.id === selectedDiscoveryId) ??
-    registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ??
-    null;
+  const selectedRecord = currentImageOnly
+    ? registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ?? null
+    : registeredDiscoveries.find((d) => d.id === selectedDiscoveryId) ??
+      registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ??
+      null;
+
+  const intelligence = selectedRecord
+    ? (intelligenceByDataset[selectedRecord.datasetId] ?? null)
+    : null;
+
+  const ensureDatasetIntelligence = useCallback(
+    (datasetIds: string[]) => {
+      const missing = datasetIds.filter(
+        (did) => did && !intelligenceByDataset[did] && !inFlightIntelRef.current.has(did)
+      );
+      if (missing.length === 0) return;
+      for (const did of missing) {
+        inFlightIntelRef.current.add(did);
+        void fetch(
+          `${DEFAULT_BACKEND_URL}/v1/localization/datasets/${encodeURIComponent(did)}/intelligence`
+        )
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: DiscoveryIntelligencePayload | null) => {
+            if (data) {
+              setIntelligenceByDataset((prev) =>
+                prev[did] ? prev : { ...prev, [did]: data }
+              );
+            }
+          })
+          .catch(() => {
+            // Keep existing cached intelligence for other datasets
+          })
+          .finally(() => {
+            inFlightIntelRef.current.delete(did);
+          });
+      }
+    },
+    [intelligenceByDataset]
+  );
 
   const selectedAtlasDetail = useMemo(
     () =>
@@ -255,25 +294,9 @@ export default function DiscoveryMoonPage() {
   );
 
   useEffect(() => {
-    if (!selectedRecord) {
-      setIntelligence(null);
-      return;
-    }
-    let cancelled = false;
-    void fetch(
-      `${DEFAULT_BACKEND_URL}/v1/localization/datasets/${encodeURIComponent(selectedRecord.datasetId)}/intelligence`
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: DiscoveryIntelligencePayload | null) => {
-        if (!cancelled) setIntelligence(data);
-      })
-      .catch(() => {
-        if (!cancelled) setIntelligence(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedRecord]);
+    if (!selectedRecord) return;
+    ensureDatasetIntelligence([selectedRecord.datasetId]);
+  }, [selectedRecord, ensureDatasetIntelligence]);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -330,7 +353,11 @@ export default function DiscoveryMoonPage() {
         selectedDiscoveryId={selectedRecord?.id ?? null}
         currentDiscoveryId={currentDiscoveryId}
         currentImageOnly={currentImageOnly}
+        blendingMode={blendingMode}
+        showFootprints={showFootprints}
         intelligence={intelligence}
+        intelligenceByDataset={intelligenceByDataset}
+        onViewportDatasetsChange={ensureDatasetIntelligence}
         overlayEnabled={overlayEnabled}
         overlayOpacities={overlayOpacities}
         showCoordinateGrid={showCoordinateGrid}
@@ -369,6 +396,34 @@ export default function DiscoveryMoonPage() {
           <span className="rounded bg-black/40 px-1 py-0.5 font-mono-tech text-[9px]">
             {currentImageOnly ? "ON" : "OFF"}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setBlendingMode((m) => (m === "seamless" ? "original" : "seamless"))}
+          aria-pressed={blendingMode === "seamless"}
+          title="Toggle between Seamless Blending and Original Imagery for scientific inspection"
+          className={`glass-hud flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            blendingMode === "seamless"
+              ? "border border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
+              : "border border-amber-400/50 bg-amber-500/15 text-amber-200"
+          }`}
+        >
+          <span>{blendingMode === "seamless" ? "Seamless Blending" : "Original Imagery"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowFootprints((v) => !v)}
+          aria-pressed={showFootprints}
+          title="Always show footprint borders (when off, borders appear on hover or selection)"
+          className={`glass-hud flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            showFootprints
+              ? "text-[var(--accent-primary)]"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          <span>Borders</span>
         </button>
 
         <button
@@ -440,15 +495,6 @@ export default function DiscoveryMoonPage() {
                 className="w-full accent-[var(--accent-primary)]"
               />
             )}
-
-            <label className="flex items-center justify-between gap-2 cursor-pointer">
-              <span>Boulder Detections</span>
-              <input
-                type="checkbox"
-                checked={overlayEnabled.boulders}
-                onChange={(e) => setOverlayEnabled((p) => ({ ...p, boulders: e.target.checked }))}
-              />
-            </label>
 
             <label className="flex items-center justify-between gap-2 cursor-pointer">
               <span>Boulder Density</span>

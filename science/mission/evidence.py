@@ -69,6 +69,7 @@ class MissionEvidenceBundle:
     checkpoint_sha256: str
     inference_profile: str
     evidence_notes: tuple[str, ...] = field(default_factory=tuple)
+    distance_to_observed_edge_m: np.ndarray | None = None
 
     def metric_to_pixel(self, x_m: float, y_m: float) -> tuple[float, float]:
         """Convert projected/local `(x_m, y_m)` into source imagery pixel coordinates `[px, py]`."""
@@ -87,6 +88,18 @@ class MissionEvidenceBundle:
         proj = build_projection(self.grid.crs)
         lon, lat = proj.xy_to_lonlat(x_m, y_m)
         return float(round(lon, 7)), float(round(lat, 7))
+
+
+def _compute_observed_edge_distance_m(observed: np.ndarray, grid: MetricAnalysisGrid) -> np.ndarray:
+    """Euclidean distance (m) from each observed cell center to the nearest unobserved cell or grid border."""
+    if not np.any(observed):
+        return np.zeros(observed.shape, dtype=np.float32)
+    padded = np.pad(observed.astype(bool), 1, mode="constant", constant_values=False)
+    raw = distance_transform_edt(
+        padded, sampling=(abs(grid.cell_size_y_m), abs(grid.cell_size_x_m))
+    )[1:-1, 1:-1]
+    half_cell = 0.5 * max(abs(grid.cell_size_x_m), abs(grid.cell_size_y_m))
+    return np.where(observed, np.maximum(0.0, raw - half_cell), 0.0).astype(np.float32)
 
 
 def compute_local_terrain_roughness(
@@ -207,6 +220,7 @@ def assemble_mission_evidence_from_session(
         dist_obs = np.full((grid.height, grid.width), 1e6, dtype=np.float32)
 
     observed = grid.observed_mask.astype(bool)
+    dist_edge = _compute_observed_edge_distance_m(observed, grid)
     obs_region_polys = _mask_to_metric_polygons(observed, grid, merge_union=True)
     observed_region_geom = unary_union(obs_region_polys) if obs_region_polys else Polygon()
     outside_polys = _mask_to_metric_polygons(~observed, grid, merge_union=False)
@@ -300,6 +314,7 @@ def assemble_mission_evidence_from_session(
             f"Assembled from revision {rev.revision_id} ({len(obs_polys)} obstacles >= {min_hazardous_obstacle_m:.2f} m).",
             "Known mapped obstacles and unknown terrain masks remain strictly independent.",
         ),
+        distance_to_observed_edge_m=dist_edge,
     )
     if len(_SESSION_EVIDENCE_CACHE) >= 8:
         _SESSION_EVIDENCE_CACHE.pop(next(iter(_SESSION_EVIDENCE_CACHE)))
@@ -418,4 +433,5 @@ def assemble_synthetic_mission_evidence(
         checkpoint_sha256="synthetic",
         inference_profile="exact_fixture",
         evidence_notes=("Synthetic deterministic geometry validation fixture.",),
+        distance_to_observed_edge_m=_compute_observed_edge_distance_m(obs_m, grid),
     )
