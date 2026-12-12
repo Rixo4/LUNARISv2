@@ -5,7 +5,8 @@ import type * as CesiumNS from "cesium";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { DEFAULT_BACKEND_URL } from "@/lib/api/client";
 import { LUNAR_RADIUS_M, normalizeLonEast180 } from "@/lib/lunar/coordinates";
-import type { RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
+import { isValidLonLatBounds, type RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
+import { formatLunarLonLat } from "@/lib/utilities/format";
 import {
   buildDrapedTileGeometry,
   computeBoulderDensityScale,
@@ -200,6 +201,13 @@ export default function DiscoveryGlobeViewer({
   const scienceLayerMapRef = useRef<Map<string, CesiumNS.ImageryLayer>>(new Map());
   const surfaceMaterialRef = useRef<CesiumNS.Material | null>(null);
   const selectedTileWorldRef = useRef<CesiumNS.Cartesian3 | null>(null);
+  const beaconElRef = useRef<HTMLDivElement | null>(null);
+  const beaconTargetRef = useRef<{
+    centerWorld: CesiumNS.Cartesian3;
+    centerNormal: CesiumNS.Cartesian3;
+    swWorld: CesiumNS.Cartesian3;
+    neWorld: CesiumNS.Cartesian3;
+  } | null>(null);
   const baseTierRef = useRef<BaseTerrainTier>("tier3_fallback");
   const detailActiveRef = useRef<boolean>(false);
   const discoveriesRef = useRef(discoveries);
@@ -533,6 +541,7 @@ export default function DiscoveryGlobeViewer({
         footprintDsRef.current = fpDs;
 
         viewerRef.current = viewer;
+        (host as unknown as { __cesiumViewer?: CesiumNS.Viewer }).__cesiumViewer = viewer;
 
         viewer.camera.setView({
           destination: Cesium.Cartesian3.fromDegrees(0, 10, 4_200_000, Cesium.Ellipsoid.MOON),
@@ -620,6 +629,59 @@ export default function DiscoveryGlobeViewer({
           setHoveredDiscoveryId(hit?.id ?? null);
         }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
+        const scratchWinCenter = new Cesium.Cartesian2();
+        const scratchWinSw = new Cesium.Cartesian2();
+        const scratchWinNe = new Cesium.Cartesian2();
+        const scratchToCenter = new Cesium.Cartesian3();
+
+        const removePostRender = viewer.scene.postRender.addEventListener(() => {
+          const el = beaconElRef.current;
+          const target = beaconTargetRef.current;
+          if (!el || !target || viewer.isDestroyed()) {
+            if (el) el.style.opacity = "0";
+            return;
+          }
+
+          // Horizon occlusion check: hide if target is on the far side of the Moon
+          Cesium.Cartesian3.subtract(target.centerWorld, viewer.camera.positionWC, scratchToCenter);
+          if (Cesium.Cartesian3.dot(scratchToCenter, target.centerNormal) > 0) {
+            el.style.opacity = "0";
+            return;
+          }
+
+          const winCenter = Cesium.SceneTransforms.worldToWindowCoordinates(
+            viewer.scene,
+            target.centerWorld,
+            scratchWinCenter
+          );
+          if (!winCenter || !Number.isFinite(winCenter.x) || !Number.isFinite(winCenter.y)) {
+            el.style.opacity = "0";
+            return;
+          }
+
+          // Measure projected footprint size in screen pixels; fade beacon out smoothly above ~40 px
+          let beaconAlpha = 1.0;
+          const winSw = Cesium.SceneTransforms.worldToWindowCoordinates(
+            viewer.scene,
+            target.swWorld,
+            scratchWinSw
+          );
+          const winNe = Cesium.SceneTransforms.worldToWindowCoordinates(
+            viewer.scene,
+            target.neWorld,
+            scratchWinNe
+          );
+          if (winSw && winNe) {
+            const diagPx = Math.hypot(winNe.x - winSw.x, winNe.y - winSw.y);
+            // Smoothstep fade from 1 -> 0 across 28 px .. 52 px (midpoint 40 px)
+            const t = Math.max(0, Math.min(1, (diagPx - 28) / 24));
+            beaconAlpha = 1.0 - t * t * (3 - 2 * t);
+          }
+
+          el.style.transform = `translate3d(${winCenter.x.toFixed(1)}px, ${winCenter.y.toFixed(1)}px, 0)`;
+          el.style.opacity = beaconAlpha > 0.01 ? beaconAlpha.toFixed(3) : "0";
+        });
+
         const resizeObserver = new ResizeObserver(() => {
           if (!viewer.isDestroyed()) viewer.resize();
         });
@@ -632,6 +694,7 @@ export default function DiscoveryGlobeViewer({
           removeMove();
           removeMoveEnd();
           removePreRender();
+          removePostRender();
           for (const entry of tileMap.values()) {
             if (!viewer.isDestroyed()) viewer.scene.primitives.remove(entry.primitive);
           }
@@ -642,6 +705,7 @@ export default function DiscoveryGlobeViewer({
           gridDsRef.current = null;
           footprintDsRef.current = null;
           viewerRef.current = null;
+          delete (host as unknown as { __cesiumViewer?: CesiumNS.Viewer }).__cesiumViewer;
           Cesium.Ellipsoid.default = prevDefaultEllipsoid;
           if (!viewer.isDestroyed()) viewer.destroy();
         };
@@ -758,52 +822,72 @@ export default function DiscoveryGlobeViewer({
     }
   }, [ready, showCoordinateGrid]);
 
-  // Footprint outlines & legacy non-selected markers (upgraded with dashed outline + corner ticks + beacon in Commit 4)
+  // Dashed footprint outlines + 4 corner ticks (controlled by Borders toggle) + selected locator beacon target
   useEffect(() => {
     const Cesium = cesiumRef.current;
     const fpDs = footprintDsRef.current;
     if (!ready || !Cesium || !fpDs) return;
 
     fpDs.entities.removeAll();
-    const outlineAltVisible = cameraAltM <= 2_000_000;
+    beaconTargetRef.current = null;
+
+    // Smooth outline opacity fade below 2000 km; thins smoothly to 1 px below 10 km
+    const altFadeT = Math.max(0, Math.min(1, (2_000_000 - cameraAltM) / 400_000));
+    const outlineAltAlpha = altFadeT * altFadeT * (3 - 2 * altFadeT);
+    const thinT = Math.max(0, Math.min(1, (cameraAltM - 5_000) / 25_000));
+    const thinSmooth = thinT * thinT * (3 - 2 * thinT);
 
     for (const rec of discoveries) {
       const showThis = rec.visible && (!currentImageOnly || rec.id === currentDiscoveryId);
-      if (!showThis) continue;
+      if (!showThis || !isValidLonLatBounds(rec.registration.boundsLonLatDeg)) continue;
+
       const isCurrent = rec.id === currentDiscoveryId;
-      const isSelected = rec.id === selectedDiscoveryId;
+      const isSelected = rec.id === (selectedDiscoveryId ?? currentDiscoveryId);
       const isHovered = rec.id === hoveredDiscoveryId;
-      const showBorder =
-        (showFootprints && outlineAltVisible) ||
-        isHovered ||
-        (blendingMode === "original" && outlineAltVisible);
       const highlightCss = isCurrent ? "#22d3ee" : "#f59e0b";
       const { corners } = resolveFootprintCorners(rec.registration);
-      const polyFlat = [
-        corners[0][0], corners[0][1],
-        corners[1][0], corners[1][1],
-        corners[2][0], corners[2][1],
-        corners[3][0], corners[3][1],
-        corners[0][0], corners[0][1],
+
+      if (isSelected) {
+        const centerWorld = Cesium.Cartesian3.fromDegrees(
+          rec.registration.centerLonDeg,
+          rec.registration.centerLatDeg,
+          30,
+          Cesium.Ellipsoid.MOON
+        );
+        const centerNormal = Cesium.Ellipsoid.MOON.geodeticSurfaceNormal(
+          centerWorld,
+          new Cesium.Cartesian3()
+        );
+        beaconTargetRef.current = {
+          centerWorld,
+          centerNormal,
+          swWorld: Cesium.Cartesian3.fromDegrees(corners[0][0], corners[0][1], 30, Cesium.Ellipsoid.MOON),
+          neWorld: Cesium.Cartesian3.fromDegrees(corners[2][0], corners[2][1], 30, Cesium.Ellipsoid.MOON),
+        };
+      }
+
+      const showBorder = (showFootprints && outlineAltAlpha > 0.01) || isHovered;
+      const baseAlpha = (isHovered || isSelected ? 0.92 : 0.68) * (isHovered ? 1.0 : outlineAltAlpha);
+      const outlineWidth = 1.0 + thinSmooth * (isSelected || isHovered ? 1.1 : 0.6);
+      const polyHeights = [
+        corners[0][0], corners[0][1], 24,
+        corners[1][0], corners[1][1], 24,
+        corners[2][0], corners[2][1], 24,
+        corners[3][0], corners[3][1], 24,
+        corners[0][0], corners[0][1], 24,
       ];
-      const outlineWidth = cameraAltM < 10_000 ? 1.0 : isSelected || isHovered ? 2.0 : 1.4;
 
       fpDs.entities.add({
         id: `disc_fp_${rec.id}`,
         polyline: {
           show: showBorder,
-          positions: Cesium.Cartesian3.fromDegreesArrayHeights(
-            [
-              polyFlat[0], polyFlat[1], 24,
-              polyFlat[2], polyFlat[3], 24,
-              polyFlat[4], polyFlat[5], 24,
-              polyFlat[6], polyFlat[7], 24,
-              polyFlat[8], polyFlat[9], 24,
-            ],
-            Cesium.Ellipsoid.MOON
-          ),
+          positions: Cesium.Cartesian3.fromDegreesArrayHeights(polyHeights, Cesium.Ellipsoid.MOON),
           width: outlineWidth,
-          material: Cesium.Color.fromCssColorString(highlightCss).withAlpha(isHovered || isSelected ? 0.92 : 0.68),
+          material: new Cesium.PolylineDashMaterialProperty({
+            color: Cesium.Color.fromCssColorString(highlightCss).withAlpha(baseAlpha),
+            dashLength: 14,
+            dashPattern: 0b1111000011110000,
+          }),
         },
         position: Cesium.Cartesian3.fromDegrees(
           rec.registration.centerLonDeg,
@@ -820,6 +904,36 @@ export default function DiscoveryGlobeViewer({
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
       });
+
+      // 4 crisp corner ticks along each edge of the footprint
+      if (showBorder) {
+        const tickFrac = 0.12;
+        const tickColor = Cesium.Color.fromCssColorString(highlightCss).withAlpha(Math.min(1, baseAlpha + 0.1));
+        for (let ci = 0; ci < 4; ci++) {
+          const prev = corners[(ci + 3) % 4];
+          const curr = corners[ci];
+          const next = corners[(ci + 1) % 4];
+          const pA: [number, number] = [
+            curr[0] + (prev[0] - curr[0]) * tickFrac,
+            curr[1] + (prev[1] - curr[1]) * tickFrac,
+          ];
+          const pB: [number, number] = [
+            curr[0] + (next[0] - curr[0]) * tickFrac,
+            curr[1] + (next[1] - curr[1]) * tickFrac,
+          ];
+          fpDs.entities.add({
+            id: `disc_fp_tick_${rec.id}_${ci}`,
+            polyline: {
+              positions: Cesium.Cartesian3.fromDegreesArrayHeights(
+                [pA[0], pA[1], 28, curr[0], curr[1], 28, pB[0], pB[1], 28],
+                Cesium.Ellipsoid.MOON
+              ),
+              width: Math.max(1.2, outlineWidth + 0.4),
+              material: tickColor,
+            },
+          });
+        }
+      }
     }
   }, [
     ready,
@@ -828,7 +942,6 @@ export default function DiscoveryGlobeViewer({
     hoveredDiscoveryId,
     currentDiscoveryId,
     currentImageOnly,
-    blendingMode,
     showFootprints,
     cameraAltM,
   ]);
@@ -1081,34 +1194,152 @@ export default function DiscoveryGlobeViewer({
     }
   }, [ready, cameraCommand]);
 
-  // Fly to a selected discovery footprint
+  // Two-stage gentle fly-to: (1) rotate to center at current altitude (~1.2s), (2) descend to ~1.9 km (~2.5s)
   useEffect(() => {
     const Cesium = cesiumRef.current;
     const viewer = viewerRef.current;
     if (!ready || !Cesium || !viewer || viewer.isDestroyed() || !flyToDiscovery) return;
 
     const { registration } = flyToDiscovery.record;
+    if (!isValidLonLatBounds(registration.boundsLonLatDeg)) return;
     const [w, s, e, n] = registration.boundsLonLatDeg;
     const spanDeg = Math.max(Math.abs(e - w), Math.abs(n - s), 0.008);
-    const altitudeM = Math.max(1_800, Math.min(180_000, spanDeg * 140_000));
+    const targetAltM = Math.max(1_900, Math.min(180_000, spanDeg * 140_000));
     const prefersReduced =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let cancelled = false;
+    viewer.camera.cancelFlight();
+
+    if (prefersReduced) {
+      viewer.camera.setView({
+        destination: Cesium.Cartesian3.fromDegrees(
+          registration.centerLonDeg,
+          registration.centerLatDeg,
+          targetAltM,
+          Cesium.Ellipsoid.MOON
+        ),
+        orientation: { heading: 0, pitch: Cesium.Math.toRadians(-90), roll: 0 },
+      });
+      return;
+    }
+
+    const curCarto = Cesium.Ellipsoid.MOON.cartesianToCartographic(viewer.camera.position);
+    const stage1AltM = Math.max(curCarto?.height ?? 4_200_000, targetAltM);
 
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(
         registration.centerLonDeg,
         registration.centerLatDeg,
-        altitudeM,
+        stage1AltM,
         Cesium.Ellipsoid.MOON
       ),
       orientation: { heading: 0, pitch: Cesium.Math.toRadians(-90), roll: 0 },
-      duration: prefersReduced ? 0 : 0.75,
+      duration: 1.2,
+      easingFunction: Cesium.EasingFunction.SINUSOIDAL_IN_OUT,
+      complete: () => {
+        if (cancelled || viewer.isDestroyed()) return;
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(
+            registration.centerLonDeg,
+            registration.centerLatDeg,
+            targetAltM,
+            Cesium.Ellipsoid.MOON
+          ),
+          orientation: { heading: 0, pitch: Cesium.Math.toRadians(-90), roll: 0 },
+          duration: 2.5,
+          easingFunction: Cesium.EasingFunction.SINUSOIDAL_IN_OUT,
+        });
+      },
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [ready, flyToDiscovery]);
+
+  const activeBeaconRecord = (() => {
+    const activeId = selectedDiscoveryId ?? currentDiscoveryId;
+    if (!activeId) return null;
+    const rec = discoveries.find((d) => d.id === activeId && d.visible) ?? null;
+    if (!rec || !isValidLonLatBounds(rec.registration.boundsLonLatDeg)) return null;
+    if (currentImageOnly && rec.id !== currentDiscoveryId) return null;
+    return rec;
+  })();
+  const beaconIsCurrent = activeBeaconRecord?.id === currentDiscoveryId;
+  const beaconColor = beaconIsCurrent ? "#22d3ee" : "#f59e0b";
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#05070c]">
+      <style>{`
+        @keyframes lunaris-beacon-pulse {
+          0%, 100% { width: 16px; height: 16px; opacity: 0.92; }
+          50% { width: 20px; height: 20px; opacity: 0.42; }
+        }
+        .lunaris-beacon-ring {
+          animation: lunaris-beacon-pulse 2.4s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .lunaris-beacon-ring { animation: none; width: 18px; height: 18px; opacity: 0.85; }
+        }
+      `}</style>
       <div ref={hostRef} className="h-full w-full" data-testid="discovery-moon-host" />
+
+      {/* Screen-space-constant orbital locator beacon (fades smoothly as footprint exceeds ~40 px) */}
+      {activeBeaconRecord && (
+        <div
+          ref={beaconElRef}
+          data-testid="discovery-locator-beacon"
+          className="pointer-events-none absolute top-0 left-0 z-10 will-change-transform"
+          style={{ opacity: 0 }}
+        >
+          {/* 2 px center dot */}
+          <div
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ width: 2, height: 2, backgroundColor: beaconColor }}
+          />
+          {/* Pulsing 16-20 px ring (2.4 s cycle) */}
+          <div
+            className="lunaris-beacon-ring absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ border: `1.25px solid ${beaconColor}`, boxShadow: `0 0 8px ${beaconColor}55` }}
+          />
+          {/* Thin leader line + compact coordinate label */}
+          <svg
+            width="32"
+            height="20"
+            viewBox="0 0 32 20"
+            className="absolute overflow-visible"
+            style={{ left: 8, top: -18 }}
+          >
+            <polyline
+              points="0,18 12,6 32,6"
+              fill="none"
+              stroke={beaconColor}
+              strokeOpacity="0.8"
+              strokeWidth="1"
+            />
+          </svg>
+          <div
+            className="absolute rounded border px-1.5 py-0.5 font-mono-tech text-[10px] leading-tight whitespace-nowrap backdrop-blur-sm"
+            style={{
+              left: 40,
+              top: -22,
+              borderColor: `${beaconColor}66`,
+              backgroundColor: "rgba(5, 7, 12, 0.78)",
+              color: beaconIsCurrent ? "#a5f3fc" : "#fde68a",
+            }}
+          >
+            <div className="font-semibold">{activeBeaconRecord.datasetName}</div>
+            <div className="text-[9px] text-[var(--text-secondary)]">
+              {formatLunarLonLat(
+                activeBeaconRecord.registration.centerLonDeg,
+                activeBeaconRecord.registration.centerLatDeg
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {!ready && !initError && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)]">
           <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
