@@ -17,6 +17,7 @@ import type {
   ExportListResponse,
   HazardConfigurationInput,
   HazardRecalculateResponse,
+  HazardReportBundle,
   HazardSummaryResponse,
   HealthResponse,
   HeightClearanceCheckResult,
@@ -314,6 +315,14 @@ export class LunarisApiClient {
   getHazardsSummary(analysisId: string, opts?: ApiRequestOptions): Promise<HazardSummaryResponse> {
     return this.requestJson<HazardSummaryResponse>(
       `/v1/analyses/${encodeURIComponent(analysisId)}/hazards/summary`,
+      { method: "GET", isIdempotent: true },
+      opts
+    );
+  }
+
+  getHazardReport(analysisId: string, opts?: ApiRequestOptions): Promise<HazardReportBundle> {
+    return this.requestJson<HazardReportBundle>(
+      `/v1/analyses/${encodeURIComponent(analysisId)}/hazards/report`,
       { method: "GET", isIdempotent: true },
       opts
     );

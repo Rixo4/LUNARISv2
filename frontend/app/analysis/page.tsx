@@ -215,41 +215,44 @@ function AnalysisStudioInner() {
       title="Analysis Studio"
       subtitle="Wizard, Catalogue & Session History"
     >
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+      <div className="mx-auto max-w-6xl space-y-4">
+        <div className="inline-flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1">
           <button
             type="button"
             onClick={() => setTab("wizard")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
               tab === "wizard"
-                ? "bg-[var(--accent-primary)]/14 text-[var(--accent-primary)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 font-semibold text-[var(--text-primary)]"
+                : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
+            {tab === "wizard" && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />}
             <FlaskConical className="h-3.5 w-3.5" />
             New Analysis
           </button>
           <button
             type="button"
             onClick={() => setTab("catalogue")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
               tab === "catalogue"
-                ? "bg-[var(--accent-primary)]/14 text-[var(--accent-primary)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 font-semibold text-[var(--text-primary)]"
+                : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
+            {tab === "catalogue" && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />}
             <Table2 className="h-3.5 w-3.5" />
             Catalogue
           </button>
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
               tab === "history"
-                ? "bg-[var(--accent-primary)]/14 text-[var(--accent-primary)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 font-semibold text-[var(--text-primary)]"
+                : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
+            {tab === "history" && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />}
             <History className="h-3.5 w-3.5" />
             History ({analyses.length})
           </button>
@@ -278,9 +281,9 @@ function AnalysisStudioInner() {
 
         {/* TAB 1: 6-STEP GUIDED ANALYSIS WIZARD */}
         {tab === "wizard" && (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             {/* Stepper Header */}
-            <nav aria-label="Analysis steps" className="mb-6 grid grid-cols-2 gap-2 border-b border-[var(--border-subtle)] pb-4 sm:grid-cols-3 lg:grid-cols-6">
+            <nav aria-label="Analysis steps" className="mb-5 grid grid-cols-2 gap-1.5 border-b border-[var(--border-subtle)] pb-3.5 sm:grid-cols-3 lg:grid-cols-6">
               {WIZARD_STEPS.map((label, idx) => {
                 const active = wizardStep === idx;
                 const done = wizardStep > idx;
@@ -289,18 +292,18 @@ function AnalysisStudioInner() {
                     key={label}
                     type="button"
                     onClick={() => setWizardStep(idx)}
-                    className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                    className={`flex items-center gap-2 rounded-[4px] border px-2.5 py-1.5 text-left text-xs transition-colors ${
                       active
-                        ? "bg-[var(--accent-primary)]/12 font-semibold text-[var(--accent-primary)]"
+                        ? "border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 font-semibold text-[var(--text-primary)]"
                         : done
-                          ? "text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-                          : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
+                          ? "border-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                          : "border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
                     <span
                       className={`font-mono-tech flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
                         active
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[#080a0f]"
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
                           : done
                             ? "border-[var(--hazard-low)] text-[var(--status-green-text)]"
                             : "border-[var(--border-strong)]"
@@ -316,7 +319,7 @@ function AnalysisStudioInner() {
 
             {/* Step 1: Upload Observation */}
             {wizardStep === 0 && (
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-4">
                   <h2 className="font-display text-base font-semibold">Upload Lunar Observation</h2>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -334,10 +337,10 @@ function AnalysisStudioInner() {
                       const f = e.dataTransfer.files?.[0];
                       if (f) setUploadFile(f);
                     }}
-                    className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+                    className={`flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed p-5 text-center transition-colors ${
                       dragOver
                         ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
-                        : "border-[var(--border-strong)] bg-[var(--bg-elevated)]/50 hover:border-[var(--accent-primary)]/60"
+                        : "border-[var(--border-strong)] bg-[var(--bg-well)] hover:border-[var(--accent-primary)]/60"
                     }`}
                   >
                     <Upload className="h-6 w-6 text-[var(--accent-primary)]" />
@@ -361,7 +364,7 @@ function AnalysisStudioInner() {
                         value={uploadName}
                         onChange={(e) => setUploadName(e.target.value)}
                         placeholder="e.g. Fresh3 NAC Strip"
-                        className="mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs"
                       />
                     </label>
                     <label className="text-xs">
@@ -372,7 +375,7 @@ function AnalysisStudioInner() {
                         min="0.05"
                         value={uploadGsd}
                         onChange={(e) => setUploadGsd(e.target.value)}
-                        className="font-mono-tech mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
+                        className="font-mono-tech mt-1 w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs"
                       />
                     </label>
                     <label className="text-xs sm:col-span-2">
@@ -381,7 +384,7 @@ function AnalysisStudioInner() {
                         type="file"
                         accept=".tif,.tiff"
                         onChange={(e) => setDemFile(e.target.files?.[0] ?? null)}
-                        className="mt-1 block w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
+                        className="mt-1 block w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
                       />
                     </label>
                   </div>
@@ -400,7 +403,7 @@ function AnalysisStudioInner() {
                   </div>
                 </div>
 
-                <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-4">
+                <div className="space-y-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-4">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Or Select Existing Prepared Dataset
                   </div>
@@ -416,9 +419,9 @@ function AnalysisStudioInner() {
                           setActiveJobId(null);
                           setActiveDatasetId(ds.dataset_id);
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg border p-3 text-left text-xs transition-colors ${
+                        className={`flex w-full items-center justify-between rounded-[4px] border p-3 text-left text-xs transition-colors ${
                           selected
-                            ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
+                            ? "border-[var(--accent-primary)] border-l-2 border-l-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
                         }`}
                       >
@@ -428,7 +431,7 @@ function AnalysisStudioInner() {
                             {ds.dataset_id} · {ds.width_px}×{ds.height_px} px · {ds.gsd_m_per_px ?? "unknown"} m/px
                           </div>
                         </div>
-                        <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                        <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
                           {ds.tier}
                         </span>
                       </button>
@@ -491,10 +494,10 @@ function AnalysisStudioInner() {
                         key={p.id}
                         type="button"
                         onClick={() => setModelAndProfile(selectedModelId, p.id, selectedExecutionMode)}
-                        className={`rounded-xl border p-4 text-left transition-colors ${
+                        className={`rounded-md border p-4 text-left transition-colors ${
                           selected
                             ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 hover:border-[var(--border-strong)]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-well)] hover:border-[var(--border-strong)]"
                         }`}
                       >
                         <div className="font-display text-sm font-semibold text-[var(--text-primary)]">{p.title}</div>
@@ -531,7 +534,7 @@ function AnalysisStudioInner() {
             {wizardStep === 3 && (
               <div className="space-y-4">
                 <h2 className="font-display text-base font-semibold">Review Analysis Configuration</h2>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-4">
+                <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-4">
                   <MetricRow label="Target Dataset" value={`${datasetMeta.data?.name ?? effectiveDatasetId} (${effectiveDatasetId})`} />
                   <MetricRow label="Model Checkpoint" value={selectedModelId} />
                   <MetricRow label="Inference Profile" value={selectedInferenceProfile} />
@@ -577,13 +580,15 @@ function AnalysisStudioInner() {
                       </span>
                       <span className="font-mono-tech">{Math.round((jobStatus.data.progress_fraction ?? 0) * 100)}%</span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                    <div className="h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                       <div
-                        className="h-full bg-[var(--accent-primary)] transition-all duration-300"
+                        className={`h-full transition-all duration-300 ${
+                          !isJobTerminal ? "lunaris-progress-live" : "bg-[var(--accent-primary)]"
+                        }`}
                         style={{ width: `${Math.min(100, Math.max(0, (jobStatus.data.progress_fraction ?? 0) * 100))}%` }}
                       />
                     </div>
-                    <div className="max-h-48 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[#080a0f] p-3 font-mono-tech text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    <div className="max-h-48 overflow-y-auto rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-3 font-mono-tech text-[11px] leading-relaxed text-[var(--text-secondary)]">
                       {(jobEvents.data ?? []).map((ev, idx) => (
                         <div key={idx}>
                           [{ev.status}] {ev.message}
@@ -628,7 +633,7 @@ function AnalysisStudioInner() {
                   <StatTile label="Active Revision" value={analysisDetail.data?.active_revision_id ?? "rev_0000"} mono />
                 </div>
                 {effectiveAnalysisId && orthoLayer && (
-                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#080a0f] p-3">
+                  <div className="overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-3">
                     <div className="mb-2 flex items-center justify-between text-xs text-[var(--text-secondary)]">
                       <span>Analyzed Observation Preview ({datasetMeta.data?.name ?? effectiveDatasetId})</span>
                       <span className="font-mono-tech text-[11px]">{orthoLayer.width_px}×{orthoLayer.height_px} px</span>
@@ -678,7 +683,7 @@ function AnalysisStudioInner() {
         {tab === "catalogue" && (
           <div className="space-y-4">
             {isLoadingAnalyses || spatial.isLoading ? (
-              <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <div className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                 <div className="text-xs font-medium text-[var(--text-secondary)]">
                   Loading authoritative boulder catalogue...
                 </div>
@@ -715,7 +720,7 @@ function AnalysisStudioInner() {
             ) : (
               <div className="space-y-3">
                 {selectedBoulderId && (
-                  <div className="flex items-center justify-between rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 px-4 py-2.5 text-xs">
+                  <div className="flex items-center justify-between rounded-md border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 px-4 py-2 text-xs">
                     <span>
                       Selected candidate: <strong className="font-mono-tech">{selectedBoulderId}</strong>
                     </span>
@@ -742,7 +747,7 @@ function AnalysisStudioInner() {
 
         {/* TAB 3: ANALYSIS HISTORY */}
         {tab === "history" && (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
               Persisted Analysis Sessions
             </h2>

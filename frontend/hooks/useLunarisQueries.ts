@@ -109,6 +109,14 @@ export function useHazardSummaryQuery(analysisId: string | null, enabled = true)
   });
 }
 
+export function useHazardReportQuery(analysisId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ["hazard-report", analysisId],
+    queryFn: ({ signal }) => lunarisApi.getHazardReport(analysisId!, { signal }),
+    enabled: Boolean(analysisId) && enabled,
+  });
+}
+
 export function useEvidenceSummaryQuery(analysisId: string | null, enabled = true) {
   return useQuery({
     queryKey: ["evidence-summary", analysisId],
@@ -213,6 +221,7 @@ export function useHazardRecalculateMutation(analysisId: string | null) {
       void qc.invalidateQueries({ queryKey: ["layers", data.analysis_id] });
       void qc.invalidateQueries({ queryKey: ["analysis-status", data.analysis_id] });
       void qc.invalidateQueries({ queryKey: ["analysis-detail", data.analysis_id] });
+      void qc.invalidateQueries({ queryKey: ["hazard-report", data.analysis_id] });
     },
   });
 }

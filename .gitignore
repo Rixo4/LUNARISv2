@@ -1,5 +1,6 @@
 .venv/
 .venv-geo/
+.venv-geo312/
 .venv-ml/
 .venv-train/
 __pycache__/

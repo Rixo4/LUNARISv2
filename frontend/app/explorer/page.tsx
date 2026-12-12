@@ -248,13 +248,13 @@ export default function LunarExplorerPage() {
       )}
 
       {/* Eclipse Floating Mode Switcher (Regional 2D & Terrain 3D only) */}
-      <div className="glass-hud absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-xl p-1 shadow-xl">
+      <div className="glass-hud absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-md p-1 shadow-xl">
         <button
           type="button"
           onClick={() => setRenderView("regional2d")}
-          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
             effectiveRenderView === "regional2d"
-              ? "bg-[var(--accent-primary)] font-semibold text-[#080a0f]"
+              ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
@@ -263,9 +263,9 @@ export default function LunarExplorerPage() {
         <button
           type="button"
           onClick={() => setRenderView("terrain3d")}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
             effectiveRenderView === "terrain3d"
-              ? "bg-[var(--accent-primary)] font-semibold text-[#080a0f]"
+              ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
@@ -274,12 +274,16 @@ export default function LunarExplorerPage() {
         </button>
       </div>
 
-      {/* Top-Left Compact Controls (Layers + Globe Discovery/Exploration) */}
+      {/* Top-Left Compact Controls (Layers) */}
       <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={() => setLayerPopoverOpen((v) => !v)}
-          className="glass-hud inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60"
+          className={`glass-hud inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            layerPopoverOpen
+              ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--text-primary)] shadow-[0_0_8px_rgba(59,130,246,0.25)]"
+              : "text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60"
+          }`}
         >
           <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
           Layers
@@ -287,13 +291,13 @@ export default function LunarExplorerPage() {
       </div>
 
       {/* Top-Right Compact Camera & Fullscreen HUD */}
-      <div className="glass-hud absolute top-4 right-4 z-20 flex items-center gap-1 rounded-lg p-1">
+      <div className="glass-hud absolute top-4 right-4 z-20 flex items-center divide-x divide-[var(--border-subtle)] rounded-md p-0.5">
         <button
           type="button"
           title="Fit Region"
           aria-label="Fit Region"
           onClick={() => dispatchCameraCommand("fit_analysis")}
-          className="rounded px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+          className="h-7 rounded-l-[3px] px-2 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
         >
           Fit
         </button>
@@ -302,7 +306,7 @@ export default function LunarExplorerPage() {
           title="Zoom In"
           aria-label="Zoom In"
           onClick={() => dispatchCameraCommand("zoom_in")}
-          className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
@@ -311,7 +315,7 @@ export default function LunarExplorerPage() {
           title="Zoom Out"
           aria-label="Zoom Out"
           onClick={() => dispatchCameraCommand("zoom_out")}
-          className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <ZoomOut className="h-3.5 w-3.5" />
         </button>
@@ -320,7 +324,7 @@ export default function LunarExplorerPage() {
           title="Reset View"
           aria-label="Reset View"
           onClick={() => dispatchCameraCommand("reset")}
-          className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
@@ -329,7 +333,7 @@ export default function LunarExplorerPage() {
           title={fullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen Explorer"}
           aria-label="Toggle Fullscreen"
           onClick={() => setFullscreen((v) => !v)}
-          className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-r-[3px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
         </button>
@@ -337,7 +341,7 @@ export default function LunarExplorerPage() {
 
       {/* Contextual Layer Manager Popover */}
       {layerPopoverOpen && (
-        <div className="glass-hud absolute top-16 left-4 z-30 max-h-[72vh] w-80 overflow-y-auto rounded-xl p-2 shadow-2xl">
+        <div className="glass-hud absolute top-16 left-4 z-30 max-h-[72vh] w-80 overflow-y-auto rounded-md p-2 shadow-2xl">
           <LayerManagerPanel
             layers={layers.data?.layers ?? []}
             enabledLayers={enabledLayers}

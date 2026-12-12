@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -140,6 +140,7 @@ export const PRESENTATION_SCENES: PresentationScene[] = [
 
 export function PresentationShowcase() {
   const router = useRouter();
+  const pathname = usePathname();
   const {
     experienceLevel,
     presentationMode,
@@ -176,7 +177,7 @@ export function PresentationShowcase() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isActive, setPresentationMode, setExperienceLevel]);
 
-  if (!isActive) return null;
+  if (!isActive || pathname === "/hazards") return null;
 
   const scene = PRESENTATION_SCENES[sceneIdx] ?? PRESENTATION_SCENES[0];
 
@@ -185,16 +186,16 @@ export function PresentationShowcase() {
       role="dialog"
       aria-modal="true"
       aria-label="LUNARIS Presentation Mode"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080a0f]/95 p-6 text-[#e8edf5] backdrop-blur-xl sm:p-10"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--bg-canvas)]/95 p-6 text-[var(--text-primary)] backdrop-blur-xl sm:p-10"
     >
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#65d9f0]/40 bg-[#65d9f0]/10 px-3 py-1 font-mono-tech text-[11px] text-[#65d9f0]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-primary)]">
             <Sparkles className="h-3.5 w-3.5" />
             STARFORGE FINALS SHOWCASE · SCENE {scene.code} / {String(PRESENTATION_SCENES.length).padStart(2, "0")}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-amber-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-[var(--status-amber-text)]">
             <ShieldAlert className="h-3 w-3" />
             CACHED DEMO · G1/G2 UNPASSED
           </span>
@@ -215,13 +216,13 @@ export function PresentationShowcase() {
       {/* Center Stage */}
       <div className="mx-auto my-auto grid w-full max-w-5xl gap-8 lg:grid-cols-12 lg:items-center">
         <div className="space-y-4 lg:col-span-7">
-          <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#65d9f0]">
+          <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             {scene.subtitle}
           </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {scene.title}
           </h1>
-          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">{scene.summary}</p>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">{scene.summary}</p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button
               size="sm"
@@ -234,37 +235,37 @@ export function PresentationShowcase() {
               <ExternalLink className="h-3.5 w-3.5" />
               Inspect Live View ({scene.route})
             </Button>
-            <span className="font-mono-tech text-[11px] text-slate-400">{scene.provenanceNote}</span>
+            <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">{scene.provenanceNote}</span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-700/70 bg-[#11151e] p-6 shadow-2xl lg:col-span-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>Key Scientific Signal</span>
-            <Layers className="h-4 w-4 text-[#9c8cff]" />
+            <Layers className="h-4 w-4 text-[var(--accent-secondary)]" />
           </div>
-          <div className="mt-4 font-mono-tech text-3xl font-semibold text-[#65d9f0] sm:text-4xl">
+          <div className="mt-4 font-mono-tech text-3xl font-semibold text-[var(--accent-primary)] sm:text-4xl">
             {scene.headlineMetric}
           </div>
-          <div className="mt-1 text-xs font-medium text-slate-300">{scene.metricLabel}</div>
-          <div className="mt-6 border-t border-slate-800 pt-4 text-[11px] leading-relaxed text-slate-400">
+          <div className="mt-1 text-xs font-medium text-[var(--text-secondary)]">{scene.metricLabel}</div>
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-4 text-[11px] leading-relaxed text-[var(--text-muted)]">
             Presentation Mode uses cached Apollo 17 baseline records to keep walkthroughs deterministic without triggering heavy inference reruns.
           </div>
         </div>
       </div>
 
       {/* Bottom Controls & 10-Scene Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
         <div className="flex flex-wrap gap-1.5">
           {PRESENTATION_SCENES.map((s) => (
             <button
               key={s.code}
               type="button"
               onClick={() => setSceneIdx(s.index)}
-              className={`rounded-md px-2.5 py-1 font-mono-tech text-[11px] transition-colors ${
+              className={`rounded-[3px] border px-2.5 py-1 font-mono-tech text-[11px] transition-colors ${
                 s.index === sceneIdx
-                  ? "bg-[#65d9f0] font-semibold text-[#080a0f]"
-                  : "bg-[#11151e] text-slate-400 hover:text-white"
+                  ? "border-transparent bg-[var(--accent-primary)] font-semibold text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
               title={s.title}
             >

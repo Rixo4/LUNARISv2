@@ -32,7 +32,7 @@ export function GuidedExperienceBar() {
     <div
       role="region"
       aria-label="Guided Experience Stepper"
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/8 px-4 py-2 text-xs"
+      className="flex min-h-[38px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-well)] px-4 py-1.5 text-xs"
     >
       <div className="flex min-w-0 items-center gap-2">
         <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
@@ -47,7 +47,7 @@ export function GuidedExperienceBar() {
           type="button"
           disabled={idx === 0}
           onClick={() => router.push(GUIDED_STEPS[Math.max(0, idx - 1)].href)}
-          className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-primary)] disabled:opacity-40"
+          className="inline-flex min-h-[26px] items-center gap-1 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] disabled:opacity-40"
         >
           <ArrowLeft className="h-3 w-3" />
           Prev
@@ -56,7 +56,7 @@ export function GuidedExperienceBar() {
           type="button"
           disabled={idx === GUIDED_STEPS.length - 1}
           onClick={() => router.push(GUIDED_STEPS[Math.min(GUIDED_STEPS.length - 1, idx + 1)].href)}
-          className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-primary)] disabled:opacity-40"
+          className="inline-flex min-h-[26px] items-center gap-1 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] disabled:opacity-40"
         >
           Next
           <ArrowRight className="h-3 w-3" />
@@ -64,7 +64,7 @@ export function GuidedExperienceBar() {
         <button
           type="button"
           onClick={() => setExperienceLevel("professional")}
-          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="inline-flex min-h-[26px] items-center gap-1 rounded-[3px] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title="Exit Guided Mode"
         >
           <X className="h-3 w-3" />

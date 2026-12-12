@@ -3,6 +3,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Compass, Layers, Mountain, ShieldAlert, Sun } from "lucide-react";
 import { lunarisApi } from "@/lib/api/client";
+import {
+  buildMarkerBeaconMesh,
+  buildProceduralRoverMesh,
+  clamp01,
+  computeRoverCameraPose,
+  intersectRayWithTerrainGrid,
+  lonLatToTerrainUv,
+  pixelToTerrainUv,
+  sampleElevationNormalizedGrid,
+  uvToWorldXZ,
+  worldXZToUv,
+  type RoverCameraMode,
+  type RoverCameraPose,
+} from "@/lib/lunar/roverCamera3d";
 import type { SelectedCellTarget } from "@/stores/workspaceStore";
 import type {
   LandingOptimizationResult,
@@ -42,61 +56,17 @@ export interface LunarTerrain3DViewerProps {
   demUploadError?: string | null;
   onSelectBoulder: (boulderId: string | null) => void;
   onSelectCell: (cell: SelectedCellTarget) => void;
+  cameraMode?: RoverCameraMode;
+  roverStartPx?: [number, number] | null;
+  roverDestPx?: [number, number] | null;
+  roverCurrentPx?: [number, number] | null;
+  roverHeadingRad?: number | null;
+  roverVisitedWaypointCount?: number;
+  roverProgressTrailPx?: Array<[number, number]>;
+  roverPickTarget?: "destination" | null;
+  onPickRoverPointPx?: (px: [number, number]) => void;
+  isAnimatingRover?: boolean;
 }
-
-const SKY_VERT_SRC = `
-attribute vec2 aQuad;
-varying vec2 vNdc;
-void main() {
-  vNdc = aQuad;
-  gl_Position = vec4(aQuad, 0.9999, 1.0);
-}
-`;
-
-const SKY_FRAG_SRC = `
-precision mediump float;
-uniform vec3 uCamFwd;
-uniform vec3 uCamRight;
-uniform vec3 uCamUp;
-uniform float uAspect;
-uniform float uTanHalfFov;
-varying vec2 vNdc;
-void main() {
-  vec3 dir = normalize(uCamFwd + uCamRight * (vNdc.x * uAspect * uTanHalfFov) + uCamUp * (vNdc.y * uTanHalfFov));
-  vec3 deepSpace = vec3(0.015, 0.022, 0.042);
-  vec3 galNormal = normalize(vec3(0.42, 0.78, -0.46));
-  float galDist = dot(dir, galNormal);
-  float band = exp(-galDist * galDist * 26.0);
-  float dust = 0.68 + 0.32 * sin(dir.x * 7.5 + dir.z * 5.2) * cos(dir.y * 6.1 - dir.x * 3.8);
-  float core = 0.5 + 0.5 * max(0.0, dot(dir, normalize(vec3(-0.65, 0.38, 0.65))));
-  vec3 milkyWay = vec3(0.055, 0.078, 0.135) * band * dust * (0.55 + 0.45 * core);
-  gl_FragColor = vec4(deepSpace + milkyWay, 1.0);
-}
-`;
-
-const STAR_VERT_SRC = `
-attribute vec3 aStarPos;
-attribute float aStarSize;
-attribute vec4 aStarColor;
-uniform mat4 uSkyMvp;
-varying vec4 vColor;
-void main() {
-  gl_Position = uSkyMvp * vec4(aStarPos, 1.0);
-  gl_PointSize = aStarSize;
-  vColor = aStarColor;
-}
-`;
-
-const STAR_FRAG_SRC = `
-precision mediump float;
-varying vec4 vColor;
-void main() {
-  float d = length(gl_PointCoord - vec2(0.5));
-  if (d > 0.5) discard;
-  float glow = smoothstep(0.5, 0.06, d);
-  gl_FragColor = vec4(vColor.rgb, vColor.a * glow);
-}
-`;
 
 const VERT_SRC = `
 attribute vec3 aPos;
@@ -138,6 +108,13 @@ varying vec3 vNorm;
 varying vec3 vWorldPos;
 varying float vSkirtShade;
 void main() {
+  if (uUseFlatColor > 1.5) {
+    vec3 n = normalize(vNorm);
+    vec3 l = normalize(uLightDir);
+    float d = 0.35 + 0.65 * max(dot(n, l), 0.0);
+    gl_FragColor = vec4(uFlatColor.rgb * d, uFlatColor.a);
+    return;
+  }
   if (uUseFlatColor > 0.5) {
     gl_FragColor = uFlatColor;
     return;
@@ -330,12 +307,23 @@ export default function LunarTerrain3DViewer({
   demUploadError = null,
   onSelectBoulder,
   onSelectCell,
+  cameraMode = "overview",
+  roverStartPx = null,
+  roverDestPx = null,
+  roverCurrentPx = null,
+  roverHeadingRad = null,
+  roverVisitedWaypointCount = 0,
+  roverProgressTrailPx,
+  roverPickTarget = null,
+  onPickRoverPointPx,
+  isAnimatingRover = false,
 }: LunarTerrain3DViewerProps) {
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const skyCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fallbackCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [renderFrameMs, setRenderFrameMs] = useState<number | null>(null);
+  const frameMsSpanRef = useRef<HTMLSpanElement | null>(null);
   const [textureReadyTick, setTextureReadyTick] = useState(0);
 
   // Orbit & pan camera parameters cleanly decoupled from React high-freq re-renders via target/render refs
@@ -345,21 +333,33 @@ export default function LunarTerrain3DViewer({
   const compassRingRef = useRef<HTMLDivElement | null>(null);
   const [sunAzimuthDeg, setSunAzimuthDeg] = useState(45);
   const [showCutaway, setShowCutaway] = useState(true);
+  const smoothCamRef = useRef<RoverCameraPose | null>(null);
+  const lastDrawTsRef = useRef<number | null>(null);
   const renderParamsRef = useRef({
     verticalExaggeration,
     sunAzimuthDeg: 45,
     showCutaway: true,
     selectedBoulderId,
     hoveredBoulderId,
+    cameraMode: "overview" as RoverCameraMode,
+    roverCurrentPx: null as [number, number] | null,
+    roverStartPx: null as [number, number] | null,
+    roverHeadingRad: null as number | null,
+    roverVisitedWaypointCount: 0,
+    elevationGrid: null as Array<Array<number | null>> | null,
+    elevRange: [-2640, -2590] as [number, number],
+    spanM: 500,
+    imgWidthPx: 840,
+    imgHeightPx: 840,
     boulderLineSegments: [] as Array<{ boulderId: string; coords: Float32Array; center: [number, number, number] }>,
     missionLineSegments: {
       landingCoords: null as Float32Array | null,
       roverCoords: null as Float32Array | null,
+      roverTrailCoords: null as Float32Array | null,
       contourCoords: null as Float32Array | null,
-    } as {
-      landingCoords: Float32Array | null;
-      roverCoords: Float32Array | null;
-      contourCoords?: Float32Array | null;
+      roverWaypointUvs: [] as Array<[number, number]>,
+      roverStartUv: null as [number, number] | null,
+      roverDestUv: null as [number, number] | null,
     },
   });
   const dragRef = useRef<{
@@ -506,6 +506,15 @@ export default function LunarTerrain3DViewer({
     () => Math.max(10, boundsProjected[2] - boundsProjected[0], boundsProjected[3] - boundsProjected[1]),
     [boundsProjected]
   );
+
+  // Release drag state cleanly even when mouseup occurs outside the canvas
+  useEffect(() => {
+    const onWinMouseUp = () => {
+      dragRef.current.active = false;
+    };
+    window.addEventListener("mouseup", onWinMouseUp);
+    return () => window.removeEventListener("mouseup", onWinMouseUp);
+  }, []);
 
   // Sync camera preset triggers smoothly via targetCamRef
   useEffect(() => {
@@ -747,8 +756,21 @@ export default function LunarTerrain3DViewer({
     return out;
   }, [elevationGrid, showPolygons, boundsLonLat, boulders, elevRange, spanM, isApproxActive, orthoLayer?.width_px, orthoLayer?.height_px]);
 
+  const imgWidthPx = Math.max(1, orthoLayer?.width_px ?? activeLayerDesc?.width_px ?? 840);
+  const imgHeightPx = Math.max(1, orthoLayer?.height_px ?? activeLayerDesc?.height_px ?? 840);
+
   const missionLineSegments = useMemo(() => {
-    if (!elevationGrid) return { landingCoords: null as Float32Array | null, roverCoords: null as Float32Array | null };
+    if (!elevationGrid) {
+      return {
+        landingCoords: null as Float32Array | null,
+        roverCoords: null as Float32Array | null,
+        roverTrailCoords: null as Float32Array | null,
+        contourCoords: null as Float32Array | null,
+        roverWaypointUvs: [] as Array<[number, number]>,
+        roverStartUv: null as [number, number] | null,
+        roverDestUv: null as [number, number] | null,
+      };
+    }
     const [west, south, east, north] = boundsLonLat;
     const dLon = Math.max(1e-9, east - west);
     const dLat = Math.max(1e-9, north - south);
@@ -778,25 +800,74 @@ export default function LunarTerrain3DViewer({
       }
     }
 
+    const routeValidForDraw = Boolean(
+      roverResult &&
+        roverResult.feasible &&
+        !roverResult.stale &&
+        (roverResult.segment_checks ?? []).every((sc) => sc.valid)
+    );
+
     let roverCoords: Float32Array | null = null;
-    const rPts = roverResult?.waypoints_lon_lat_deg;
-    if (rPts && rPts.length >= 2) {
-      const arr = new Float32Array((rPts.length - 1) * 6);
-      let ptr = 0;
-      for (let i = 0; i < rPts.length - 1; i++) {
-        const u0 = (rPts[i][0] - west) / dLon;
-        const v0 = (north - rPts[i][1]) / dLat;
-        const u1 = (rPts[i + 1][0] - west) / dLon;
-        const v1 = (north - rPts[i + 1][1]) / dLat;
-        arr[ptr++] = (u0 - 0.5) * 2.0;
-        arr[ptr++] = sampleElevationNormalized(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.006;
-        arr[ptr++] = (v0 - 0.5) * 2.0;
-        arr[ptr++] = (u1 - 0.5) * 2.0;
-        arr[ptr++] = sampleElevationNormalized(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.006;
-        arr[ptr++] = (v1 - 0.5) * 2.0;
+    let roverTrailCoords: Float32Array | null = null;
+    let roverWaypointUvs: Array<[number, number]> = [];
+
+    if (routeValidForDraw && roverResult) {
+      const llPts =
+        !isApproxActive && roverResult.waypoints_lon_lat_deg && roverResult.waypoints_lon_lat_deg.length >= 2
+          ? roverResult.waypoints_lon_lat_deg
+          : null;
+      const pxPts = roverResult.waypoints_px && roverResult.waypoints_px.length >= 2 ? roverResult.waypoints_px : null;
+      if (llPts) {
+        roverWaypointUvs = llPts.map((pt) => lonLatToTerrainUv([pt[0], pt[1]], boundsLonLat));
+      } else if (pxPts) {
+        roverWaypointUvs = pxPts.map((pt) => pixelToTerrainUv([pt[0], pt[1]], imgWidthPx, imgHeightPx));
       }
-      roverCoords = arr;
+
+      if (roverWaypointUvs.length >= 2) {
+        const arr = new Float32Array((roverWaypointUvs.length - 1) * 6);
+        let ptr = 0;
+        for (let i = 0; i < roverWaypointUvs.length - 1; i++) {
+          const [u0, v0] = roverWaypointUvs[i];
+          const [u1, v1] = roverWaypointUvs[i + 1];
+          const [x0, z0] = uvToWorldXZ(u0, v0);
+          const [x1, z1] = uvToWorldXZ(u1, v1);
+          arr[ptr++] = x0;
+          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.006;
+          arr[ptr++] = z0;
+          arr[ptr++] = x1;
+          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.006;
+          arr[ptr++] = z1;
+        }
+        roverCoords = arr;
+      }
+
+      if (roverProgressTrailPx && roverProgressTrailPx.length >= 2) {
+        const arr = new Float32Array((roverProgressTrailPx.length - 1) * 6);
+        let ptr = 0;
+        for (let i = 0; i < roverProgressTrailPx.length - 1; i++) {
+          const [u0, v0] = pixelToTerrainUv(roverProgressTrailPx[i], imgWidthPx, imgHeightPx);
+          const [u1, v1] = pixelToTerrainUv(roverProgressTrailPx[i + 1], imgWidthPx, imgHeightPx);
+          const [x0, z0] = uvToWorldXZ(u0, v0);
+          const [x1, z1] = uvToWorldXZ(u1, v1);
+          arr[ptr++] = x0;
+          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.0085;
+          arr[ptr++] = z0;
+          arr[ptr++] = x1;
+          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.0085;
+          arr[ptr++] = z1;
+        }
+        roverTrailCoords = arr;
+      }
     }
+
+    const roverStartUv = roverStartPx
+      ? pixelToTerrainUv(roverStartPx, imgWidthPx, imgHeightPx)
+      : roverWaypointUvs[0] ?? null;
+    const roverDestUv = roverDestPx
+      ? pixelToTerrainUv(roverDestPx, imgWidthPx, imgHeightPx)
+      : roverWaypointUvs.length >= 2
+      ? roverWaypointUvs[roverWaypointUvs.length - 1]
+      : null;
 
     let contourCoords: Float32Array | null = null;
     if (simulationResult) {
@@ -807,8 +878,8 @@ export default function LunarTerrain3DViewer({
       const activeS = sCands.find((c) => c.candidate_id === selectedSimCandidateId) ?? sCands[0];
       const c95 = activeS?.dispersion_contours?.find((d) => d.contour_id === "95_percent");
       if (c95?.ring_px && c95.ring_px.length >= 3) {
-        const wPx = activeLayerDesc?.width_px ?? 840;
-        const hPx = activeLayerDesc?.height_px ?? 840;
+        const wPx = activeLayerDesc?.width_px ?? imgWidthPx;
+        const hPx = activeLayerDesc?.height_px ?? imgHeightPx;
         const arr = new Float32Array((c95.ring_px.length - 1) * 6);
         let ptr = 0;
         for (let i = 0; i < c95.ring_px.length - 1; i++) {
@@ -827,10 +898,48 @@ export default function LunarTerrain3DViewer({
       }
     }
 
-    return { landingCoords, roverCoords, contourCoords };
-  }, [elevationGrid, boundsLonLat, elevRange, spanM, landingResult, selectedCandidateId, roverResult, simulationResult, selectedSimCandidateId, activeLayerDesc]);
+    return {
+      landingCoords,
+      roverCoords,
+      roverTrailCoords,
+      contourCoords,
+      roverWaypointUvs,
+      roverStartUv,
+      roverDestUv,
+    };
+  }, [
+    elevationGrid,
+    boundsLonLat,
+    elevRange,
+    spanM,
+    landingResult,
+    selectedCandidateId,
+    roverResult,
+    roverProgressTrailPx,
+    roverStartPx,
+    roverDestPx,
+    isApproxActive,
+    imgWidthPx,
+    imgHeightPx,
+    simulationResult,
+    selectedSimCandidateId,
+    activeLayerDesc,
+  ]);
 
   const useFallback = force2DFallback || webglFailed;
+  const hasMesh = Boolean(meshBuffers);
+  const glStateRef = useRef<{
+    gl: WebGLRenderingContext;
+    vbo: WebGLBuffer | null;
+    ibo: WebGLBuffer | null;
+    tex: WebGLTexture | null;
+    anisoExt: EXT_texture_filter_anisotropic | null;
+    hasTex: boolean;
+    texW: number;
+    texH: number;
+    terrainCount: number;
+    skirtCount: number;
+  } | null>(null);
 
   // Keep lightweight render parameters synced without tearing down WebGL buffers
   renderParamsRef.current = {
@@ -839,6 +948,16 @@ export default function LunarTerrain3DViewer({
     showCutaway,
     selectedBoulderId,
     hoveredBoulderId,
+    cameraMode,
+    roverCurrentPx,
+    roverStartPx,
+    roverHeadingRad,
+    roverVisitedWaypointCount,
+    elevationGrid,
+    elevRange,
+    spanM,
+    imgWidthPx,
+    imgHeightPx,
     boulderLineSegments,
     missionLineSegments,
   };
@@ -851,18 +970,24 @@ export default function LunarTerrain3DViewer({
     showCutaway,
     selectedBoulderId,
     hoveredBoulderId,
+    cameraMode,
+    roverCurrentPx,
+    roverStartPx,
+    roverDestPx,
+    roverHeadingRad,
+    roverVisitedWaypointCount,
     boulderLineSegments,
     missionLineSegments,
   ]);
 
-  // Persistent WebGL terrain + starfield + smooth damped animation loop
+  // Persistent WebGL terrain + 2D astronomical starfield + smooth damped animation loop
   useEffect(() => {
-    if (useFallback || !meshBuffers) return;
+    if (useFallback || !hasMesh) return;
     const canvas = glCanvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
     if (!gl) {
       setWebglFailed(true);
       return;
@@ -888,85 +1013,102 @@ export default function LunarTerrain3DViewer({
       }
       return sh;
     };
-    const linkProg = (vsSrc: string, fsSrc: string) => {
-      const v = compile(gl.VERTEX_SHADER, vsSrc);
-      const f = compile(gl.FRAGMENT_SHADER, fsSrc);
-      const p = gl.createProgram();
-      if (!v || !f || !p) return null;
-      gl.attachShader(p, v);
-      gl.attachShader(p, f);
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-        gl.deleteProgram(p);
-        return null;
-      }
-      return { prog: p, vs: v, fs: f };
-    };
-
-    const terrainSh = linkProg(VERT_SRC, FRAG_SRC);
-    const skySh = linkProg(SKY_VERT_SRC, SKY_FRAG_SRC);
-    const starSh = linkProg(STAR_VERT_SRC, STAR_FRAG_SRC);
-    if (!terrainSh || !skySh || !starSh) {
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+    const prog = gl.createProgram();
+    if (!vs || !fs || !prog) {
+      setWebglFailed(true);
+      return;
+    }
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
       setWebglFailed(true);
       return;
     }
 
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
-    const skirtVbo = gl.createBuffer();
-    const skirtIbo = gl.createBuffer();
     const lineVbo = gl.createBuffer();
-    const skyVbo = gl.createBuffer();
-    const starVbo = gl.createBuffer();
     const tex = gl.createTexture();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, meshBuffers.vertexData, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshBuffers.indices, gl.STATIC_DRAW);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, skirtVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, meshBuffers.skirtVerts, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, skirtIbo);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshBuffers.skirtIndices, gl.STATIC_DRAW);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    glStateRef.current = {
+      gl,
+      vbo,
+      ibo,
+      tex,
+      anisoExt,
+      hasTex: false,
+      texW: 1024,
+      texH: 1024,
+      terrainCount: 0,
+      skirtCount: 0,
+    };
 
     const starData = buildStarfieldData(950);
-    gl.bindBuffer(gl.ARRAY_BUFFER, starVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, starData, gl.STATIC_DRAW);
-
-    let texW = 1024;
-    let texH = 1024;
-    const hasTex = Boolean(overlayImgRef.current && overlayImgRef.current.complete && overlayImgRef.current.naturalWidth > 0);
-    if (hasTex && overlayImgRef.current) {
-      texW = overlayImgRef.current.naturalWidth || 1024;
-      texH = overlayImgRef.current.naturalHeight || 1024;
-      const isPot = (texW & (texW - 1)) === 0 && (texH & (texH - 1)) === 0;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, overlayImgRef.current);
-      if (isPot) {
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      } else {
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      }
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      if (anisoExt) {
-        const maxAniso = gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4;
-        gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxAniso));
-      }
-    }
 
     let rafId = 0;
     let disposed = false;
     const prefersReduced =
-      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const drawSkyBackdrop = (cw: number, ch: number, yawDeg: number, pitchDeg: number) => {
+      const skyCanvas = skyCanvasRef.current;
+      if (!skyCanvas) return;
+      if (skyCanvas.width !== cw || skyCanvas.height !== ch) {
+        skyCanvas.width = cw;
+        skyCanvas.height = ch;
+      }
+      const ctx = skyCanvas.getContext("2d");
+      if (!ctx) return;
+      ctx.fillStyle = "#04060c";
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Subtle distant Milky Way galactic band tilted across deep space
+      ctx.save();
+      const shiftX = ((-yawDeg % 360) / 360) * cw * 0.4;
+      const shiftY = ((pitchDeg - 34) / 90) * ch * 0.35;
+      ctx.translate(cw * 0.5 + shiftX, ch * 0.5 + shiftY);
+      ctx.rotate(-0.52);
+      const grad = ctx.createLinearGradient(0, -ch * 0.28, 0, ch * 0.28);
+      grad.addColorStop(0, "rgba(18, 28, 52, 0)");
+      grad.addColorStop(0.5, "rgba(38, 56, 94, 0.16)");
+      grad.addColorStop(1, "rgba(18, 28, 52, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(-cw * 1.4, -ch * 0.28, cw * 2.8, ch * 0.56);
+      ctx.restore();
+
+      // Deterministic astronomical starfield rotated smoothly with camera yaw/pitch
+      const yaw = (yawDeg * Math.PI) / 180;
+      const pitch = (pitchDeg * Math.PI) / 180;
+      const skyEye: [number, number, number] = [
+        Math.cos(pitch) * Math.sin(yaw),
+        Math.sin(pitch),
+        Math.cos(pitch) * Math.cos(yaw),
+      ];
+      const proj = mat4Perspective((45 * Math.PI) / 180, cw / Math.max(1, ch), 0.1, 40);
+      const view = mat4LookAt(skyEye, [0, 0, 0]);
+      const skyMvp = mat4Multiply(proj, view);
+      for (let i = 0; i < starData.length; i += 8) {
+        const pt = projectPoint(skyMvp, starData[i], starData[i + 1], starData[i + 2], cw, ch);
+        if (!pt) continue;
+        const [sx, sy] = pt;
+        if (sx < -4 || sx > cw + 4 || sy < -4 || sy > ch + 4) continue;
+        const r = Math.round(starData[i + 4] * 255);
+        const g = Math.round(starData[i + 5] * 255);
+        const b = Math.round(starData[i + 6] * 255);
+        ctx.fillStyle = `rgba(${r},${g},${b},${starData[i + 7].toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, starData[i + 3] * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
 
     const drawScene = () => {
+      rafId = 0;
       if (disposed) return;
       const t0 = performance.now();
       const cw = container.clientWidth || 800;
@@ -1007,116 +1149,123 @@ export default function LunarTerrain3DViewer({
         compassRingRef.current.style.transform = `rotate(${(-camRef.current.yawDeg).toFixed(1)}deg)`;
       }
 
+      const rp = renderParamsRef.current;
+      const sampleTerrainYExag = (wx: number, wz: number) => {
+        if (!rp.elevationGrid) return 0;
+        const [su, sv] = worldXZToUv(wx, wz);
+        return (
+          sampleElevationNormalizedGrid(
+            rp.elevationGrid,
+            rp.elevRange[0],
+            rp.elevRange[1],
+            clamp01(su),
+            clamp01(sv),
+            rp.spanM
+          ) * rp.verticalExaggeration
+        );
+      };
+
+      const activeRoverPx = rp.roverCurrentPx ?? rp.roverStartPx;
+      let roverWorldPosExag: [number, number, number] | null = null;
+      if (activeRoverPx && rp.elevationGrid) {
+        const [ru, rv] = pixelToTerrainUv(activeRoverPx, rp.imgWidthPx, rp.imgHeightPx);
+        const [rx, rz] = uvToWorldXZ(ru, rv);
+        const ryExag =
+          sampleElevationNormalizedGrid(
+            rp.elevationGrid,
+            rp.elevRange[0],
+            rp.elevRange[1],
+            ru,
+            rv,
+            rp.spanM
+          ) * rp.verticalExaggeration;
+        roverWorldPosExag = [rx, ryExag, rz];
+      }
+
       const { yawDeg, pitchDeg, dist, panX, panZ } = camRef.current;
-      const yaw = (yawDeg * Math.PI) / 180;
-      const pitch = (pitchDeg * Math.PI) / 180;
-      const eye: [number, number, number] = [
-        panX + dist * Math.cos(pitch) * Math.sin(yaw),
-        dist * Math.sin(pitch),
-        panZ + dist * Math.cos(pitch) * Math.cos(yaw),
-      ];
-      const skyEye: [number, number, number] = [
-        Math.cos(pitch) * Math.sin(yaw),
-        Math.sin(pitch),
-        Math.cos(pitch) * Math.cos(yaw),
-      ];
-      const aspect = cw / Math.max(1, ch);
-      const fovRad = (45 * Math.PI) / 180;
-      const proj = mat4Perspective(fovRad, aspect, 0.05, 40);
-      const view = mat4LookAt(eye, [panX, 0, panZ]);
-      const skyView = mat4LookAt(skyEye, [0, 0, 0]);
+      drawSkyBackdrop(cw, ch, yawDeg, pitchDeg);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(0.0, 0.0, 0.0, 0.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      let eye: [number, number, number];
+      let proj: Float32Array;
+      let view: Float32Array;
+      let roverCamSettled = true;
+      if (rp.cameraMode !== "overview" && roverWorldPosExag && rp.elevationGrid) {
+        const now = performance.now();
+        const dtSec =
+          lastDrawTsRef.current !== null ? Math.max(0.001, Math.min(0.1, (now - lastDrawTsRef.current) / 1000)) : 0.016;
+        lastDrawTsRef.current = now;
+        const camStep = computeRoverCameraPose({
+          mode: rp.cameraMode,
+          roverPosExag: roverWorldPosExag,
+          headingRad: rp.roverHeadingRad ?? 0,
+          sampleTerrainYExag,
+          prevPose: smoothCamRef.current,
+          dtSec,
+        });
+        smoothCamRef.current = camStep.pose;
+        roverCamSettled = camStep.settled;
+        eye = camStep.pose.eye;
+        proj = mat4Perspective((camStep.pose.fovDeg * Math.PI) / 180, cw / Math.max(1, ch), camStep.pose.near, 40);
+        view = mat4LookAt(camStep.pose.eye, camStep.pose.target);
+      } else {
+        smoothCamRef.current = null;
+        lastDrawTsRef.current = null;
+        const yaw = (yawDeg * Math.PI) / 180;
+        const pitch = (pitchDeg * Math.PI) / 180;
+        eye = [
+          panX + dist * Math.cos(pitch) * Math.sin(yaw),
+          dist * Math.sin(pitch),
+          panZ + dist * Math.cos(pitch) * Math.cos(yaw),
+        ];
+        proj = mat4Perspective((45 * Math.PI) / 180, cw / Math.max(1, ch), 0.05, 40);
+        view = mat4LookAt(eye, [panX, 0, panZ]);
+      }
       const mvp = mat4Multiply(proj, view);
-      const skyMvp = mat4Multiply(proj, skyView);
       lastMvpRef.current = mvp;
 
-      // 1. Space background (Milky Way band + deep space)
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(false);
-      gl.useProgram(skySh.prog);
-      const fx = -skyEye[0];
-      const fy = -skyEye[1];
-      const fz = -skyEye[2];
-      const rx = fz;
-      const ry = 0;
-      const rz = -fx;
-      const rl = Math.hypot(rx, rz) || 1;
-      const rVec: [number, number, number] = [rx / rl, ry, rz / rl];
-      const uVec: [number, number, number] = [
-        rVec[1] * fz - rVec[2] * fy,
-        rVec[2] * fx - rVec[0] * fz,
-        rVec[0] * fy - rVec[1] * fx,
-      ];
-      gl.uniform3f(gl.getUniformLocation(skySh.prog, "uCamFwd"), fx, fy, fz);
-      gl.uniform3f(gl.getUniformLocation(skySh.prog, "uCamRight"), rVec[0], rVec[1], rVec[2]);
-      gl.uniform3f(gl.getUniformLocation(skySh.prog, "uCamUp"), uVec[0], uVec[1], uVec[2]);
-      gl.uniform1f(gl.getUniformLocation(skySh.prog, "uAspect"), aspect);
-      gl.uniform1f(gl.getUniformLocation(skySh.prog, "uTanHalfFov"), Math.tan(fovRad * 0.5));
-      gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo);
-      const aQuad = gl.getAttribLocation(skySh.prog, "aQuad");
-      gl.enableVertexAttribArray(aQuad);
-      gl.vertexAttribPointer(aQuad, 2, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.disableVertexAttribArray(aQuad);
-
-      // 2. Subtle starfield
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(starSh.prog);
-      gl.uniformMatrix4fv(gl.getUniformLocation(starSh.prog, "uSkyMvp"), false, skyMvp);
-      gl.bindBuffer(gl.ARRAY_BUFFER, starVbo);
-      const aStarPos = gl.getAttribLocation(starSh.prog, "aStarPos");
-      const aStarSize = gl.getAttribLocation(starSh.prog, "aStarSize");
-      const aStarColor = gl.getAttribLocation(starSh.prog, "aStarColor");
-      gl.enableVertexAttribArray(aStarPos);
-      gl.vertexAttribPointer(aStarPos, 3, gl.FLOAT, false, 8 * 4, 0);
-      gl.enableVertexAttribArray(aStarSize);
-      gl.vertexAttribPointer(aStarSize, 1, gl.FLOAT, false, 8 * 4, 3 * 4);
-      gl.enableVertexAttribArray(aStarColor);
-      gl.vertexAttribPointer(aStarColor, 4, gl.FLOAT, false, 8 * 4, 4 * 4);
-      gl.drawArrays(gl.POINTS, 0, 950);
-      gl.disableVertexAttribArray(aStarPos);
-      gl.disableVertexAttribArray(aStarSize);
-      gl.disableVertexAttribArray(aStarColor);
-      gl.disable(gl.BLEND);
-
-      // 3. Terrain mesh & cutaway
-      gl.depthMask(true);
-      gl.enable(gl.DEPTH_TEST);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-
-      const rp = renderParamsRef.current;
       const sunAz = (rp.sunAzimuthDeg * Math.PI) / 180;
       const sunEl = (38 * Math.PI) / 180;
       const lx = Math.cos(sunEl) * Math.sin(sunAz);
       const ly = Math.sin(sunEl);
       const lz = Math.cos(sunEl) * Math.cos(sunAz);
 
-      gl.useProgram(terrainSh.prog);
-      const uMvp = gl.getUniformLocation(terrainSh.prog, "uMvp");
-      const uExag = gl.getUniformLocation(terrainSh.prog, "uExag");
-      const uUseTex = gl.getUniformLocation(terrainSh.prog, "uUseTex");
-      const uUseFlatColor = gl.getUniformLocation(terrainSh.prog, "uUseFlatColor");
-      const uFlatColor = gl.getUniformLocation(terrainSh.prog, "uFlatColor");
-      const uSkirtMode = gl.getUniformLocation(terrainSh.prog, "uSkirtMode");
-      const uLightDir = gl.getUniformLocation(terrainSh.prog, "uLightDir");
-      const uEyePos = gl.getUniformLocation(terrainSh.prog, "uEyePos");
-      const uTexelSize = gl.getUniformLocation(terrainSh.prog, "uTexelSize");
+      gl.useProgram(prog);
+      const uMvp = gl.getUniformLocation(prog, "uMvp");
+      const uExag = gl.getUniformLocation(prog, "uExag");
+      const uUseTex = gl.getUniformLocation(prog, "uUseTex");
+      const uUseFlatColor = gl.getUniformLocation(prog, "uUseFlatColor");
+      const uFlatColor = gl.getUniformLocation(prog, "uFlatColor");
+      const uSkirtMode = gl.getUniformLocation(prog, "uSkirtMode");
+      const uLightDir = gl.getUniformLocation(prog, "uLightDir");
+      const uEyePos = gl.getUniformLocation(prog, "uEyePos");
+      const uTexelSize = gl.getUniformLocation(prog, "uTexelSize");
+
+      const st = glStateRef.current;
+      const curHasTex = Boolean(st?.hasTex);
+      const curTexW = st?.texW ?? 1024;
+      const curTexH = st?.texH ?? 1024;
+      const curTerrainCount = st?.terrainCount ?? 0;
+      const curSkirtCount = st?.skirtCount ?? 0;
 
       gl.uniformMatrix4fv(uMvp, false, mvp);
       gl.uniform1f(uExag, rp.verticalExaggeration);
-      gl.uniform1f(uUseTex, hasTex ? 1.0 : 0.0);
+      gl.uniform1f(uUseTex, curHasTex ? 1.0 : 0.0);
       gl.uniform1f(uUseFlatColor, 0.0);
       gl.uniform1f(uSkirtMode, 0.0);
-      gl.uniform3f(uLightDir, lx, ly, lz);
-      gl.uniform3f(uEyePos, eye[0], eye[1], eye[2]);
-      gl.uniform2f(uTexelSize, 1.0 / texW, 1.0 / texH);
+      gl.uniform3f?.(uLightDir, lx, ly, lz);
+      gl.uniform3f?.(uEyePos, eye[0], eye[1], eye[2]);
+      gl.uniform2f?.(uTexelSize, 1.0 / curTexW, 1.0 / curTexH);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       const strideBytes = 8 * 4;
-      const aPos = gl.getAttribLocation(terrainSh.prog, "aPos");
-      const aNorm = gl.getAttribLocation(terrainSh.prog, "aNorm");
-      const aUv = gl.getAttribLocation(terrainSh.prog, "aUv");
+      const aPos = gl.getAttribLocation(prog, "aPos");
+      const aNorm = gl.getAttribLocation(prog, "aNorm");
+      const aUv = gl.getAttribLocation(prog, "aUv");
       gl.enableVertexAttribArray(aPos);
       gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, strideBytes, 0);
       gl.enableVertexAttribArray(aNorm);
@@ -1124,25 +1273,25 @@ export default function LunarTerrain3DViewer({
       gl.enableVertexAttribArray(aUv);
       gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, strideBytes, 6 * 4);
 
-      if (hasTex) {
+      if (curHasTex) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tex);
       }
-      gl.drawElements(gl.TRIANGLES, meshBuffers.indices.length, gl.UNSIGNED_INT, 0);
+      if (curTerrainCount > 0) {
+        gl.drawElements(gl.TRIANGLES, curTerrainCount, gl.UNSIGNED_INT, 0);
+      }
 
-      // Optional 3D cutaway base skirt
-      if (rp.showCutaway) {
+      if (rp.showCutaway && curSkirtCount > 0) {
         gl.uniform1f(uSkirtMode, 1.0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, skirtVbo);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, skirtIbo);
-        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, strideBytes, 0);
-        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, strideBytes, 3 * 4);
-        gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, strideBytes, 6 * 4);
-        gl.drawElements(gl.TRIANGLES, meshBuffers.skirtIndices.length, gl.UNSIGNED_INT, 0);
+        gl.drawElements(
+          gl.TRIANGLES,
+          curSkirtCount,
+          gl.UNSIGNED_INT,
+          curTerrainCount * 4
+        );
         gl.uniform1f(uSkirtMode, 0.0);
       }
 
-      // 4. Georeferenced boulder surface polygons & mission overlays
       gl.disableVertexAttribArray(aNorm);
       gl.disableVertexAttribArray(aUv);
       gl.uniform1f(uUseFlatColor, 1.0);
@@ -1169,7 +1318,7 @@ export default function LunarTerrain3DViewer({
       }
 
       const ml = rp.missionLineSegments;
-      if (ml.landingCoords || ml.roverCoords || ml.contourCoords) {
+      if (ml.landingCoords || ml.roverCoords || ml.roverTrailCoords || ml.contourCoords) {
         gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
         if (ml.landingCoords) {
           gl.uniform4f(uFlatColor, 0.914, 0.769, 0.416, 1.0);
@@ -1184,18 +1333,84 @@ export default function LunarTerrain3DViewer({
           gl.drawArrays(gl.LINES, 0, ml.contourCoords.length / 3);
         }
         if (ml.roverCoords) {
-          gl.uniform4f(uFlatColor, 0.353, 0.831, 0.769, 1.0);
+          gl.uniform4f(uFlatColor, 0.353, 0.831, 0.769, 0.95);
           gl.bufferData(gl.ARRAY_BUFFER, ml.roverCoords, gl.DYNAMIC_DRAW);
           gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.LINES, 0, ml.roverCoords.length / 3);
         }
+        if (ml.roverTrailCoords) {
+          gl.uniform4f(uFlatColor, 0.204, 0.827, 0.6, 1.0);
+          gl.bufferData(gl.ARRAY_BUFFER, ml.roverTrailCoords, gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, ml.roverTrailCoords.length / 3);
+        }
       }
 
-      setRenderFrameMs(Math.round((performance.now() - t0) * 10) / 10);
-      if (stillMoving && alpha < 1.0) {
+      const hasSolidOverlays = Boolean(
+        ml.roverStartUv || ml.roverDestUv || ml.roverWaypointUvs.length > 0 || roverWorldPosExag
+      );
+      if (hasSolidOverlays && rp.elevationGrid) {
+        const drawLitMesh = (buf: Float32Array, rgba: [number, number, number, number]) => {
+          if (buf.length === 0) return;
+          gl.uniform4f(uFlatColor, rgba[0], rgba[1], rgba[2], rgba[3]);
+          gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, strideBytes, 0);
+          gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, strideBytes, 3 * 4);
+          gl.drawArrays(gl.TRIANGLES, 0, buf.length / 8);
+        };
+
+        gl.uniform1f(uExag, 1.0);
+        gl.uniform1f(uUseFlatColor, 2.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
+        gl.enableVertexAttribArray(aPos);
+        gl.enableVertexAttribArray(aNorm);
+        gl.disableVertexAttribArray(aUv);
+
+        if (ml.roverStartUv) {
+          const [sx, sz] = uvToWorldXZ(ml.roverStartUv[0], ml.roverStartUv[1]);
+          const sy = sampleTerrainYExag(sx, sz);
+          drawLitMesh(buildMarkerBeaconMesh(sx, sy, sz, 0.011, 0.048), [0.95, 0.78, 0.35, 1.0]);
+        }
+        if (ml.roverDestUv) {
+          const [dx, dz] = uvToWorldXZ(ml.roverDestUv[0], ml.roverDestUv[1]);
+          const dy = sampleTerrainYExag(dx, dz);
+          drawLitMesh(buildMarkerBeaconMesh(dx, dy, dz, 0.011, 0.052), [0.97, 0.44, 0.44, 1.0]);
+        }
+        if (ml.roverWaypointUvs.length > 2) {
+          const step = Math.max(1, Math.floor((ml.roverWaypointUvs.length - 2) / 14));
+          for (let i = 1; i < ml.roverWaypointUvs.length - 1; i += step) {
+            const [wu, wv] = ml.roverWaypointUvs[i];
+            const [wx, wz] = uvToWorldXZ(wu, wv);
+            const wy = sampleTerrainYExag(wx, wz);
+            const visited = i < rp.roverVisitedWaypointCount;
+            drawLitMesh(
+              buildMarkerBeaconMesh(wx, wy, wz, 0.0055, 0.022),
+              visited ? [0.204, 0.827, 0.6, 1.0] : [0.259, 0.851, 0.961, 0.95]
+            );
+          }
+        }
+        if (roverWorldPosExag && rp.cameraMode !== "pov") {
+          const roverParts = buildProceduralRoverMesh(
+            roverWorldPosExag[0],
+            roverWorldPosExag[1],
+            roverWorldPosExag[2],
+            rp.roverHeadingRad ?? 0,
+            0.018
+          );
+          drawLitMesh(roverParts.wheels, [0.22, 0.25, 0.31, 1.0]);
+          drawLitMesh(roverParts.chassis, [0.89, 0.84, 0.67, 1.0]);
+          drawLitMesh(roverParts.deck, [0.16, 0.48, 0.82, 1.0]);
+          drawLitMesh(roverParts.mast, [0.259, 0.851, 0.961, 1.0]);
+        }
+      }
+
+      if (!stillMoving && roverCamSettled) {
+        if (frameMsSpanRef.current) {
+          const ms = Math.round((performance.now() - t0) * 10) / 10;
+          frameMsSpanRef.current.textContent = ` • ${ms} ms frame`;
+        }
+      } else if (alpha < 1.0 || !roverCamSettled) {
         rafId = requestAnimationFrame(drawScene);
-      } else {
-        rafId = 0;
       }
     };
 
@@ -1213,22 +1428,72 @@ export default function LunarTerrain3DViewer({
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       scheduleDrawRef.current = () => {};
+      glStateRef.current = null;
       ro.disconnect();
       gl.deleteTexture(tex);
       gl.deleteBuffer(vbo);
       gl.deleteBuffer(ibo);
-      gl.deleteBuffer(skirtVbo);
-      gl.deleteBuffer(skirtIbo);
       gl.deleteBuffer(lineVbo);
-      gl.deleteBuffer(skyVbo);
-      gl.deleteBuffer(starVbo);
-      for (const sh of [terrainSh, skySh, starSh]) {
-        gl.deleteProgram(sh.prog);
-        gl.deleteShader(sh.vs);
-        gl.deleteShader(sh.fs);
-      }
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
-  }, [useFallback, meshBuffers, textureReadyTick]);
+  }, [useFallback, hasMesh]);
+
+  // Effect B: Upload DEM mesh vertex/index data into persistent VBO/IBO when meshBuffers updates
+  useEffect(() => {
+    const st = glStateRef.current;
+    if (useFallback || !meshBuffers || !st) return;
+    const terrainVertCount = meshBuffers.vertexData.length / 8;
+    const combinedVerts = new Float32Array(meshBuffers.vertexData.length + meshBuffers.skirtVerts.length);
+    combinedVerts.set(meshBuffers.vertexData, 0);
+    combinedVerts.set(meshBuffers.skirtVerts, meshBuffers.vertexData.length);
+
+    const combinedIndices = new Uint32Array(meshBuffers.indices.length + meshBuffers.skirtIndices.length);
+    combinedIndices.set(meshBuffers.indices, 0);
+    for (let i = 0; i < meshBuffers.skirtIndices.length; i++) {
+      combinedIndices[meshBuffers.indices.length + i] = meshBuffers.skirtIndices[i] + terrainVertCount;
+    }
+
+    st.gl.bindBuffer(st.gl.ARRAY_BUFFER, st.vbo);
+    st.gl.bufferData(st.gl.ARRAY_BUFFER, combinedVerts, st.gl.STATIC_DRAW);
+    st.gl.bindBuffer(st.gl.ELEMENT_ARRAY_BUFFER, st.ibo);
+    st.gl.bufferData(st.gl.ELEMENT_ARRAY_BUFFER, combinedIndices, st.gl.STATIC_DRAW);
+    st.terrainCount = meshBuffers.indices.length;
+    st.skirtCount = meshBuffers.skirtIndices.length;
+    scheduleDrawRef.current();
+  }, [useFallback, meshBuffers]);
+
+  // Effect C: Upload draped raster texture when image loads
+  useEffect(() => {
+    const st = glStateRef.current;
+    if (useFallback || !hasMesh || !st) return;
+    const img = overlayImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      const texW = img.naturalWidth || 1024;
+      const texH = img.naturalHeight || 1024;
+      const isPot = (texW & (texW - 1)) === 0 && (texH & (texH - 1)) === 0;
+      st.gl.bindTexture(st.gl.TEXTURE_2D, st.tex);
+      st.gl.texParameteri(st.gl.TEXTURE_2D, st.gl.TEXTURE_WRAP_S, st.gl.CLAMP_TO_EDGE);
+      st.gl.texParameteri(st.gl.TEXTURE_2D, st.gl.TEXTURE_WRAP_T, st.gl.CLAMP_TO_EDGE);
+      st.gl.texImage2D(st.gl.TEXTURE_2D, 0, st.gl.RGBA, st.gl.RGBA, st.gl.UNSIGNED_BYTE, img);
+      if (isPot && typeof st.gl.generateMipmap === "function") {
+        st.gl.generateMipmap(st.gl.TEXTURE_2D);
+        st.gl.texParameteri(st.gl.TEXTURE_2D, st.gl.TEXTURE_MIN_FILTER, st.gl.LINEAR_MIPMAP_LINEAR);
+      } else {
+        st.gl.texParameteri(st.gl.TEXTURE_2D, st.gl.TEXTURE_MIN_FILTER, st.gl.LINEAR);
+      }
+      st.gl.texParameteri(st.gl.TEXTURE_2D, st.gl.TEXTURE_MAG_FILTER, st.gl.LINEAR);
+      if (st.anisoExt && typeof st.gl.texParameterf === "function") {
+        const maxAniso = st.gl.getParameter(st.anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4;
+        st.gl.texParameterf(st.gl.TEXTURE_2D, st.anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxAniso));
+      }
+      st.hasTex = true;
+      st.texW = texW;
+      st.texH = texH;
+      scheduleDrawRef.current();
+    }
+  }, [useFallback, hasMesh, textureReadyTick]);
 
   // 2D Shaded Relief Fallback renderer when WebGL is disabled/unavailable
   useEffect(() => {
@@ -1303,6 +1568,39 @@ export default function LunarTerrain3DViewer({
     const rect = container.getBoundingClientRect();
     const sx = clientX - rect.left;
     const sy = clientY - rect.top;
+
+    if (roverPickTarget === "destination" && onPickRoverPointPx) {
+      if (!useFallback && lastMvpRef.current && elevationGrid) {
+        const hit = intersectRayWithTerrainGrid({
+          sx,
+          sy,
+          width: Math.max(1, rect.width),
+          height: Math.max(1, rect.height),
+          mvp: lastMvpRef.current,
+          elevationGrid,
+          elevRange,
+          spanM,
+          verticalExaggeration,
+        });
+        if (hit) {
+          onPickRoverPointPx([
+            Math.round(hit.u * (imgWidthPx - 1)),
+            Math.round(hit.v * (imgHeightPx - 1)),
+          ]);
+        }
+        return;
+      }
+      const cw = Math.max(1, rect.width);
+      const ch = Math.max(1, rect.height);
+      const pad = 40;
+      const side = Math.max(1, Math.min(cw - pad * 2, ch - pad * 2));
+      const ox = (cw - side) * 0.5;
+      const oy = (ch - side) * 0.5;
+      const fx = clamp01((sx - ox) / side);
+      const fy = clamp01((sy - oy) / side);
+      onPickRoverPointPx([Math.round(fx * (imgWidthPx - 1)), Math.round(fy * (imgHeightPx - 1))]);
+      return;
+    }
 
     // 1. Check projected boulder screen picking (within 16 px radius)
     let bestId: string | null = null;
@@ -1385,10 +1683,21 @@ export default function LunarTerrain3DViewer({
           onClick={(e) => handleViewportClick(e.clientX, e.clientY)}
         />
       ) : (
-        <canvas
-          ref={glCanvasRef}
-          data-testid="terrain-3d-webgl-canvas"
-          className="h-full w-full cursor-grab active:cursor-grabbing"
+        <>
+          <canvas
+            ref={skyCanvasRef}
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          />
+          <canvas
+            ref={glCanvasRef}
+            data-testid="terrain-3d-webgl-canvas"
+            className={`relative h-full w-full ${
+              roverPickTarget === "destination"
+                ? "cursor-crosshair"
+                : cameraMode === "overview"
+                ? "cursor-grab active:cursor-grabbing"
+                : "cursor-default"
+            }`}
           onContextMenu={(e) => e.preventDefault()}
           onMouseDown={(e) => {
             dragRef.current = {
@@ -1441,6 +1750,7 @@ export default function LunarTerrain3DViewer({
             scheduleDrawRef.current();
           }}
         />
+        </>
       )}
 
       {/* Top-Band Non-Overlapping Terrain Honesty & Mode Controls */}
@@ -1458,13 +1768,23 @@ export default function LunarTerrain3DViewer({
               <span className="text-[#42d9f5]">3D DEM TERRAIN ({terrainGrid?.rows}x{terrainGrid?.cols})</span> • Native{" "}
               {terrainMeta?.native_dem_resolution_m ?? 2.0} m/px • Visual Exag {verticalExaggeration.toFixed(1)}x (NOT true
               boulder heights)
-              {renderFrameMs !== null && ` • ${renderFrameMs} ms frame`}
+              <span ref={frameMsSpanRef} />
             </div>
           )}
           {useFallback && (
             <div className="flex items-center gap-1.5 rounded-lg border border-[#e9c46a]/55 bg-[#101620]/92 px-2.5 py-1 text-[10px] text-[#f2d27f]">
               <AlertTriangle className="h-3 w-3 shrink-0" />
               <span>WebGL fallback active: showing shaded 2D DEM relief + draped overlay.</span>
+            </div>
+          )}
+          {(cameraMode !== "overview" || isAnimatingRover || roverCurrentPx || roverStartPx) && (
+            <div className="rounded-lg border border-[#42d9f5]/40 bg-[#080b12]/90 px-2.5 py-1 font-mono-tech text-[10px] text-[#42d9f5] shadow-lg">
+              {cameraMode === "follow"
+                ? "CAMERA: FOLLOW ROVER (3RD PERSON)"
+                : cameraMode === "pov"
+                ? "CAMERA: ROVER POV (1ST PERSON MAST)"
+                : "CAMERA: MISSION OVERVIEW"}
+              {isAnimatingRover ? " • TRAVERSING" : ""}
             </div>
           )}
         </div>

@@ -119,7 +119,7 @@ export function HazardControlsPanel({
                 onChange={(e) =>
                   onUpdateDraft({ mode: e.target.value as "terrain_inclusive" | "boulder_only" })
                 }
-                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+                className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 text-xs"
               >
                 <option value="terrain_inclusive">Terrain-Inclusive</option>
                 <option value="boulder_only">Boulder-Only</option>
@@ -133,7 +133,7 @@ export function HazardControlsPanel({
                 onChange={(e) =>
                   onUpdateDraft({ diameter_metric: e.target.value as "feret_max_m" | "equivalent_diameter_m" })
                 }
-                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+                className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 text-xs"
               >
                 <option value="feret_max_m">Feret Max (m)</option>
                 <option value="equivalent_diameter_m">Equiv. Circular (m)</option>
@@ -326,7 +326,7 @@ function ThresholdSliderRow({
           step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-16 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-right font-mono-tech text-[11px]"
+          className="w-16 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-1.5 py-0.5 text-right font-mono-tech text-[11px]"
         />
       </div>
       <input

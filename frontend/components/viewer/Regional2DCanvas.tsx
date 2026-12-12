@@ -33,6 +33,10 @@ export interface Regional2DCanvasProps {
   roverStartPx?: [number, number] | null;
   roverDestPx?: [number, number] | null;
   roverPickTarget?: "start" | "destination" | null;
+  roverCurrentPx?: [number, number] | null;
+  roverHeadingRad?: number | null;
+  roverVisitedWaypointCount?: number;
+  roverProgressTrailPx?: Array<[number, number]>;
   simulationResult?: TouchdownSimulationResult | null;
   selectedSimCandidateId?: string | null;
   selectedSampleIndex?: number | null;
@@ -142,6 +146,10 @@ export default function Regional2DCanvas({
   roverStartPx,
   roverDestPx,
   roverPickTarget,
+  roverCurrentPx,
+  roverHeadingRad,
+  roverVisitedWaypointCount,
+  roverProgressTrailPx,
   simulationResult,
   selectedSimCandidateId,
   selectedSampleIndex,
@@ -668,9 +676,16 @@ export default function Regional2DCanvas({
       }
     }
 
-    // Stage 06C Rover Pathfinder Route & Endpoints
-    if (roverResult && roverResult.waypoints_px && roverResult.waypoints_px.length >= 2) {
+    // Stage 06C Rover Pathfinder Route, Waypoints, Animated Rover & Endpoints
+    const isValidDrawableRoute =
+      Boolean(roverResult?.feasible) &&
+      !roverResult?.stale &&
+      (roverResult?.waypoints_px?.length ?? 0) >= 2 &&
+      (roverResult?.segment_checks ?? []).every((sc) => sc.valid);
+
+    if (isValidDrawableRoute && roverResult) {
       const wps = roverResult.waypoints_px;
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(wps[0][0], wps[0][1]);
       for (let i = 1; i < wps.length; i++) {
@@ -679,11 +694,35 @@ export default function Regional2DCanvas({
       ctx.strokeStyle = roverResult.status === "FEASIBLE_UNDER_MAPPED_CONSTRAINTS" ? "#5AD4C4" : "#42D9F5";
       ctx.lineWidth = 3.0 / view.scale;
       ctx.stroke();
+
+      if (roverProgressTrailPx && roverProgressTrailPx.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(roverProgressTrailPx[0][0], roverProgressTrailPx[0][1]);
+        for (let i = 1; i < roverProgressTrailPx.length; i++) {
+          ctx.lineTo(roverProgressTrailPx[i][0], roverProgressTrailPx[i][1]);
+        }
+        ctx.strokeStyle = "#FDE047";
+        ctx.lineWidth = 3.4 / view.scale;
+        ctx.stroke();
+      }
+
+      // Intermediate waypoints (completed vs upcoming)
+      for (let i = 1; i < wps.length - 1; i++) {
+        const visited = typeof roverVisitedWaypointCount === "number" && i < roverVisitedWaypointCount;
+        ctx.beginPath();
+        ctx.arc(wps[i][0], wps[i][1], 3.2 / view.scale, 0, Math.PI * 2);
+        ctx.fillStyle = visited ? "#FDE047" : "#080B12";
+        ctx.fill();
+        ctx.strokeStyle = visited ? "#FDE047" : "#5AD4C4";
+        ctx.lineWidth = 1.4 / view.scale;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     for (const [label, pt, color] of [
-      ["S", roverResult?.start_px ?? roverStartPx, "#42D9F5"],
-      ["D", roverResult?.end_px ?? roverDestPx, "#9275FF"],
+      ["L", roverStartPx ?? (isValidDrawableRoute ? roverResult?.start_px : null), "#42D9F5"],
+      ["D", roverDestPx ?? (isValidDrawableRoute ? roverResult?.end_px : null), "#9275FF"],
     ] as const) {
       if (!pt) continue;
       ctx.beginPath();
@@ -698,6 +737,35 @@ export default function Regional2DCanvas({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, pt[0], pt[1]);
+    }
+
+    if (isValidDrawableRoute && roverCurrentPx) {
+      const [rx, ry] = roverCurrentPx;
+      const rSize = 8 / view.scale;
+      const heading = roverHeadingRad ?? 0;
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.beginPath();
+      ctx.arc(0, 0, rSize * 1.4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+      ctx.fill();
+      ctx.strokeStyle = "#FDE047";
+      ctx.lineWidth = 1.8 / view.scale;
+      ctx.stroke();
+
+      ctx.rotate(heading);
+      ctx.beginPath();
+      ctx.moveTo(rSize * 1.15, 0);
+      ctx.lineTo(-rSize * 0.75, -rSize * 0.65);
+      ctx.lineTo(-rSize * 0.4, 0);
+      ctx.lineTo(-rSize * 0.75, rSize * 0.65);
+      ctx.closePath();
+      ctx.fillStyle = "#FDE047";
+      ctx.fill();
+      ctx.strokeStyle = "#080B12";
+      ctx.lineWidth = 1.2 / view.scale;
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
@@ -725,6 +793,10 @@ export default function Regional2DCanvas({
     roverResult,
     roverStartPx,
     roverDestPx,
+    roverCurrentPx,
+    roverHeadingRad,
+    roverVisitedWaypointCount,
+    roverProgressTrailPx,
     simulationResult,
     selectedSimCandidateId,
     selectedSampleIndex,

@@ -220,6 +220,13 @@ class ScienceCoordinatorService:
             region_id=dataset_id,
         )
 
+    @staticmethod
+    def _sync_session_hazard_version(session: AnalysisSession, hazard_version: int) -> None:
+        """Keep `session.manifest['hazards']['hazard_version']` aligned with SQLite hazard_version."""
+        hazards = session.manifest.setdefault("hazards", {})
+        if isinstance(hazards, dict):
+            hazards["hazard_version"] = int(hazard_version)
+
     def persist_completed_session(
         self,
         session: AnalysisSession,
@@ -230,6 +237,7 @@ class ScienceCoordinatorService:
         """Persist baseline snapshot, active revision, hazard version & strict manifest atomically."""
         aid = session.analysis_id
         rev = session.revision_history.active_revision
+        self._sync_session_hazard_version(session, hazard_version)
 
         base_key = f"analyses/{aid}/baseline_catalogue.json"
         if not self._storage.exists(base_key):
@@ -406,13 +414,21 @@ class ScienceCoordinatorService:
     def ensure_session_loaded(self, analysis_id: str) -> AnalysisSession:
         """Return live `AnalysisSession` or seamlessly reconstruct it from SQLite + verified evidence cache."""
         try:
-            return self._engine.get_analysis(analysis_id)
+            session = self._engine.get_analysis(analysis_id)
+            row = self._analysis_repo.get(analysis_id)
+            if row is not None:
+                self._sync_session_hazard_version(session, int(row.get("hazard_version") or 1))
+            return session
         except KeyError:
             pass
 
         with self.lock_for(analysis_id):
             try:
-                return self._engine.get_analysis(analysis_id)
+                session = self._engine.get_analysis(analysis_id)
+                row = self._analysis_repo.get(analysis_id)
+                if row is not None:
+                    self._sync_session_hazard_version(session, int(row.get("hazard_version") or 1))
+                return session
             except KeyError:
                 pass
 
@@ -596,4 +612,5 @@ class ScienceCoordinatorService:
             if self._settings.evidence_cache_enabled:
                 self._persist_evidence_snapshots(session)
 
+            self._sync_session_hazard_version(session, int(row.get("hazard_version") or 1))
             return session

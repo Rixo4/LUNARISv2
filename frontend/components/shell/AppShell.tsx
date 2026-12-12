@@ -156,7 +156,7 @@ export function AppShell({
         <TopBar title={title} subtitle={subtitle} actions={topBarActions} />
         <GuidedExperienceBar />
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className={noPadding ? "relative min-w-0 flex-1 overflow-hidden" : "min-w-0 flex-1 overflow-y-auto p-6"}>
+          <main className={noPadding ? "relative min-w-0 flex-1 overflow-hidden" : "min-w-0 flex-1 overflow-y-auto p-4"}>
             {reducedMotionPref === "reduce" || noPadding ? (
               children
             ) : (

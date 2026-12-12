@@ -106,9 +106,11 @@ export function JobsAndExportsPanel({
                 <AvailabilityBadge status={jobStatus?.status ?? "RUNNING"} />
               </div>
 
-              <div className="h-2 w-full overflow-hidden rounded bg-[var(--bg-elevated)]">
+              <div className="h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                 <div
-                  className="h-full bg-[var(--accent-primary)] transition-all"
+                  className={`h-full transition-all ${
+                    !isTerminal ? "lunaris-progress-live" : "bg-[var(--accent-primary)]"
+                  }`}
                   style={{ width: `${Math.max(5, Math.min(100, pct))}%` }}
                 />
               </div>
@@ -128,7 +130,7 @@ export function JobsAndExportsPanel({
               {jobStatus?.error && <ErrorBanner title="Job Failed" detail={jobStatus.error} />}
 
               {combinedEvents.length > 0 && (
-                <div className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 font-mono-tech text-[10px]">
+                <div className="max-h-32 space-y-1 overflow-y-auto rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2 font-mono-tech text-[10px]">
                   {combinedEvents.map((ev) => (
                     <div key={`${ev.seq}-${ev.phase}`} className="text-[var(--text-secondary)]">
                       <span className="text-[var(--accent-primary)]">[{ev.phase}]</span> {ev.message}
@@ -176,7 +178,7 @@ export function JobsAndExportsPanel({
                 <a
                   href={lunarisApi.buildExportZipDownloadUrl(analysisId)}
                   download="LUNARIS_ANALYSIS.zip"
-                  className="inline-flex items-center gap-1 rounded bg-[var(--accent-primary)] px-2.5 py-1 font-semibold text-[#051018] hover:brightness-110"
+                  className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--accent-primary)] px-2.5 py-1 font-semibold text-white hover:brightness-110"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download ZIP

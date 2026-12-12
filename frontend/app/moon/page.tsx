@@ -130,20 +130,24 @@ export default function GlobalMoonPage() {
         <button
           type="button"
           onClick={() => setLayerPopoverOpen((v) => !v)}
-          className="glass-hud inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60"
+          className={`glass-hud inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            layerPopoverOpen
+              ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--text-primary)] shadow-[0_0_8px_rgba(59,130,246,0.25)]"
+              : "text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60"
+          }`}
         >
           <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
           Layers
         </button>
 
-        <div className="glass-hud hidden items-center rounded-lg p-0.5 sm:inline-flex">
+        <div className="glass-hud hidden items-center rounded-md p-0.5 sm:inline-flex">
           <Link
             href="/moon/discovery"
-            className="rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="rounded-[3px] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             Discovery
           </Link>
-          <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]">
+          <span className="rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]">
             Exploration
           </span>
         </div>
@@ -153,16 +157,16 @@ export default function GlobalMoonPage() {
       <div
         role="tablist"
         aria-label="Exploration visualization views"
-        className="glass-hud absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-xl p-1 shadow-xl"
+        className="glass-hud absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-md p-1 shadow-xl"
       >
           <button
             role="tab"
             aria-selected={explorationLayer === "photorealistic"}
             type="button"
             onClick={() => setExplorationLayer("photorealistic")}
-            className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
               explorationLayer === "photorealistic"
-                ? "bg-[var(--accent-primary)] font-semibold text-[#080a0f]"
+                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -173,9 +177,9 @@ export default function GlobalMoonPage() {
             aria-selected={explorationLayer === "scientific"}
             type="button"
             onClick={() => setExplorationLayer("scientific")}
-            className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
               explorationLayer === "scientific"
-                ? "bg-[var(--accent-primary)] font-semibold text-[#080a0f]"
+                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -186,9 +190,9 @@ export default function GlobalMoonPage() {
             aria-selected={explorationLayer === "satellite"}
             type="button"
             onClick={() => setExplorationLayer("satellite")}
-            className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
               explorationLayer === "satellite"
-                ? "bg-[var(--accent-primary)] font-semibold text-[#080a0f]"
+                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -202,7 +206,7 @@ export default function GlobalMoonPage() {
             <button
               type="button"
               onClick={handleResetFullMoon}
-              className="glass-hud rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent-primary)] shadow-lg hover:bg-[var(--accent-primary)]/20"
+              className="glass-hud rounded-md px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent-primary)] shadow-lg hover:bg-[var(--accent-primary)]/15"
             >
               Full Moon
             </button>
@@ -210,12 +214,16 @@ export default function GlobalMoonPage() {
               type="button"
               onClick={() => setDestinationsOpen((v) => !v)}
               aria-expanded={destinationsOpen}
-              className="glass-hud flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] shadow-lg hover:bg-[var(--bg-elevated)]"
+              className={`glass-hud flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium shadow-lg ${
+                destinationsOpen
+                  ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]"
+                  : "text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+              }`}
             >
               <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               <span>Destinations</span>
               {selectedLandmark && !destinationsOpen && (
-                <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono-tech text-[10px] text-sky-300">
+                <span className="rounded-[3px] bg-sky-500/20 px-1.5 py-0.5 font-mono-tech text-[10px] text-sky-300">
                   {selectedLandmark.name}
                 </span>
               )}
@@ -226,15 +234,15 @@ export default function GlobalMoonPage() {
           {destinationsOpen && (
             <aside
               aria-label="Lunar destinations"
-              className="glass-hud w-[320px] sm:w-[372px] max-h-[calc(100vh-11rem)] overflow-y-auto rounded-xl p-3 shadow-2xl space-y-3 text-xs"
+              className="glass-hud w-[320px] sm:w-[372px] max-h-[calc(100vh-11rem)] overflow-y-auto rounded-md p-3 shadow-2xl space-y-3 text-xs"
             >
               {selectedLandmark && (
-                <div className="rounded-lg border border-sky-400/40 bg-sky-950/35 p-2.5 space-y-1">
+                <div className="rounded-md border border-sky-400/40 border-l-2 border-l-[var(--accent-primary)] bg-sky-950/35 p-2.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-xs font-semibold text-sky-200">
                       {selectedLandmark.name}
                     </span>
-                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono-tech text-[9px] text-sky-300">
+                    <span className="rounded-[3px] bg-sky-500/20 px-1.5 py-0.5 font-mono-tech text-[10px] text-sky-300">
                       {selectedLandmark.category === "landing_site"
                         ? "Historical Landing Site"
                         : selectedLandmark.category === "crater"
@@ -287,10 +295,10 @@ export default function GlobalMoonPage() {
                           type="button"
                           onClick={() => handleSelectDestination(lm)}
                           title={`${lm.name} — ${lm.detail}`}
-                          className={`truncate rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                          className={`truncate rounded-[4px] border px-2 py-1.5 text-left text-[11px] font-medium transition-colors ${
                             active
                               ? "border-sky-400 bg-sky-500/20 text-sky-100 ring-1 ring-sky-400/40"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--text-primary)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--text-primary)]"
                           }`}
                         >
                           {lm.name}
@@ -305,11 +313,11 @@ export default function GlobalMoonPage() {
         </div>
 
       {/* Top-Right Camera & Fullscreen Controls */}
-      <div className="glass-hud absolute top-4 right-4 z-20 flex items-center gap-1 rounded-lg p-1">
+      <div className="glass-hud absolute top-4 right-4 z-20 flex items-center divide-x divide-[var(--border-subtle)] rounded-md p-0.5">
         <button
           type="button"
           onClick={() => dispatchCameraCommand("zoom_in")}
-          className="rounded p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-l-[3px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title="Zoom in"
         >
           <ZoomIn className="h-3.5 w-3.5" />
@@ -317,7 +325,7 @@ export default function GlobalMoonPage() {
         <button
           type="button"
           onClick={() => dispatchCameraCommand("zoom_out")}
-          className="rounded p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title="Zoom out"
         >
           <ZoomOut className="h-3.5 w-3.5" />
@@ -325,7 +333,7 @@ export default function GlobalMoonPage() {
         <button
           type="button"
           onClick={handleResetFullMoon}
-          className="rounded p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title="Reset camera to full Moon"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -333,7 +341,7 @@ export default function GlobalMoonPage() {
         <button
           type="button"
           onClick={() => setFullscreen((v) => !v)}
-          className="rounded p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-r-[3px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title={fullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
         >
           {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -342,7 +350,7 @@ export default function GlobalMoonPage() {
 
       {/* Collapsible Layers & Scientific Layer Manager Popover */}
       {layerPopoverOpen && (
-        <div className="glass-hud absolute top-16 left-4 z-30 max-h-[75vh] w-80 overflow-y-auto rounded-xl p-4 shadow-2xl space-y-3 text-xs">
+        <div className="glass-hud absolute top-16 left-4 z-30 max-h-[75vh] w-80 overflow-y-auto rounded-md p-4 shadow-2xl space-y-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-display font-semibold text-[var(--text-primary)]">
               {explorationLayer === "scientific"
@@ -402,7 +410,7 @@ export default function GlobalMoonPage() {
                         </div>
                         <div className="space-y-0.5">
                           <div className="h-1.5 w-full rounded-full" style={{ background: spec.legendGradient }} />
-                          <div className="flex justify-between font-mono-tech text-[9px] text-[var(--text-muted)]">
+                          <div className="flex justify-between font-mono-tech text-[10px] text-[var(--text-muted)]">
                             <span>{spec.minLabel}</span>
                             <span>{spec.maxLabel}</span>
                           </div>
@@ -477,7 +485,7 @@ export default function GlobalMoonPage() {
                     )}
                     {spec.kind === "regional_nac" && (
                       <div className="flex items-center justify-between pt-0.5">
-                        <span className="text-[9px] text-[var(--text-muted)]">{spec.observationNote}</span>
+                        <span className="text-[10px] text-[var(--text-muted)]">{spec.observationNote}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -488,7 +496,7 @@ export default function GlobalMoonPage() {
                               seq: Date.now(),
                             });
                           }}
-                          className="ml-2 shrink-0 rounded bg-sky-500/20 px-2 py-0.5 font-mono-tech text-[9px] font-medium text-sky-300 hover:bg-sky-500/30"
+                          className="ml-2 shrink-0 rounded-[3px] bg-sky-500/20 px-2 py-0.5 font-mono-tech text-[10px] font-medium text-sky-300 hover:bg-sky-500/30"
                         >
                           Fly to
                         </button>
@@ -540,7 +548,7 @@ export default function GlobalMoonPage() {
 
       {/* Inspected Location Card (Phase 4 Scientific / Exploration) */}
       {inspectedLoc && (
-        <div className="glass-hud absolute bottom-4 right-4 z-20 w-80 rounded-xl p-3.5 text-xs shadow-xl space-y-1.5">
+        <div className="glass-hud absolute bottom-4 right-4 z-20 w-80 rounded-md border-l-2 border-l-[var(--accent-primary)] p-3.5 text-xs shadow-xl space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="font-display font-semibold text-[var(--text-primary)]">
               Inspected Lunar Location
@@ -625,7 +633,7 @@ export default function GlobalMoonPage() {
                     )}
                     {spec.kind === "regional_nac" && (
                       <div className="flex items-center justify-between pt-0.5">
-                        <span className="text-[9px] text-[var(--text-muted)]">{spec.observationNote}</span>
+                        <span className="text-[10px] text-[var(--text-muted)]">{spec.observationNote}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -636,7 +644,7 @@ export default function GlobalMoonPage() {
                               seq: Date.now(),
                             });
                           }}
-                          className="ml-2 shrink-0 rounded bg-sky-500/20 px-2 py-0.5 font-mono-tech text-[9px] font-medium text-sky-300 hover:bg-sky-500/30"
+                          className="ml-2 shrink-0 rounded-[3px] bg-sky-500/20 px-2 py-0.5 font-mono-tech text-[10px] font-medium text-sky-300 hover:bg-sky-500/30"
                         >
                           Fly to
                         </button>
@@ -657,7 +665,7 @@ export default function GlobalMoonPage() {
       )}
 
       {/* Bottom-Left Selenographic Telemetry */}
-      <div className="glass-hud pointer-events-none absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-lg px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
+      <div className="glass-hud pointer-events-none absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-md px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
         <span className="text-[var(--accent-primary)]">IAU_2015:30100 · R = 1,737,400 m</span>
         <span>{formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}</span>
         {cameraReadout.altitudeM != null && (

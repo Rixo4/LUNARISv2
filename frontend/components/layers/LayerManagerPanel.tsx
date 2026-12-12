@@ -62,8 +62,8 @@ export function LayerManagerPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-2.5">
-        <p className="font-display text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2.5">
+        <p className="font-display text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-primary)]">
           Boulder Vector Filters
         </p>
         <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
@@ -81,7 +81,7 @@ export function LayerManagerPanel({
                   minConfidence: e.target.value === "" ? null : Math.max(0, Math.min(1, Number(e.target.value))),
                 })
               }
-              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-tech text-xs"
+              className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-tech text-xs"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -98,7 +98,7 @@ export function LayerManagerPanel({
                   minDiameterM: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
                 })
               }
-              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-tech text-xs"
+              className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-tech text-xs"
             />
           </label>
         </div>
@@ -110,7 +110,7 @@ export function LayerManagerPanel({
             onChange={(e) =>
               onUpdateBoulderFilters({ geometryMode: e.target.value as "simplified" | "full" | "centroid" })
             }
-            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs"
+            className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs"
           >
             <option value="simplified">Simplified (Fast)</option>
             <option value="full">Full Precision</option>
@@ -124,7 +124,7 @@ export function LayerManagerPanel({
         if (grpLayers.length === 0) return null;
 
         return (
-          <div key={grp.id} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div key={grp.id} className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <SectionHeader title={grp.label} subtitle={`${grpLayers.length} layer(s)`} />
             <div className="divide-y divide-[var(--border-subtle)]/50">
               {grpLayers.map((layer) => {

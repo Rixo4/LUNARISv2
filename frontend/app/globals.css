@@ -10,17 +10,21 @@
 
 :root,
 html[data-theme="dark"] {
-  --bg-canvas: #080a0f;
-  --bg-surface: #11151e;
-  --bg-elevated: #1a202c;
-  --bg-glass: rgba(17, 21, 30, 0.8);
-  --border-subtle: rgba(232, 237, 245, 0.08);
-  --border-strong: rgba(232, 237, 245, 0.16);
-  --text-primary: #e8edf5;
-  --text-secondary: #9da8bb;
-  --text-muted: #677489;
-  --accent-primary: #65d9f0;
-  --accent-secondary: #9c8cff;
+  --bg-canvas: #0B0D10;
+  --bg-surface: #111418;
+  --bg-elevated: #161A20;
+  --bg-well: #080A0E;
+  --bg-hover: #1C2028;
+  --bg-glass: rgba(8, 10, 14, 0.82);
+  --border-subtle: #1D2127;
+  --border-strong: #252B34;
+  --border-focus: #3B4049;
+  --text-primary: #E6EDF3;
+  --text-secondary: #8B949E;
+  --text-muted: #6B7280;
+  --accent-primary: #3B82F6;
+  --accent-secondary: #818CF8;
+  --accent-live: #00F5D4;
 
   --hazard-low: #2eb8a6;
   --hazard-caution: #e9b949;
@@ -38,14 +42,18 @@ html[data-theme="light"] {
   --bg-canvas: #f5f7fa;
   --bg-surface: #ffffff;
   --bg-elevated: #edf1f7;
+  --bg-well: #eef2f6;
+  --bg-hover: #e2e8f0;
   --bg-glass: rgba(255, 255, 255, 0.88);
   --border-subtle: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.18);
+  --border-focus: #94a3b8;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-primary: #0284c7;
+  --accent-primary: #0369a1;
   --accent-secondary: #6d28d9;
+  --accent-live: #0d9488;
 
   --hazard-low: #0f766e;
   --hazard-caution: #b45309;
@@ -99,8 +107,8 @@ h4,
 /* Subtle technical grid background */
 .lunar-grid-backdrop {
   background-image:
-    linear-gradient(to right, rgba(66, 217, 245, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(66, 217, 245, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 130, 246, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.035) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
@@ -112,18 +120,18 @@ h4,
 
 /* Custom restrained scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border-radius: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--border-focus);
 }
 
 /* Cesium container & offline widget restraint */
@@ -164,4 +172,24 @@ html[data-reduced-motion="reduce"] *::after {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-strong);
+}
+
+/* Active running progress bar gradient + glowing tip (used only while actively running) */
+.lunaris-progress-live {
+  background: linear-gradient(90deg, #38bdf8, #00f5d4 40%, #6366f1 75%, #a855f7);
+  box-shadow: 0 0 8px rgba(0, 245, 212, 0.45);
+}
+
+@keyframes lunarisPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.lunaris-live-pulse {
+  animation: lunarisPulse 2.4s ease-in-out infinite;
 }

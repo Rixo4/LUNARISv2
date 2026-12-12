@@ -43,9 +43,9 @@ export function TopBar({
   ];
 
   return (
-    <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5">
+    <header className="flex h-[46px] shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <h1 className="font-display truncate text-[15px] font-semibold text-[var(--text-primary)]">
+        <h1 className="font-display truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
           {title}
         </h1>
         {subtitle && (
@@ -54,11 +54,12 @@ export function TopBar({
             <span className="hidden truncate text-xs text-[var(--text-secondary)] sm:inline">{subtitle}</span>
           </>
         )}
-        <span className="font-mono-tech hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/8 px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] md:inline-flex">
+        <span className="font-mono-tech hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] md:inline-flex">
           {activeDatasetId} · {activeAnalysis?.active_revision_id ?? "rev_0000"}
         </span>
         {jobRunning && (
-          <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary)]/12 px-2.5 py-0.5 text-[11px] text-[var(--accent-secondary)]">
+          <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-secondary)]/50 bg-[var(--accent-secondary)]/12 px-2.5 py-0.5 text-[11px] text-[var(--accent-secondary)] shadow-[0_0_10px_rgba(129,140,248,0.3)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-live)] lunaris-live-pulse" />
             <Loader2 className="h-3 w-3 animate-spin" />
             {String(jobStatus.data?.status)}
           </span>
@@ -70,7 +71,7 @@ export function TopBar({
         <div
           role="group"
           aria-label="Experience level"
-          className="hidden items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 lg:inline-flex"
+          className="hidden items-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-0.5 lg:inline-flex"
         >
           {levels.map((lv) => (
             <button
@@ -78,10 +79,10 @@ export function TopBar({
               type="button"
               onClick={() => setExperienceLevel(lv.id)}
               className={cn(
-                "rounded px-2 py-1 text-[11px] font-medium transition-colors",
+                "rounded-[3px] border px-2 py-0.5 text-[11px] font-medium transition-colors duration-150",
                 experienceLevel === lv.id
-                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  ? "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                  : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               )}
             >
               {lv.label}
@@ -93,7 +94,7 @@ export function TopBar({
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           title="Command Palette (Ctrl+K)"
-          className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          className="font-mono-tech inline-flex h-[26px] items-center gap-1.5 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 text-[11px] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <Command className="h-3 w-3" />
           <span className="hidden sm:inline">⌘K</span>
@@ -104,7 +105,7 @@ export function TopBar({
           onClick={toggleTheme}
           title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           aria-label="Toggle theme"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
@@ -115,10 +116,10 @@ export function TopBar({
           title={inspectorOpen ? "Close contextual inspector" : "Open contextual inspector"}
           aria-label="Toggle contextual inspector"
           className={cn(
-            "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors",
+            "inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border transition-colors duration-150",
             inspectorOpen
-              ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]"
-              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
+              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           )}
         >
           <PanelRight className="h-3.5 w-3.5" />

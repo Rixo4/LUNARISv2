@@ -78,7 +78,7 @@ export default function VerificationStudioPage() {
       title="Verification Studio"
       subtitle="Human Adjudication, Polygon Editing & Immutable Revisions"
     >
-      <div className="mx-auto max-w-[1440px] space-y-5">
+      <div className="mx-auto max-w-[1440px] space-y-4">
         {/* Summary KPI Strip */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile
@@ -109,7 +109,7 @@ export default function VerificationStudioPage() {
         </div>
 
         {isDraftActive && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-[var(--status-amber-text)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-[var(--status-amber-text)]">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <AlertTriangle className="h-3.5 w-3.5" />
               Unsaved polygon draft active ({polygonDraft.mode} · {polygonDraft.pointsPx.length} vertices). Submit or cancel before switching revisions.
@@ -117,7 +117,7 @@ export default function VerificationStudioPage() {
             <button
               type="button"
               onClick={cancelPolygonDraft}
-              className="rounded border border-amber-500/40 px-2 py-0.5 text-[11px] hover:bg-amber-500/15"
+              className="rounded-[3px] border border-amber-500/40 px-2 py-0.5 text-[11px] hover:bg-amber-500/15"
             >
               Discard Draft
             </button>
@@ -125,21 +125,21 @@ export default function VerificationStudioPage() {
         )}
 
         {/* Main Studio Split: Large Interactive Polygon Canvas + Queue/Inspector */}
-        <div className="grid gap-5 lg:grid-cols-12">
+        <div className="grid gap-4 lg:grid-cols-12">
           {/* Left: Large 2D Polygon Editing Canvas */}
           <div className="lg:col-span-7 xl:col-span-8">
-            <div className="relative h-[460px] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:h-[680px]">
+            <div className="relative h-[460px] overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:h-[680px]">
               {/* Compact Editing Toolbar */}
               <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2">
-                <div className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-1 backdrop-blur-md">
+                <div className="glass-hud pointer-events-auto inline-flex items-center gap-1 rounded-md p-1">
                   <button
                     type="button"
                     onClick={() =>
                       startPolygonDraft({ mode: "draw_new", actionKind: "add_missed_boulder" })
                     }
-                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] font-medium transition-colors ${
                       polygonDraft.mode === "draw_new"
-                        ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
+                        ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] font-semibold"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                     title="Draw new boulder polygon"
@@ -151,7 +151,7 @@ export default function VerificationStudioPage() {
                     type="button"
                     onClick={undoPolygonEdit}
                     disabled={polygonDraft.undoStack.length === 0}
-                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                     title="Undo vertex edit"
                   >
                     <Undo2 className="h-3 w-3" />
@@ -161,7 +161,7 @@ export default function VerificationStudioPage() {
                     type="button"
                     onClick={redoPolygonEdit}
                     disabled={polygonDraft.redoStack.length === 0}
-                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                     title="Redo vertex edit"
                   >
                     <Redo2 className="h-3 w-3" />
@@ -171,7 +171,7 @@ export default function VerificationStudioPage() {
                     <button
                       type="button"
                       onClick={cancelPolygonDraft}
-                      className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-[var(--status-red-text)] hover:bg-red-500/10"
+                      className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] text-[var(--status-red-text)] hover:bg-red-500/10"
                     >
                       <X className="h-3 w-3" />
                       Cancel
@@ -182,7 +182,7 @@ export default function VerificationStudioPage() {
                 <button
                   type="button"
                   onClick={() => setCameraCommand({ kind: "fit", seq: Date.now() })}
-                  className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2.5 py-1 text-[11px] text-[var(--text-secondary)] backdrop-blur-md hover:text-[var(--text-primary)]"
+                  className="glass-hud pointer-events-auto inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <Maximize2 className="h-3 w-3" />
                   Fit
@@ -221,7 +221,7 @@ export default function VerificationStudioPage() {
 
           {/* Right: Adjudication Queue + HumanVerificationPanel */}
           <div className="space-y-4 lg:col-span-5 xl:col-span-4">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2.5">
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Adjudication Queue ({filteredQueue.length})
@@ -232,7 +232,7 @@ export default function VerificationStudioPage() {
                       key={qf}
                       type="button"
                       onClick={() => setQueueFilter(qf)}
-                      className={`rounded px-2 py-0.5 text-[10px] font-medium capitalize ${
+                      className={`rounded-[3px] px-2 py-0.5 text-[10px] font-medium capitalize ${
                         queueFilter === qf
                           ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -252,10 +252,10 @@ export default function VerificationStudioPage() {
                       key={f.properties.boulder_id}
                       type="button"
                       onClick={() => selectBoulder(f.properties.boulder_id)}
-                      className={`flex w-full items-center justify-between rounded border px-2.5 py-1.5 text-left text-[11px] transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-[3px] border px-2.5 py-1.5 text-left text-[11px] transition-colors ${
                         active
-                          ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/10"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]"
+                          ? "border-[var(--accent-primary)]/60 border-l-2 border-l-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-well)] hover:border-[var(--border-strong)]"
                       }`}
                     >
                       <span className="truncate font-mono-tech text-[var(--text-primary)]">

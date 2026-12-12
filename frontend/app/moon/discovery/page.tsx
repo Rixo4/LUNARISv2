@@ -373,10 +373,10 @@ export default function DiscoveryMoonPage() {
 
       {/* Top-Left Toolbar: Status, Current Image Only Toggle, Science Layers, 30° Grid, Sync */}
       <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2">
-        <div className="glass-hud flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]">
+        <div className="glass-hud flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]">
           <Orbit className="h-3.5 w-3.5 text-cyan-400" />
           <span>Discovery Mode</span>
-          <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono-tech text-[10px] text-cyan-300">
+          <span className="rounded-[3px] bg-cyan-500/15 px-1.5 py-0.5 font-mono-tech text-[10px] text-cyan-300">
             {registeredDiscoveries.length} mapped
           </span>
         </div>
@@ -385,15 +385,15 @@ export default function DiscoveryMoonPage() {
           type="button"
           onClick={handleToggleCurrentOnly}
           aria-pressed={currentImageOnly}
-          className={`glass-hud flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+          className={`glass-hud flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
             currentImageOnly
-              ? "border border-cyan-400/60 bg-cyan-500/20 text-cyan-200"
+              ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--text-primary)] shadow-[0_0_8px_rgba(59,130,246,0.25)]"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           <Focus className="h-3.5 w-3.5" />
           <span>Current Image Only</span>
-          <span className="rounded bg-black/40 px-1 py-0.5 font-mono-tech text-[9px]">
+          <span className="rounded-[3px] bg-black/40 px-1 py-0.5 font-mono-tech text-[10px]">
             {currentImageOnly ? "ON" : "OFF"}
           </span>
         </button>

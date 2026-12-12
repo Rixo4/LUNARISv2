@@ -143,17 +143,17 @@ export default function OverviewPage() {
         </Link>
       }
     >
-      <div className="mx-auto max-w-6xl space-y-10 pb-8">
+      <div className="mx-auto max-w-6xl space-y-6 pb-6">
         {/* Cinematic Hero */}
         <motion.section
           initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 lg:p-10"
+          className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:p-7"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[var(--accent-primary)]/8 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[var(--accent-primary)]/5 blur-3xl"
           />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
             <div>
@@ -198,15 +198,15 @@ export default function OverviewPage() {
             </div>
 
             {/* Signature Real Lunar Imagery Frame */}
-            <div className="relative overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#06080d]">
+            <div className="relative overflow-hidden rounded-md border border-[var(--border-strong)] bg-[#06080d]">
               <img
                 src="/assets/apollo17-preview.png"
                 alt="Apollo 17 Taurus-Littrow 0.6 m/px LROC NAC orthomosaic"
                 className="h-64 w-full object-cover sm:h-72"
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[#080a0f]/90 px-3.5 py-2.5 text-[11px] text-[#e8edf5]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-well)]/95 px-3.5 py-2 text-[11px] text-[#e8edf5]">
                 <span className="font-mono-tech">Apollo 17 · 504×504 m · 0.60 m/px NAC</span>
-                <span className="font-mono-tech text-[#65d9f0]">
+                <span className="font-mono-tech text-[var(--accent-primary)]">
                   {apolloAnalysis ? "Cached Baseline" : "Demo Reference"}
                 </span>
               </div>
@@ -216,20 +216,20 @@ export default function OverviewPage() {
 
         {/* 4-Stage Product Workflow */}
         <section aria-labelledby="workflow-heading">
-          <div className="mb-4 flex items-baseline justify-between">
-            <h3 id="workflow-heading" className="font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h3 id="workflow-heading" className="font-display text-xs font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
               Scientific Workflow
             </h3>
             <span className="text-xs text-[var(--text-muted)]">Click any stage to enter directly</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {workflowStages.map((st) => {
               const Icon = st.icon;
               return (
                 <Link
                   key={st.step}
                   href={st.href}
-                  className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-elevated)]/60"
+                  className="group rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono-tech text-xs font-semibold text-[var(--accent-primary)]">
@@ -250,8 +250,8 @@ export default function OverviewPage() {
         </section>
 
         {/* Signature Apollo 17 Preview + Recent Analyses */}
-        <section className="grid gap-6 lg:grid-cols-[1.1fr_1.2fr]">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <section className="grid gap-4 lg:grid-cols-[1.1fr_1.2fr]">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
                 Signature Scientific Baseline — Apollo 17
@@ -264,20 +264,20 @@ export default function OverviewPage() {
               Cached Taurus-Littrow baseline combining 0.60 m/px orthomosaic detections with native 2.0 m/px DEM slope.
             </p>
 
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+            <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+              <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Profile</div>
                 <div className="font-mono-tech mt-1 text-xs font-semibold text-[var(--text-primary)]">
                   {apolloAnalysis?.inference_profile ?? "regional_scan"}
                 </div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+              <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Revision</div>
                 <div className="font-mono-tech mt-1 text-xs font-semibold text-[var(--accent-primary)]">
                   {apolloAnalysis?.active_revision_id ?? "rev_0000"}
                 </div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+              <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Heights</div>
                 <div className="font-mono-tech mt-1 text-xs font-semibold text-[var(--text-secondary)]">
                   null (unavailable)
@@ -327,7 +327,7 @@ export default function OverviewPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
                 Recent Persisted Analyses
@@ -355,7 +355,7 @@ export default function OverviewPage() {
                         <span className="font-mono-tech truncate text-xs font-medium text-[var(--text-primary)]">
                           {an.analysis_id}
                         </span>
-                        <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                        <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
                           {an.dataset_id}
                         </span>
                       </div>
@@ -379,17 +379,17 @@ export default function OverviewPage() {
 
         {/* Mission Capabilities Strip */}
         <section>
-          <h3 className="font-display mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <h3 className="font-display mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
             Mission Capabilities
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {capabilityCards.map((c) => {
               const Icon = c.icon;
               return (
                 <Link
                   key={c.title}
                   href={c.href}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/40"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                 >
                   <Icon className="h-4 w-4 text-[var(--accent-secondary)]" />
                   <div className="font-display mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
@@ -403,7 +403,7 @@ export default function OverviewPage() {
         </section>
 
         {/* Restrained Scientific Status Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 px-4 py-3 text-[11px] text-[var(--text-secondary)]">
+        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
           <div>
             <strong>Provisional Scientific Notice:</strong> Fallback detector{" "}
             <span className="font-mono-tech">EXP-C (yolo26s-seg)</span> is active for research screening; Gates G1 &amp; G2 remain{" "}

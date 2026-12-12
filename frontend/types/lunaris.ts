@@ -348,6 +348,7 @@ export interface TerrainMetadataResponse {
   bounds_lonlat_deg?: [number, number, number, number] | null;
   elevation_bounds_m?: [number | null, number | null];
   max_slope_deg?: number | null;
+  valid_terrain_fraction?: number | null;
   vertical_exaggeration_default?: number;
   resolves_individual_boulders: boolean;
   boulder_heights_fabricated?: boolean;
@@ -1237,6 +1238,33 @@ export interface MissionReportBundle {
   report_json: {
     provenance: Record<string, unknown>;
     [k: string]: unknown;
+  };
+  report_markdown: string;
+}
+
+export interface HazardReportSection {
+  id: string;
+  number: number;
+  title: string;
+  paragraphs: string[];
+  bullets?: string[];
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface HazardReportBundle {
+  analysis_id: string;
+  report_sha256: string | null;
+  report_json: {
+    report_type: string;
+    schema_version: string;
+    is_flight_certified: boolean;
+    scientific_gates_passed: boolean;
+    combined_safety_score: null;
+    provenance: Record<string, unknown>;
+    sections: HazardReportSection[];
   };
   report_markdown: string;
 }

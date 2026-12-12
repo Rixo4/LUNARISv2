@@ -89,9 +89,9 @@ export function CommandPalette({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : -6 }}
             transition={{ duration: reducedMotion ? 0 : 0.16 }}
-            className="w-full max-w-xl overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl"
           >
-            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3 py-2.5">
+            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-well)] px-3 py-2.5">
               <Search className="h-4 w-4 text-[var(--accent-primary)]" />
               <input
                 ref={inputRef}
@@ -117,7 +117,7 @@ export function CommandPalette({
                 }}
                 className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
               />
-              <span className="hidden items-center gap-1 rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)] sm:inline-flex">
+              <span className="hidden items-center gap-1 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)] sm:inline-flex">
                 <Command className="h-2.5 w-2.5" />K
               </span>
               <button
@@ -170,7 +170,7 @@ export function CommandPalette({
                         )}
                       </div>
                       {cmd.shortcut && (
-                        <kbd className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                        <kbd className="shrink-0 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
                           {cmd.shortcut}
                         </kbd>
                       )}

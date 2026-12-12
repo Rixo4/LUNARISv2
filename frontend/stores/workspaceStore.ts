@@ -325,6 +325,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           selectedBoulderId: null,
           selectedCell: null,
           selectedCandidateId: null,
+          roverDestPx: null,
           roverPickTarget: null,
           polygonDraft: { ...INITIAL_POLYGON_DRAFT },
         }),
@@ -334,6 +335,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           selectedBoulderId: null,
           selectedCell: null,
           selectedCandidateId: null,
+          roverDestPx: null,
           roverPickTarget: null,
           polygonDraft: { ...INITIAL_POLYGON_DRAFT },
         }),
@@ -549,6 +551,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         activeDatasetId: state.activeDatasetId,
         activeAnalysisId: state.activeAnalysisId,
         selectedCandidateId: state.selectedCandidateId,
+        selectedRoverProfileId: state.selectedRoverProfileId,
+        roverStartPx: state.roverStartPx,
+        roverDestPx: state.roverDestPx,
         enabledLayers: state.enabledLayers,
         layerOpacities: state.layerOpacities,
         leftPanelCollapsed: state.leftPanelCollapsed,
@@ -602,6 +607,32 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             typeof p.selectedCandidateId === "string" || p.selectedCandidateId === null
               ? p.selectedCandidateId
               : current.selectedCandidateId,
+          selectedRoverProfileId:
+            typeof p.selectedRoverProfileId === "string" && p.selectedRoverProfileId
+              ? p.selectedRoverProfileId
+              : current.selectedRoverProfileId,
+          roverStartPx:
+            Array.isArray(p.roverStartPx) &&
+            p.roverStartPx.length === 2 &&
+            typeof p.roverStartPx[0] === "number" &&
+            typeof p.roverStartPx[1] === "number" &&
+            Number.isFinite(p.roverStartPx[0]) &&
+            Number.isFinite(p.roverStartPx[1])
+              ? [p.roverStartPx[0], p.roverStartPx[1]]
+              : p.roverStartPx === null
+              ? null
+              : current.roverStartPx,
+          roverDestPx:
+            Array.isArray(p.roverDestPx) &&
+            p.roverDestPx.length === 2 &&
+            typeof p.roverDestPx[0] === "number" &&
+            typeof p.roverDestPx[1] === "number" &&
+            Number.isFinite(p.roverDestPx[0]) &&
+            Number.isFinite(p.roverDestPx[1])
+              ? [p.roverDestPx[0], p.roverDestPx[1]]
+              : p.roverDestPx === null
+              ? null
+              : current.roverDestPx,
           enabledLayers:
             p.enabledLayers && typeof p.enabledLayers === "object"
               ? { ...current.enabledLayers, ...p.enabledLayers }

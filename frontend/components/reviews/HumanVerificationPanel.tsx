@@ -135,7 +135,7 @@ export function HumanVerificationPanel({
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+              className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 text-xs"
             />
           </label>
 
@@ -146,12 +146,12 @@ export function HumanVerificationPanel({
               placeholder="Edge shadow ambiguity, crater wall boulder..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+              className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 text-xs"
             />
           </label>
 
           {/* Selected Boulder Actions */}
-          <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+          <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-2">
             <div className="mb-1.5 flex items-center justify-between font-mono-tech text-[10px]">
               <span className="text-[var(--text-secondary)]">Selected Candidate:</span>
               <span className="font-semibold text-[var(--text-primary)]">
@@ -190,7 +190,7 @@ export function HumanVerificationPanel({
           </div>
 
           {/* Interactive Vertex-Bounded Polygon Tools */}
-          <div className="space-y-2 rounded border border-[var(--border-subtle)] p-2">
+          <div className="space-y-2 rounded-[4px] border border-[var(--border-subtle)] p-2">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-[var(--text-primary)]">Polygon Geometry Editor</span>
               <span className="font-mono-tech text-[10px] text-[var(--text-secondary)]">

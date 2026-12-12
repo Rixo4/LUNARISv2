@@ -59,12 +59,41 @@ class DatasetService:
         self._builtin_paths: dict[str, dict[str, Path | None]] = {}
         self.bootstrap_apollo17()
 
+    def _builtin_apollo17_paths(self) -> dict[str, Path]:
+        base = self._settings.repo_root / "scientific_data" / "sample_regions" / "apollo17"
+        return {
+            "builtin://apollo17/imagery": base / "imagery" / "orthomosaic.tif",
+            "builtin://apollo17/dem": base / "terrain" / "dem.tif",
+            "builtin://apollo17/coverage": base / "masks" / "coverage.tif",
+        }
+
+    def _resolve_storage_or_builtin(self, storage_key: str | None, *, required: bool = False) -> Path | None:
+        if not storage_key:
+            return None
+        if storage_key.startswith("builtin://"):
+            resolved = self._builtin_apollo17_paths().get(storage_key)
+            if resolved is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Unknown built-in dataset asset key: {storage_key}",
+                )
+            if resolved.is_file():
+                return resolved
+            if required:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Built-in dataset asset missing on disk: {resolved}",
+                )
+            return None
+        return self._storage.resolve_local_path(storage_key)
+
     def bootstrap_apollo17(self) -> None:
         """Register bundled Apollo 17 Taurus-Littrow AOI using server-managed identifiers."""
+        builtin_map = self._builtin_apollo17_paths()
         base = self._settings.repo_root / "scientific_data" / "sample_regions" / "apollo17"
-        ortho = base / "imagery" / "orthomosaic.tif"
-        dem = base / "terrain" / "dem.tif"
-        cov = base / "masks" / "coverage.tif"
+        ortho = builtin_map["builtin://apollo17/imagery"]
+        dem = builtin_map["builtin://apollo17/dem"]
+        cov = builtin_map["builtin://apollo17/coverage"]
         meta_path = base / "metadata.json"
         if not ortho.is_file():
             return
@@ -116,10 +145,9 @@ class DatasetService:
         if dataset_id in self._builtin_paths:
             return dict(self._builtin_paths[dataset_id])
 
-        img_key = row["imagery_storage_key"]
-        img_path = self._storage.resolve_local_path(img_key)
-        dem_path = self._storage.resolve_local_path(row["dem_storage_key"]) if row.get("dem_storage_key") else None
-        cov_path = self._storage.resolve_local_path(row["coverage_storage_key"]) if row.get("coverage_storage_key") else None
+        img_path = self._resolve_storage_or_builtin(row["imagery_storage_key"], required=True)
+        dem_path = self._resolve_storage_or_builtin(row.get("dem_storage_key"), required=False)
+        cov_path = self._resolve_storage_or_builtin(row.get("coverage_storage_key"), required=False)
         return {"imagery": img_path, "dem": dem_path, "coverage": cov_path}
 
     def list_datasets(self) -> list[dict[str, Any]]:
