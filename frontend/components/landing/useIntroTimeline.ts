@@ -85,46 +85,44 @@ function computeHudState(t: number): HudTimelineState {
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
   const lerpWindow = (a: number, b: number) => clamp01((t - a) / Math.max(0.0001, b - a));
 
-  // Scene 1: 0.0 - 4.6s
+  // Scene 1: 0.0 - 2.6s
   const scene1Opacity =
-    t < 4.0 ? 1 : t < 4.55 ? 1 - lerpWindow(4.0, 4.55) : 0;
-  const scene1OrbitsProgress = t < 4.6 ? lerpWindow(0.1, 2.2) : 0;
-  const scene1RevealProgress = t < 4.6 ? lerpWindow(0.7, 2.1) : 0;
+    t < 2.25 ? 1 : t < 2.6 ? 1 - lerpWindow(2.25, 2.6) : 0;
+  const scene1OrbitsProgress = t < 2.65 ? lerpWindow(0.05, 1.35) : 0;
+  const scene1RevealProgress = t < 2.65 ? lerpWindow(0.35, 1.2) : 0;
 
-  // Scene 2: 4.8 - 10.5s
-  const scene2Visible = t >= 4.8 && t < 10.5;
-  const scene2Elapsed = scene2Visible ? t - 4.8 : 0;
+  // Scene 2: 2.7 - 5.7s
+  const scene2Visible = t >= 2.7 && t < 5.7;
+  const scene2Elapsed = scene2Visible ? t - 2.7 : 0;
 
-  // Scene 3: Tagline 10.6 - 14.35s (type 10.6..11.6, hold 11.6..13.55, erase 13.55..14.35)
+  // Scene 3: Tagline 5.8 - 7.9s (type 5.8..6.4, hold 6.4..7.4, erase 7.4..7.9)
   let taglineChars = 0;
   const tagLen = INTRO_TAGLINE.length;
-  if (t >= 10.6 && t < 11.6) {
-    taglineChars = Math.floor(lerpWindow(10.6, 11.6) * tagLen);
-  } else if (t >= 11.6 && t < 13.55) {
+  if (t >= 5.8 && t < 6.4) {
+    taglineChars = Math.floor(lerpWindow(5.8, 6.4) * tagLen);
+  } else if (t >= 6.4 && t < 7.4) {
     taglineChars = tagLen;
-  } else if (t >= 13.55 && t < 14.35) {
-    taglineChars = Math.ceil((1 - lerpWindow(13.55, 14.35)) * tagLen);
+  } else if (t >= 7.4 && t < 7.9) {
+    taglineChars = Math.ceil((1 - lerpWindow(7.4, 7.9)) * tagLen);
   }
 
-  // Scene 4: subtle neutral-white upper-left light sweep (13.0 - 14.6s)
+  // Scene 4: subtle neutral-white upper-left light sweep (7.2 - 8.2s)
   let sweepOpacity = 0;
-  if (t >= 13.0 && t < 13.8) {
-    sweepOpacity = lerpWindow(13.0, 13.8);
-  } else if (t >= 13.8 && t < 14.8) {
-    sweepOpacity = 1 - lerpWindow(13.8, 14.8);
+  if (t >= 7.2 && t < 7.65) {
+    sweepOpacity = lerpWindow(7.2, 7.65);
+  } else if (t >= 7.65 && t < 8.25) {
+    sweepOpacity = 1 - lerpWindow(7.65, 8.25);
   }
 
   // Scene 6: HUD chrome fade-in
-  const hudLeftOpacity = lerpWindow(17.8, 18.4);
-  const hudLeftHeadingChars = Math.floor(lerpWindow(17.9, 19.3) * 16); // "KEY LUNAR EVENTS"
-  const hudRightOpacity = lerpWindow(19.0, 19.7);
-  const hudBottomOpacity = lerpWindow(19.2, 20.0);
-  const hudHazardProgress = lerpWindow(23.5, 29.0);
-  const boulderCounterProgress = lerpWindow(20.0, 25.5);
+  const hudLeftOpacity = lerpWindow(10.0, 10.4);
+  const hudLeftHeadingChars = Math.floor(lerpWindow(10.1, 10.9) * 16); // "KEY LUNAR EVENTS"
+  const hudRightOpacity = lerpWindow(10.5, 11.0);
+  const hudBottomOpacity = lerpWindow(10.6, 11.1);
+  const hudHazardProgress = lerpWindow(12.2, 15.0);
+  const boulderCounterProgress = lerpWindow(11.0, 14.0);
 
-  // Scene 6-7: Event cycle
-  // Event 0: 21.0 .. 28.0s (matches ref_22, ref_24, ref_26, ref_28)
-  // Events 1..N: 8.0s dwell each, looping cleanly after 28.0s
+  // Scene 6-7: Event cycle (starts at 11.2s, 5.2s dwell per event)
   let eventIndex = 0;
   let eventTextProgress = 0;
   let eventStemProgress = 0;
@@ -133,9 +131,9 @@ function computeHudState(t: number): HudTimelineState {
   let eventDotSlide = 0;
   let eventCardLabelProgress = 0;
 
-  const CYCLE_START = 21.0;
-  const FIRST_EVENT_DUR = 7.0; // 21.0 -> 28.0s
-  const LOOP_EVENT_DUR = 8.0; // 8s dwell per subsequent event
+  const CYCLE_START = 11.2;
+  const FIRST_EVENT_DUR = 5.2;
+  const LOOP_EVENT_DUR = 5.2;
   const FIRST_FULL_LOOP_END = CYCLE_START + FIRST_EVENT_DUR + (LUNAR_EVENTS.length - 1) * LOOP_EVENT_DUR;
 
   if (t >= CYCLE_START) {
@@ -153,16 +151,16 @@ function computeHudState(t: number): HudTimelineState {
       dur = LOOP_EVENT_DUR;
     }
 
-    const eraseStart = dur - 1.1; // 5.9s for event 0 (26.9s), 6.9s for others
-    const eraseEnd = dur - 0.15; // 6.85s for event 0 (27.85s)
+    const eraseStart = dur - 0.85;
+    const eraseEnd = dur - 0.12;
 
     if (localT < eraseStart) {
-      eventTextProgress = clamp01(localT / 1.8);
-      eventStemProgress = clamp01((localT - 0.15) / 0.7);
-      eventOrbitProgress = clamp01((localT - 0.6) / 1.9);
-      eventCardOpacity = clamp01((localT - 1.9) / 0.45);
-      eventCardLabelProgress = clamp01((localT - 2.0) / 0.65);
-      eventDotSlide = clamp01((localT - 2.4) / Math.max(0.5, eraseStart - 2.4));
+      eventTextProgress = clamp01(localT / 1.1);
+      eventStemProgress = clamp01((localT - 0.1) / 0.45);
+      eventOrbitProgress = clamp01((localT - 0.35) / 1.15);
+      eventCardOpacity = clamp01((localT - 1.1) / 0.35);
+      eventCardLabelProgress = clamp01((localT - 1.15) / 0.45);
+      eventDotSlide = clamp01((localT - 1.4) / Math.max(0.4, eraseStart - 1.4));
     } else {
       const back = 1 - clamp01((localT - eraseStart) / Math.max(0.1, eraseEnd - eraseStart));
       eventTextProgress = back;
@@ -224,7 +222,7 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
     const syncHud = (force = false) => {
       const nowT = clockProxy.t;
       s.timeSec = nowT;
-      s.taglineClear = nowT >= 10.6 && nowT < 14.35 ? 1 : 0;
+      s.taglineClear = nowT >= 5.8 && nowT < 7.9 ? 1 : 0;
       // ~30fps React HUD updates keep main thread ultra-light while 3D runs at 60fps
       if (!force && Math.abs(nowT - lastHudUpdate) < 0.032) return;
       lastHudUpdate = nowT;
@@ -239,34 +237,30 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
     // Master continuous time driver (runs up to 600s so event loop plays smoothly for 10 min)
     tl.to(clockProxy, { t: 600, duration: 600, ease: "none" }, 0);
 
-    // --- SCENE 1: Orbit schematic (0.0 - 4.6s) ---
+    // --- SCENE 1: Orbit schematic (0.0 - 2.6s) ---
     tl.addLabel("scene1", 0);
-    tl.to(s, { wireRotY: 0.95, wireRotX: 0.24, duration: 4.4, ease: "none" }, 0);
-    // Moon fades & scales in at wireframe center between 0.7s and 2.1s (0.88 -> 1.0 of ~35% sphere dia)
+    tl.to(s, { wireRotY: 0.95, wireRotX: 0.24, duration: 2.55, ease: "none" }, 0);
+    // Clean spherical Moon fades & scales in smoothly at wireframe center (0.35 - 1.2s)
     tl.to(
       s,
-      { moonOpacity: 1, moonScale: 0.42, moonY: 0.25, duration: 1.4, ease: "power2.out" },
-      0.7
+      { moonOpacity: 1, moonScale: 0.42, moonY: 0.25, duration: 0.85, ease: "power2.out" },
+      0.35
     );
     // Slight slow rotation during Scene 1
-    tl.to(s, { moonRotY: 0.08, duration: 3.4, ease: "none" }, 0.7);
-    // Flat LROC map wraps into the Moon sphere (reference video 2), then a white graticule fades in/out
-    tl.to(s, { moonUnroll: 1, duration: 2.0, ease: "power2.inOut" }, 0.7);
-    tl.to(s, { graticule: 0.5, duration: 0.5, ease: "none" }, 2.7);
-    tl.to(s, { graticule: 0, duration: 0.6, ease: "none" }, 3.4);
-    // Fade out Scene 1 at 4.0 - 4.55s (stars drop to 0 during Scene 2 task log)
-    tl.to(s, { wireOpacity: 0, moonOpacity: 0, starsOpacity: 0, duration: 0.55, ease: "power1.in" }, 4.0);
+    tl.to(s, { moonRotY: 0.08, duration: 2.0, ease: "none" }, 0.35);
+    // Fade out Scene 1 at 2.25 - 2.6s (stars drop to 0 during Scene 2 task log)
+    tl.to(s, { wireOpacity: 0, moonOpacity: 0, starsOpacity: 0, duration: 0.35, ease: "power1.in" }, 2.25);
 
-    // --- SCENE 2: Task log (4.8 - 10.5s) ---
-    tl.addLabel("scene2", 4.8);
+    // --- SCENE 2: Task log (2.7 - 5.7s) ---
+    tl.addLabel("scene2", 2.7);
 
-    // --- SCENE 3: Tagline (10.6 - 14.3s) ---
-    tl.addLabel("scene3", 10.6);
-    // Subtle stars fade up behind tagline 12.4 - 14.4s and hold through HUD scenes
-    tl.to(s, { starsOpacity: 1, duration: 2.0, ease: "power1.inOut" }, 12.4);
+    // --- SCENE 3: Tagline (5.8 - 7.9s) ---
+    tl.addLabel("scene3", 5.8);
+    // Subtle stars fade up behind tagline 6.8 - 8.0s and hold through HUD scenes
+    tl.to(s, { starsOpacity: 1, duration: 1.2, ease: "power1.inOut" }, 6.8);
 
-    // --- SCENE 4: Limb fly-in (13.0 - 17.4s) ---
-    tl.addLabel("scene4", 13.0);
+    // --- SCENE 4: Limb fly-in (7.2 - 9.0s) ---
+    tl.addLabel("scene4", 7.2);
     // Snap Moon + camera into close limb fly-in starting pose while Moon is invisible
     tl.set(
       s,
@@ -284,11 +278,11 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
         lookY: 0,
         rimIntensity: 0.9,
       },
-      12.95
+      7.15
     );
     // Reveal Moon smoothly as limb rises from bottom-right
-    tl.to(s, { moonOpacity: 1, duration: 0.9, ease: "power1.out" }, 13.0);
-    // Limb rises to fill lower ~80-85% of viewport by t=15.6s, keeping header space clear
+    tl.to(s, { moonOpacity: 1, duration: 0.55, ease: "power1.out" }, 7.2);
+    // Limb rises to fill lower ~80-85% of viewport by t=9.0s, keeping header space clear
     tl.to(
       s,
       {
@@ -297,14 +291,14 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
         moonScale: 1.98,
         camZ: 6.3,
         moonRotY: 0.02,
-        duration: 2.6,
+        duration: 1.8,
         ease: "power2.inOut",
       },
-      13.0
+      7.2
     );
 
-    // --- SCENE 5: Pull-back (15.6 - 19.8s) ---
-    tl.addLabel("scene5", 15.6);
+    // --- SCENE 5: Pull-back (9.0 - 11.1s) ---
+    tl.addLabel("scene5", 9.0);
     // Pull back smoothly so Moon settles at ~47% x / 52% y, diameter ~50% of viewport height
     tl.to(
       s,
@@ -317,17 +311,17 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
         camY: 0,
         camZ: 9.6,
         rimIntensity: 0.55,
-        duration: 4.2,
+        duration: 2.1,
         ease: "power2.inOut",
       },
-      15.6
+      9.0
     );
 
-    // --- SCENES 6 & 7: HUD + Event Cycle (20.4s onward) ---
-    tl.addLabel("scene6", 20.4);
-    tl.addLabel("scene7", 27.0);
+    // --- SCENES 6 & 7: HUD + Event Cycle (11.1s onward) ---
+    tl.addLabel("scene6", 11.1);
+    tl.addLabel("scene7", 15.6);
     // Almost imperceptible slow drift
-    tl.to(s, { moonRotY: 0.32, duration: 579, ease: "none" }, 20.4);
+    tl.to(s, { moonRotY: 0.32, duration: 588, ease: "none" }, 11.1);
 
     tlRef.current = tl;
 

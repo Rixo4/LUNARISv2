@@ -31,10 +31,6 @@ export interface Scene3DState {
   lookY: number;
   /** Subtle neutral-white rim highlight intensity (0..1) */
   rimIntensity: number;
-  /** 0 = flat equirectangular map, 1 = sphere (map-wraps-into-Moon morph, Scene 1) */
-  moonUnroll: number;
-  /** 0..1 opacity of the neutral-white lat/long graticule on the Moon */
-  graticule: number;
   /** Timeline time (seconds) for deterministic star twinkle (scrub-safe) */
   timeSec: number;
   /** Subtle background starfield opacity (0.08 scene 1, 0 scene 2, 0->1 over 12.4..14.4s) */
@@ -60,8 +56,6 @@ export const INITIAL_SCENE3D_STATE: Scene3DState = {
   lookX: 0,
   lookY: 0,
   rimIntensity: 0,
-  moonUnroll: 0,
-  graticule: 0,
   timeSec: 0,
   starsOpacity: 0.08,
   taglineClear: 0,
@@ -296,41 +290,6 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     scene.add(moonGroup);
 
     const moonGeo = trackGeo(new THREE.SphereGeometry(1.5, 96, 96));
-
-    // Flat equirectangular "unrolled map" layout for the map -> sphere morph (reference video 2).
-    const posAttr = moonGeo.getAttribute("position") as THREE.BufferAttribute;
-    const nrmAttr = moonGeo.getAttribute("normal") as THREE.BufferAttribute;
-    const uvAttr = moonGeo.getAttribute("uv") as THREE.BufferAttribute;
-    const spherePos = Float32Array.from(posAttr.array as ArrayLike<number>);
-    const sphereNrm = Float32Array.from(nrmAttr.array as ArrayLike<number>);
-    const planePos = new Float32Array(spherePos.length);
-    const MAP_W = Math.PI * 1.5;
-    const MAP_H = MAP_W / 2;
-    for (let i = 0; i < uvAttr.count; i++) {
-      planePos[i * 3] = (uvAttr.getX(i) - 0.5) * MAP_W;
-      planePos[i * 3 + 1] = (uvAttr.getY(i) - 0.5) * MAP_H;
-      planePos[i * 3 + 2] = 0;
-    }
-    let lastUnroll = 1;
-    const applyUnroll = (k: number) => {
-      if (k === lastUnroll) return;
-      lastUnroll = k;
-      const p = posAttr.array as Float32Array;
-      const n = nrmAttr.array as Float32Array;
-      for (let i = 0; i < p.length; i += 3) {
-        p[i] = planePos[i] + (spherePos[i] - planePos[i]) * k;
-        p[i + 1] = planePos[i + 1] + (spherePos[i + 1] - planePos[i + 1]) * k;
-        p[i + 2] = planePos[i + 2] + (spherePos[i + 2] - planePos[i + 2]) * k;
-        let nx = sphereNrm[i] * k;
-        let ny = sphereNrm[i + 1] * k;
-        let nz = sphereNrm[i + 2] * k + (1 - k);
-        const l = Math.hypot(nx, ny, nz) || 1;
-        nx /= l; ny /= l; nz /= l;
-        n[i] = nx; n[i + 1] = ny; n[i + 2] = nz;
-      }
-      posAttr.needsUpdate = true;
-      nrmAttr.needsUpdate = true;
-    };
     const moonMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -348,29 +307,6 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     const BASE_MOON_Y_ROT = -Math.PI / 2 - 0.18;
     moonMesh.rotation.y = BASE_MOON_Y_ROT;
     moonGroup.add(moonMesh);
-
-    // Neutral-white lat/long graticule (30 deg), rotates with the Moon surface
-    const gratPts: THREE.Vector3[] = [];
-    const GR = 1.506;
-    const ring = (fn: (a: number) => THREE.Vector3) => {
-      for (let i = 0; i < 96; i++) {
-        gratPts.push(fn((i / 96) * Math.PI * 2), fn(((i + 1) / 96) * Math.PI * 2));
-      }
-    };
-    for (let lat = -60; lat <= 60; lat += 30) {
-      const la = (lat * Math.PI) / 180;
-      ring((a) => new THREE.Vector3(Math.cos(la) * Math.cos(a) * GR, Math.sin(la) * GR, Math.cos(la) * Math.sin(a) * GR));
-    }
-    for (let lon = 0; lon < 180; lon += 30) {
-      const lo = (lon * Math.PI) / 180;
-      ring((a) => new THREE.Vector3(Math.cos(a) * Math.cos(lo) * GR, Math.sin(a) * GR, Math.cos(a) * Math.sin(lo) * GR));
-    }
-    const gratMat = trackMat(
-      new THREE.LineBasicMaterial({ color: 0xe6e6e6, transparent: true, opacity: 0, depthWrite: false })
-    );
-    const graticule = new THREE.LineSegments(trackGeo(new THREE.BufferGeometry().setFromPoints(gratPts)), gratMat);
-    graticule.visible = false;
-    moonMesh.add(graticule);
 
     // Razor-thin neutral-white sunlit limb rim (no atmosphere, no blue glow)
     const rimGeo = trackGeo(new THREE.SphereGeometry(1.505, 96, 96));
@@ -644,11 +580,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
         moonGroup.position.set(s.moonX, s.moonY, s.moonZ);
         moonGroup.scale.setScalar(s.moonScale);
         moonGroup.rotation.z = s.moonTiltZ;
-        moonGroup.rotation.x = -0.55 * (1 - s.moonUnroll);
-        applyUnroll(s.moonUnroll);
-        moonMesh.rotation.y = (BASE_MOON_Y_ROT + s.moonRotY) * s.moonUnroll;
-        graticule.visible = s.graticule > 0.01 && s.moonUnroll > 0.99;
-        gratMat.opacity = s.graticule * s.moonOpacity;
+        moonMesh.rotation.y = BASE_MOON_Y_ROT + s.moonRotY;
         moonMat.opacity = s.moonOpacity;
         rimMesh.visible = s.rimIntensity > 0.005;
         rimMat.uniforms.uIntensity.value = s.rimIntensity * s.moonOpacity;

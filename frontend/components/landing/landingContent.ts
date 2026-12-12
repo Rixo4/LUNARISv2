@@ -33,15 +33,15 @@ export interface TaskLogRowDef {
  * Row 29 optionally reflects real backend health when available.
  */
 export const TASK_LOG_ROWS: TaskLogRowDef[] = [
-  { index: 1, label: "DEM INGEST:", startOffset: 0.0, fillDuration: 0.9, finalBright: true },
-  { index: 4, label: "ORBIT ANALYSIS:", startOffset: 0.45, fillDuration: 0.85, finalBright: false },
-  { index: 11, label: "BOULDER DETECTION:", startOffset: 0.85, fillDuration: 0.9, finalBright: true },
-  { index: 12, label: "HAZARD CLASSIFICATION:", startOffset: 1.15, fillDuration: 0.95, finalBright: false },
-  { index: 13, label: "LANDING SITE SCREENING:", startOffset: 1.45, fillDuration: 0.9, finalBright: true },
-  { index: 17, label: "ROVER ROUTE PLANNING:", startOffset: 1.95, fillDuration: 0.95, finalBright: false },
-  { index: 18, label: "PROVENANCE CHECK:", startOffset: 2.25, fillDuration: 0.9, finalBright: true },
-  { index: 27, label: "REPORT GENERATION:", startOffset: 2.75, fillDuration: 0.95, finalBright: false },
-  { index: 29, label: "BACKEND:", startOffset: 3.1, fillDuration: 0.85, finalBright: true },
+  { index: 1, label: "DEM INGEST:", startOffset: 0.0, fillDuration: 0.48, finalBright: true },
+  { index: 4, label: "ORBIT ANALYSIS:", startOffset: 0.22, fillDuration: 0.48, finalBright: false },
+  { index: 11, label: "BOULDER DETECTION:", startOffset: 0.44, fillDuration: 0.5, finalBright: true },
+  { index: 12, label: "HAZARD CLASSIFICATION:", startOffset: 0.62, fillDuration: 0.5, finalBright: false },
+  { index: 13, label: "LANDING SITE SCREENING:", startOffset: 0.8, fillDuration: 0.5, finalBright: true },
+  { index: 17, label: "ROVER ROUTE PLANNING:", startOffset: 1.02, fillDuration: 0.5, finalBright: false },
+  { index: 18, label: "PROVENANCE CHECK:", startOffset: 1.2, fillDuration: 0.5, finalBright: true },
+  { index: 27, label: "REPORT GENERATION:", startOffset: 1.44, fillDuration: 0.5, finalBright: false },
+  { index: 29, label: "BACKEND:", startOffset: 1.65, fillDuration: 0.48, finalBright: true },
 ];
 
 export type MissionSilhouetteId = "luna2" | "apollo11" | "apollo17" | "chandrayaan3";
