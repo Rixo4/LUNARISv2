@@ -303,12 +303,291 @@ function buildSpectrumMatchedRegolith(
   return height;
 }
 
+// ---------------------------------------------------------------------------
+// Realistic Lunar Crater Population, Secondary Chains & Boulder Field
+// ---------------------------------------------------------------------------
+
+interface SynthCrater {
+  wx: number;
+  wy: number;
+  radiusM: number;
+  depthM: number;
+  rimHeightM: number;
+  /** 0 = brand new fresh, 1 = heavily degraded old */
+  age: number;
+  /** 5-10% ellipticity */
+  ecc: number;
+  cosRot: number;
+  sinRot: number;
+  ejectaRays: boolean;
+  seed: number;
+}
+
+interface SynthBoulder {
+  wx: number;
+  wy: number;
+  radiusM: number;
+  heightM: number;
+}
+
+function generateCraterPopulation(
+  outerSpanM: number,
+  seed: number
+): SynthCrater[] {
+  const rng = mulberry32(seed ^ 0x243f6a88);
+  const craters: SynthCrater[] = [];
+  const halfSpan = outerSpanM * 0.54;
+  const dMin = 3.2;
+  const dMax = Math.min(300, outerSpanM * 0.24);
+  // Cumulative power-law N(>D) ~ D^-2, capped near equilibrium density
+  const areaKm2 = (outerSpanM * outerSpanM) / 1e6;
+  const totalCount = Math.max(90, Math.min(320, Math.round(160 + areaKm2 * 22)));
+
+  const invDMin2 = 1 / (dMin * dMin);
+  const invDMax2 = 1 / (dMax * dMax);
+
+  const pushCrater = (wx: number, wy: number, diamM: number, age: number) => {
+    const r = diamM * 0.5;
+    // Morphology by degradation state: fresh ~0.20, mid ~0.12, old ~0.055
+    const depthRatio = age < 0.25 ? 0.195 - age * 0.16 : age < 0.65 ? 0.145 - (age - 0.25) * 0.12 : 0.065 - (age - 0.65) * 0.06;
+    const rimRatio = age < 0.25 ? 0.042 : age < 0.65 ? 0.022 : 0.008;
+    const rot = rng() * Math.PI * 2;
+    craters.push({
+      wx,
+      wy,
+      radiusM: r,
+      depthM: diamM * Math.max(0.035, depthRatio),
+      rimHeightM: diamM * rimRatio,
+      age,
+      ecc: 1.0 + (rng() - 0.5) * 0.16, // 5-10% ellipticity
+      cosRot: Math.cos(rot),
+      sinRot: Math.sin(rot),
+      ejectaRays: age < 0.08 && diamM >= 14,
+      seed: (seed + Math.imul(craters.length + 1, 2654435761)) | 0,
+    });
+  };
+
+  for (let i = 0; i < totalCount; i++) {
+    const u = rng();
+    const invD2 = invDMax2 + u * (invDMin2 - invDMax2);
+    const diamM = Math.max(dMin, Math.min(dMax, 1 / Math.sqrt(invD2)));
+    const wx = (rng() * 2 - 1) * halfSpan;
+    const wy = (rng() * 2 - 1) * halfSpan;
+    const age = Math.pow(rng(), 0.85);
+    pushCrater(wx, wy, diamM, age);
+  }
+
+  // Occasional secondary crater chains/clusters (2 chains of 5-8 small craters)
+  for (let c = 0; c < 2; c++) {
+    const chainLen = 5 + Math.floor(rng() * 4);
+    const cx = (rng() * 2 - 1) * halfSpan * 0.7;
+    const cy = (rng() * 2 - 1) * halfSpan * 0.7;
+    const dir = rng() * Math.PI * 2;
+    const stepM = 10 + rng() * 14;
+    const chainAge = 0.15 + rng() * 0.35;
+    for (let k = 0; k < chainLen; k++) {
+      const jitterX = (rng() - 0.5) * stepM * 0.45;
+      const jitterY = (rng() - 0.5) * stepM * 0.45;
+      const diam = 4.5 + rng() * 9.5;
+      pushCrater(
+        cx + Math.cos(dir) * k * stepM + jitterX,
+        cy + Math.sin(dir) * k * stepM + jitterY,
+        diam,
+        chainAge
+      );
+    }
+  }
+
+  // Sort oldest-to-youngest so younger craters cut older rims cleanly
+  craters.sort((a, b) => b.age - a.age);
+  return craters;
+}
+
+function generateBoulderField(
+  innerSpanM: number,
+  tileWidthM: number,
+  tileHeightM: number,
+  boulderCount: number,
+  realBoulders: WorkerBoulderInput[],
+  craters: SynthCrater[],
+  seed: number
+): SynthBoulder[] {
+  const rng = mulberry32(seed ^ 0x85ebca6b);
+  const tileArea = Math.max(2500, tileWidthM * tileHeightM);
+  const patchArea = innerSpanM * innerSpanM;
+  const density = Math.max(12, boulderCount || 30) / tileArea;
+  const targetCount = Math.max(40, Math.min(480, Math.round(density * (patchArea - tileArea))));
+
+  const sampleDiam = (): number => {
+    if (realBoulders.length >= 5) {
+      const pick = realBoulders[Math.floor(rng() * realBoulders.length)];
+      return Math.max(1.2, Math.min(12.0, pick.diameterM * (0.85 + rng() * 0.3)));
+    }
+    // Lunar boulder size-frequency power law (1.5m .. 8m)
+    return 1.5 * Math.pow(Math.max(0.08, rng()), -0.45);
+  };
+
+  const freshCraters = craters.filter((c) => c.age < 0.32 && c.radiusM >= 6 && c.radiusM <= innerSpanM * 0.35);
+  const halfInner = innerSpanM * 0.49;
+  const halfTileW = tileWidthM * 0.49;
+  const halfTileH = tileHeightM * 0.49;
+  const out: SynthBoulder[] = [];
+
+  for (let i = 0; i < targetCount; i++) {
+    let wx: number;
+    let wy: number;
+    // 38% clustered near fresh crater rims
+    if (freshCraters.length > 0 && rng() < 0.38) {
+      const cr = freshCraters[Math.floor(rng() * freshCraters.length)];
+      const ang = rng() * Math.PI * 2;
+      const dist = cr.radiusM * (0.95 + rng() * 0.85);
+      wx = cr.wx + Math.cos(ang) * dist;
+      wy = cr.wy + Math.sin(ang) * dist;
+    } else {
+      wx = (rng() * 2 - 1) * halfInner;
+      wy = (rng() * 2 - 1) * halfInner;
+    }
+    if (Math.abs(wx) > halfInner || Math.abs(wy) > halfInner) continue;
+    // Never draw the tile's own boulders twice
+    if (Math.abs(wx) < halfTileW && Math.abs(wy) < halfTileH) continue;
+
+    const diamM = Math.min(10.0, sampleDiam());
+    out.push({
+      wx,
+      wy,
+      radiusM: diamM * 0.5,
+      heightM: diamM * (0.35 + rng() * 0.2),
+    });
+  }
+  return out;
+}
+
+function stampCratersAndBoulders(
+  height: Float32Array,
+  albedoDelta: Float32Array,
+  size: number,
+  worldSpanM: number,
+  craters: SynthCrater[],
+  boulders: SynthBoulder[]
+) {
+  const halfSpan = worldSpanM * 0.5;
+  const mPerPx = worldSpanM / size;
+  const invMPerPx = 1 / mPerPx;
+
+  for (let ci = 0; ci < craters.length; ci++) {
+    const cr = craters[ci];
+    const outerR = cr.radiusM * (cr.ejectaRays ? 2.4 : 1.75);
+    if (
+      Math.abs(cr.wx) - outerR > halfSpan ||
+      Math.abs(cr.wy) - outerR > halfSpan ||
+      cr.radiusM < mPerPx * 0.75
+    ) {
+      continue;
+    }
+
+    const minX = Math.max(0, Math.floor((cr.wx - outerR + halfSpan) * invMPerPx));
+    const maxX = Math.min(size - 1, Math.ceil((cr.wx + outerR + halfSpan) * invMPerPx));
+    const minY = Math.max(0, Math.floor((cr.wy - outerR + halfSpan) * invMPerPx));
+    const maxY = Math.min(size - 1, Math.ceil((cr.wy + outerR + halfSpan) * invMPerPx));
+
+    const isLarge = cr.radiusM >= 50; // >100m diameter -> flatter floor + slumped walls
+    const rimBlend = cr.age < 0.25 ? 0.92 : cr.age < 0.65 ? 0.7 : 0.45;
+    const invR = 1 / cr.radiusM;
+
+    for (let py = minY; py <= maxY; py++) {
+      const wy = (py + 0.5) * mPerPx - halfSpan;
+      const dy = wy - cr.wy;
+      const row = py * size;
+      for (let px = minX; px <= maxX; px++) {
+        const wx = (px + 0.5) * mPerPx - halfSpan;
+        const dx = wx - cr.wx;
+
+        // Slight ellipticity (5-10%)
+        const rx = (dx * cr.cosRot + dy * cr.sinRot) * cr.ecc;
+        const ry = (-dx * cr.sinRot + dy * cr.cosRot) / cr.ecc;
+        const dist = Math.hypot(rx, ry);
+        if (dist > outerR) continue;
+
+        let u = dist * invR;
+        // Organic rim irregularity
+        const rimWarp = (valueNoise2D(wx * invR * 2.4, wy * invR * 2.4, cr.seed) - 0.5) * 0.085;
+        u = Math.max(0, u + rimWarp);
+
+        const idx = row + px;
+        if (u < 1.0) {
+          // Inside crater bowl: younger craters cut older rims cleanly
+          let bowlProfile: number;
+          if (isLarge) {
+            // Flatter floor + slumped inner terrace wall
+            const floor = u < 0.42 ? -1.0 : -1.0 + Math.pow((u - 0.42) / 0.58, 2.2);
+            const terrace = Math.sin(u * Math.PI * 5.0) * 0.025 * Math.max(0, u - 0.45);
+            bowlProfile = floor + terrace;
+          } else {
+            const p = cr.age < 0.25 ? 2.1 : cr.age < 0.65 ? 2.5 : 3.0;
+            bowlProfile = Math.pow(u, p) - 1.0;
+          }
+          const targetH = bowlProfile * cr.depthM + Math.pow(u, 4.0) * cr.rimHeightM;
+          height[idx] = height[idx] * (1 - rimBlend * (1 - u * 0.45)) + targetH;
+          if (cr.age < 0.25 && u > 0.72) {
+            // Fresh exposed inner rim wall is slightly brighter
+            albedoDelta[idx] += (0.25 - cr.age) * 0.35 * (u - 0.72);
+          }
+        } else {
+          // Outer rim & ejecta blanket
+          const t = u - 1.0;
+          const rimH = cr.rimHeightM * Math.exp(-t * t * 14.0);
+          height[idx] += rimH;
+
+          // Bright ejecta halo for fresh craters + rare bright radial streaks
+          if (cr.age < 0.28 && t < 1.35) {
+            let halo = (0.28 - cr.age) * 0.24 * Math.exp(-t * 2.6);
+            if (cr.ejectaRays) {
+              const ang = Math.atan2(ry, rx);
+              const ray = Math.pow(Math.max(0, Math.sin(ang * 7.0 + cr.seed * 0.01) * Math.cos(ang * 3.0)), 3.0);
+              halo += ray * 0.11 * Math.exp(-t * 1.1);
+            }
+            albedoDelta[idx] += halo;
+          }
+        }
+      }
+    }
+  }
+
+  // Stamp surrounding boulders (small crisp rock mounds with sunlit highlight)
+  for (let bi = 0; bi < boulders.length; bi++) {
+    const b = boulders[bi];
+    const rPx = b.radiusM * invMPerPx;
+    if (rPx < 0.45) continue;
+    const rad = Math.ceil(rPx * 1.4);
+    const cx = Math.round((b.wx + halfSpan) * invMPerPx);
+    const cy = Math.round((b.wy + halfSpan) * invMPerPx);
+    if (cx < -rad || cx >= size + rad || cy < -rad || cy >= size + rad) continue;
+
+    for (let dy = -rad; dy <= rad; dy++) {
+      const py = cy + dy;
+      if (py < 0 || py >= size) continue;
+      const row = py * size;
+      for (let dx = -rad; dx <= rad; dx++) {
+        const px = cx + dx;
+        if (px < 0 || px >= size) continue;
+        const d = Math.hypot(dx, dy) / Math.max(0.6, rPx);
+        if (d >= 1.0) continue;
+        const dome = (1.0 - d * d) * b.heightM;
+        height[row + px] += dome;
+        albedoDelta[row + px] += (1.0 - d) * 0.08;
+      }
+    }
+  }
+}
+
 /**
- * Simple directional lighting pass (upgraded with craters, boulders, ray-marched shadows
- * and Laplacian multiband blending in Commits 2 and 3).
+ * Physical lunar lighting: low-incidence Lommel-Seeliger/Lambert high-contrast response,
+ * 12-step horizon ray-marching for hard-edged cast shadows, slope-dependent albedo,
+ * zero ambient fill, and subtle hash dithering.
  */
 function shadeHeightToRgba(
   height: Float32Array,
+  albedoDelta: Float32Array,
   size: number,
   mPerPx: number,
   sunAzimuthDeg: number,
@@ -317,13 +596,21 @@ function shadeHeightToRgba(
   targetStd: number,
   hueRgb: [number, number, number],
   seed: number
-): Uint8ClampedArray {
+): { rgba: Uint8ClampedArray; lum: Float32Array } {
   const azRad = (sunAzimuthDeg * Math.PI) / 180;
-  const incRad = (Math.max(55, Math.min(78, sunIncidenceDeg)) * Math.PI) / 180;
+  // Low incidence (60-75 deg from vertical) is what makes lunar terrain read as real
+  const incRad = (Math.max(60, Math.min(76, sunIncidenceDeg)) * Math.PI) / 180;
   const sinInc = Math.sin(incRad);
   const lx = Math.sin(azRad) * sinInc;
   const ly = Math.cos(azRad) * sinInc;
   const lz = Math.cos(incRad);
+
+  // Unit horizontal ray direction toward the sun for horizon shadow scan
+  const rayDirX = Math.sin(azRad);
+  const rayDirY = Math.cos(azRad);
+  const tanElev = lz / Math.max(0.05, sinInc);
+  // 12 exponentially spaced ray-march steps for crisp crater & boulder shadows
+  const marchSteps = [1, 2, 3, 4.5, 6, 8, 10.5, 13.5, 17, 21, 26, 32];
 
   const raw = new Float32Array(size * size);
   let sum = 0;
@@ -337,16 +624,48 @@ function shadeHeightToRgba(
     for (let x = 0; x < size; x++) {
       const x0 = Math.max(0, x - 1);
       const x1 = Math.min(size - 1, x + 1);
+      const idx = row + x;
+      const h0 = height[idx];
       const dzdx = (height[row + x1] - height[row + x0]) * inv2d;
       const dzdy = (height[y1 * size + x] - height[y0 * size + x]) * inv2d;
+      const slopeMag = Math.hypot(dzdx, dzdy);
       const invLen = 1 / Math.hypot(dzdx, dzdy, 1);
       const nx = -dzdx * invLen;
       const ny = -dzdy * invLen;
       const nz = invLen;
       const ndl = Math.max(0, nx * lx + ny * ly + nz * lz);
-      // Lunar Lommel-Seeliger-like flat high-contrast response
-      const shade = ndl / (ndl + 0.35);
-      raw[row + x] = shade;
+
+      // Short horizon-scan ray-march for hard-edged cast shadows
+      let shadow = 1.0;
+      if (ndl > 0.005) {
+        for (let si = 0; si < marchSteps.length; si++) {
+          const s = marchSteps[si];
+          const sx = Math.round(x + rayDirX * s);
+          const sy = Math.round(y + rayDirY * s);
+          if (sx < 0 || sx >= size || sy < 0 || sy >= size) break;
+          const dh = height[sy * size + sx] - h0;
+          const rayH = s * mPerPx * tanElev;
+          if (dh > rayH) {
+            // Hard-edged lunar shadow with crisp penumbra
+            const excess = (dh - rayH) / Math.max(0.25, mPerPx * 0.45);
+            shadow = Math.min(shadow, Math.max(0.0, 1.0 - excess));
+            if (shadow <= 0.02) {
+              shadow = 0.0;
+              break;
+            }
+          }
+        }
+      } else {
+        shadow = 0.0;
+      }
+
+      // Flat high-contrast lunar Lommel-Seeliger/Lambert response, no ambient fill
+      const ls = ndl / (ndl + 0.30);
+      // Slope-dependent albedo (steeper sun-facing walls slightly brighter)
+      const slopeTint = 1.0 + Math.min(0.22, slopeMag * 0.25) * (ndl > 0.2 ? 1.0 : -0.6);
+      const al = Math.max(0.55, Math.min(1.45, (1.0 + albedoDelta[idx]) * slopeTint));
+      const shade = (0.04 + 0.96 * ls * shadow) * al;
+      raw[idx] = shade;
       sum += shade;
       sumSq += shade * shade;
     }
@@ -355,19 +674,21 @@ function shadeHeightToRgba(
   const n = size * size;
   const mean = sum / n;
   const std = Math.sqrt(Math.max(1e-5, sumSq / n - mean * mean));
-  const gain = Math.max(0.25, Math.min(3.5, targetStd / std));
+  const gain = Math.max(0.3, Math.min(2.8, targetStd / std));
 
+  const lumOut = new Float32Array(n);
   const rgba = new Uint8ClampedArray(n * 4);
   for (let i = 0; i < n; i++) {
-    const dither = (hash2i(i & 1023, i >> 10, seed) - 0.5) * (1.2 / 255);
+    const dither = (hash2i(i & 1023, i >> 10, seed) - 0.5) * (1.4 / 255);
     const lum = Math.max(0.02, Math.min(0.97, targetMean + (raw[i] - mean) * gain + dither));
+    lumOut[i] = lum;
     const idx = i * 4;
     rgba[idx] = Math.round(Math.min(255, lum * hueRgb[0] * 255));
     rgba[idx + 1] = Math.round(Math.min(255, lum * hueRgb[1] * 255));
     rgba[idx + 2] = Math.round(Math.min(255, lum * hueRgb[2] * 255));
     rgba[idx + 3] = 255;
   }
-  return rgba;
+  return { rgba, lum: lumOut };
 }
 
 export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResult {
@@ -385,11 +706,29 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
   const innerSpanM = footSpanM * innerScale;
   const outerSpanM = footSpanM * outerScale;
 
-  const innerH = buildSpectrumMatchedRegolith(innerSize, innerSpanM, seed, stats.spectralSlope);
-  const outerH = buildSpectrumMatchedRegolith(outerSize, outerSpanM, seed, stats.spectralSlope);
+  // Shared world-metric crater & boulder population across both LOD rings
+  const craters = generateCraterPopulation(outerSpanM, seed);
+  const boulders = generateBoulderField(
+    innerSpanM,
+    req.tileWidthM,
+    req.tileHeightM,
+    req.boulderCount,
+    req.boulders,
+    craters,
+    seed
+  );
 
-  const innerRgba = shadeHeightToRgba(
+  const innerH = buildSpectrumMatchedRegolith(innerSize, innerSpanM, seed, stats.spectralSlope);
+  const innerAlbedo = new Float32Array(innerSize * innerSize);
+  stampCratersAndBoulders(innerH, innerAlbedo, innerSize, innerSpanM, craters, boulders);
+
+  const outerH = buildSpectrumMatchedRegolith(outerSize, outerSpanM, seed, stats.spectralSlope);
+  const outerAlbedo = new Float32Array(outerSize * outerSize);
+  stampCratersAndBoulders(outerH, outerAlbedo, outerSize, outerSpanM, craters, []);
+
+  const innerShaded = shadeHeightToRgba(
     innerH,
+    innerAlbedo,
     innerSize,
     innerSpanM / innerSize,
     req.sunAzimuthDeg,
@@ -399,14 +738,15 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
     req.baseHueRgb,
     seed ^ 0x517cc1b7
   );
-  const outerRgba = shadeHeightToRgba(
+  const outerShaded = shadeHeightToRgba(
     outerH,
+    outerAlbedo,
     outerSize,
     outerSpanM / outerSize,
     req.sunAzimuthDeg,
     req.sunIncidenceDeg,
-    req.baseMeanLum,
-    stats.std * 0.9,
+    stats.borderMean * 0.65 + req.baseMeanLum * 0.35,
+    stats.std * 0.92,
     req.baseHueRgb,
     seed ^ 0x9e3779b9
   );
@@ -419,8 +759,8 @@ export function bakeContextPatchSync(req: ContextPatchRequest): ContextPatchResu
     outerSize,
     innerScale,
     outerScale,
-    innerRgba: innerRgba.buffer as ArrayBuffer,
-    outerRgba: outerRgba.buffer as ArrayBuffer,
+    innerRgba: innerShaded.rgba.buffer as ArrayBuffer,
+    outerRgba: outerShaded.rgba.buffer as ArrayBuffer,
     spectralSlope: stats.spectralSlope,
     bakeMs,
   };
