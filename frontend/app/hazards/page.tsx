@@ -1,482 +1,641 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  Compass,
-  Cpu,
-  FileText,
+  AlertTriangle,
+  Box,
+  ChevronDown,
+  Flame,
   Layers,
-  LayoutDashboard,
-  ShieldAlert,
-  Sparkles,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  ShieldCheck,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
-import { AssessmentOverviewView } from "@/components/hazards/AssessmentOverviewView";
-import { HazardMapExplorerView } from "@/components/hazards/HazardMapExplorerView";
-import { HazardPresentView } from "@/components/hazards/HazardPresentView";
-import { HazardReportsView } from "@/components/hazards/HazardReportsView";
-import { MissionImplicationsView } from "@/components/hazards/MissionImplicationsView";
-import { ScenarioIntelligenceView } from "@/components/hazards/ScenarioIntelligenceView";
-import { ScientificEvidenceView } from "@/components/hazards/ScientificEvidenceView";
-import { CellInspectorPanel } from "@/components/scientific/CellInspectorPanel";
+import { BoulderCataloguePanel } from "@/components/hazards/BoulderCataloguePanel";
+import { BoulderInspectorCard } from "@/components/hazards/BoulderInspectorCard";
+import { BoulderIntelligenceCharts } from "@/components/hazards/BoulderIntelligenceCharts";
 import { AppShell } from "@/components/shell/AppShell";
 import { EmptyState, ErrorBanner } from "@/components/ui/Primitives";
+import { resolveFeaturePixelGeometry } from "@/components/viewer/Regional2DCanvas";
+import Regional2DCanvas from "@/components/viewer/Regional2DCanvas";
+import LunarTerrain3DViewer from "@/components/viewer/LunarTerrain3DViewer";
 import { useActiveSession } from "@/hooks/useActiveSession";
 import {
   useAnalysisDetailQuery,
   useAnalysisStatusQuery,
   useBoulderDetailQuery,
   useBoulderSpatialQuery,
-  useComparisonResultsQuery,
   useDatasetMetadataQuery,
   useEvidenceSummaryQuery,
-  useHazardRecalculateMutation,
-  useHazardReportQuery,
   useHazardSummaryQuery,
-  useHeightClearanceMutation,
-  useLandingResultsQuery,
   useLayersQuery,
-  useMissionCapabilitiesQuery,
-  useMissionReportMutation,
-  useModelDetailQuery,
-  useModelsQuery,
-  usePointInspectMutation,
-  useRoverResultsQuery,
-  useSimulationResultsQuery,
+  useTerrainGridQuery,
   useTerrainMetadataQuery,
 } from "@/hooks/useLunarisQueries";
 import {
-  buildBoulderInspectionBrief,
-  buildCellInspectionBrief,
-  type FeatureInspectionBrief,
-} from "@/lib/hazards/featureInspection";
-import { synthesizeHazardIntelligence } from "@/lib/hazards/hazardIntelligenceModel";
-import { buildClientScientificHazardReport } from "@/lib/hazards/scientificReportBuilder";
+  buildAreaHistogram,
+  buildConfidenceHistogram,
+  buildSizeHistogram,
+  computeBoulderSummaryMetrics,
+  type HistogramBin,
+} from "@/lib/hazards/boulderAnalytics";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
+import type { SpatialBoulderFeature } from "@/types/lunaris";
 
-export type HazardViewId =
-  | "overview"
-  | "map"
-  | "scenarios"
-  | "evidence"
-  | "implications"
-  | "reports";
-
-const VIEW_TABS: Array<{
-  id: HazardViewId;
+function MetricPill({
+  label,
+  value,
+  sub,
+  accentClass = "text-[var(--text-primary)]",
+}: {
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: "overview", label: "Assessment Overview", icon: LayoutDashboard },
-  { id: "map", label: "Interactive Map Explorer", icon: Layers },
-  { id: "scenarios", label: "Scenario Intelligence", icon: Sparkles },
-  { id: "evidence", label: "Scientific Evidence", icon: Cpu },
-  { id: "implications", label: "Mission Implications", icon: Compass },
-  { id: "reports", label: "Reports & Recommendations", icon: FileText },
-];
+  value: string;
+  sub?: string;
+  accentClass?: string;
+}) {
+  return (
+    <div className="flex flex-col justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-3 py-2">
+      <span className="truncate font-mono-tech text-[9px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+        {label}
+      </span>
+      <div className="mt-0.5 flex items-baseline gap-1.5">
+        <span className={`font-mono-tech text-[15px] font-semibold tabular-nums ${accentClass}`}>
+          {value}
+        </span>
+        {sub && (
+          <span className="truncate font-mono-tech text-[10px] text-[var(--text-muted)]">
+            {sub}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 
-function HazardIntelligenceInner() {
-  const router = useRouter();
+function BoulderIntelligenceInner() {
   const searchParams = useSearchParams();
   const { effectiveAnalysisId, effectiveDatasetId } = useActiveSession();
-
   const {
-    boulderFilters,
-    updateBoulderFilters,
-    hazardDraft,
-    updateHazardDraft,
-    resetHazardDraft,
-    missionDraft,
-    selectedModelId,
     selectedBoulderId,
-    hoveredBoulderId,
     selectBoulder,
     selectCell,
-    enabledLayers,
-    toggleLayer,
-    layerOpacities,
-    setLayerOpacity,
-    activeInspectLayerId,
-    setActiveInspectLayerId,
-    setInspectorOpen,
-    experienceLevel,
-    presentationMode,
-    setExperienceLevel,
-    setPresentationMode,
-    theme,
+    setActiveAnalysisId,
+    setActiveDatasetId,
   } = useWorkspaceStore();
 
-  const [activeView, setActiveView] = useState<HazardViewId>("overview");
-  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
-  const [inspectionFocus, setInspectionFocus] = useState<"boulder" | "cell" | null>(null);
+  const urlAnalysisId = searchParams.get("analysis_id");
+  const effectiveId = urlAnalysisId ?? effectiveAnalysisId;
+  const detail = useAnalysisDetailQuery(effectiveId);
 
   useEffect(() => {
-    const viewParam = searchParams.get("view");
-    const tabParam = searchParams.get("tab");
-    if (
-      viewParam === "overview" ||
-      viewParam === "map" ||
-      viewParam === "scenarios" ||
-      viewParam === "evidence" ||
-      viewParam === "implications" ||
-      viewParam === "reports"
-    ) {
-      setActiveView(viewParam);
-    } else if (tabParam === "mapping") {
-      setActiveView("map");
-    } else if (tabParam === "evidence") {
-      setActiveView("evidence");
+    if (urlAnalysisId && urlAnalysisId !== effectiveAnalysisId) {
+      setActiveAnalysisId(urlAnalysisId);
     }
-  }, [searchParams]);
+  }, [urlAnalysisId, effectiveAnalysisId, setActiveAnalysisId]);
 
-  const setViewAndUrl = (next: HazardViewId) => {
-    setActiveView(next);
-    router.replace(`/hazards?view=${next}`, { scroll: false });
-  };
+  useEffect(() => {
+    if (urlAnalysisId && detail.data?.dataset_id) {
+      setActiveDatasetId(detail.data.dataset_id);
+    }
+  }, [urlAnalysisId, detail.data?.dataset_id, setActiveDatasetId]);
 
-  const detail = useAnalysisDetailQuery(effectiveAnalysisId);
-  const statusQuery = useAnalysisStatusQuery(effectiveAnalysisId);
+  const [hoveredBoulderId, setHoveredBoulderId] = useState<string | null>(null);
+  const [verticalExaggeration, setVerticalExaggeration] = useState(2.2);
+
+  const [viewportMode, setViewportMode] = useState<"2d" | "3d">("2d");
+  const [showSegmentation, setShowSegmentation] = useState(true);
+  const [showDensityHeatmap, setShowDensityHeatmap] = useState(false);
+  const [heatmapOpacity, setHeatmapOpacity] = useState(0.58);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [activeBin, setActiveBin] = useState<HistogramBin | null>(null);
+  const [cameraCommand, setCameraCommand] = useState<{ kind: string; seq: number } | null>(null);
+  const [focusCommand, setFocusCommand] = useState<{
+    centerPx: [number, number];
+    seq: number;
+  } | null>(null);
+
+  const statusQuery = useAnalysisStatusQuery(effectiveId);
   const isCompleted =
     statusQuery.data?.execution_state === "COMPLETED" ||
     statusQuery.data?.execution_state === "COMPLETED_WITH_LIMITATIONS";
+
   const dataset = useDatasetMetadataQuery(effectiveDatasetId);
-  const layers = useLayersQuery(effectiveAnalysisId, isCompleted);
+  const layersQuery = useLayersQuery(effectiveAnalysisId, isCompleted);
   const terrainMeta = useTerrainMetadataQuery(effectiveAnalysisId, isCompleted);
-  const models = useModelsQuery();
-  const modelDetail = useModelDetailQuery(detail.data?.model_id ?? selectedModelId);
-  const spatial = useBoulderSpatialQuery(effectiveAnalysisId, boulderFilters, isCompleted);
+  const terrainGrid = useTerrainGridQuery(
+    isCompleted && Boolean(dataset.data?.has_dem) ? effectiveId : null
+  );
+  const hazardSummary = useHazardSummaryQuery(effectiveAnalysisId, isCompleted);
+  const evidenceSummary = useEvidenceSummaryQuery(effectiveAnalysisId, isCompleted);
+
+  const spatialQuery = useBoulderSpatialQuery(
+    effectiveAnalysisId,
+    { minConfidence: null, minDiameterM: null, geometryMode: "simplified" },
+    isCompleted
+  );
+
   const boulderDetail = useBoulderDetailQuery(
     effectiveAnalysisId,
     isCompleted ? selectedBoulderId : null
   );
-  const hazardSummary = useHazardSummaryQuery(effectiveAnalysisId, isCompleted);
-  const evidenceSummary = useEvidenceSummaryQuery(effectiveAnalysisId, isCompleted);
-  const capabilities = useMissionCapabilitiesQuery(effectiveAnalysisId, isCompleted);
-  const landingResults = useLandingResultsQuery(effectiveAnalysisId, isCompleted);
-  const roverResults = useRoverResultsQuery(effectiveAnalysisId, isCompleted);
-  const simResults = useSimulationResultsQuery(effectiveAnalysisId, isCompleted);
-  const compResults = useComparisonResultsQuery(effectiveAnalysisId, isCompleted);
-  const hazardReportQuery = useHazardReportQuery(effectiveAnalysisId, isCompleted);
 
-  const recalc = useHazardRecalculateMutation(effectiveAnalysisId);
-  const pointInspect = usePointInspectMutation(effectiveAnalysisId);
-  const heightCheck = useHeightClearanceMutation(effectiveAnalysisId);
-  const missionReport = useMissionReportMutation(effectiveAnalysisId);
-
-  const synthesisInput = useMemo(
-    () => ({
-      analysis: detail.data,
-      dataset: dataset.data,
-      hazardSummary: hazardSummary.data,
-      evidenceSummary: evidenceSummary.data,
-      terrainMeta: terrainMeta.data,
-      layers: layers.data?.layers ?? [],
-      boulders: spatial.data?.features ?? [],
-      modelDetail: modelDetail.data,
-      modelsList: models.data ?? [],
-      capabilities: capabilities.data,
-      landingLatest: landingResults.data?.latest ?? null,
-      roverLatest: roverResults.data?.latest ?? null,
-      missionCriticalDiameterM: missionDraft.min_hazardous_diameter_m ?? 2.0,
-    }),
-    [
-      detail.data,
-      dataset.data,
-      hazardSummary.data,
-      evidenceSummary.data,
-      terrainMeta.data,
-      layers.data,
-      spatial.data,
-      modelDetail.data,
-      models.data,
-      capabilities.data,
-      landingResults.data,
-      roverResults.data,
-      missionDraft.min_hazardous_diameter_m,
-    ]
-  );
-
-  const synthesis = useMemo(
-    () => synthesizeHazardIntelligence(synthesisInput),
-    [synthesisInput]
-  );
-
-  const fallbackReport = useMemo(
-    () => buildClientScientificHazardReport(synthesisInput, synthesis),
-    [synthesisInput, synthesis]
-  );
-
-  const activeReport = hazardReportQuery.data ?? fallbackReport;
-  const isReportBackendBacked = Boolean(hazardReportQuery.data);
-
-  const activeInspectionBrief: FeatureInspectionBrief | null = useMemo(() => {
-    const g1Passed = synthesis.stats.g1Passed;
-    if (inspectionFocus === "cell" && pointInspect.data) {
-      return buildCellInspectionBrief(pointInspect.data, dataset.data, g1Passed);
-    }
-    if (boulderDetail.data && selectedBoulderId) {
-      return buildBoulderInspectionBrief(boulderDetail.data, dataset.data, g1Passed);
-    }
-    if (pointInspect.data) {
-      return buildCellInspectionBrief(pointInspect.data, dataset.data, g1Passed);
-    }
-    return null;
-  }, [inspectionFocus, pointInspect.data, boulderDetail.data, selectedBoulderId, dataset.data, synthesis.stats.g1Passed]);
-
-  const handleSelectBoulder = (boulderId: string | null) => {
-    selectBoulder(boulderId);
-    if (boulderId) {
-      setInspectionFocus("boulder");
-    }
-  };
-
-  const handleInspectCell = (
-    layerId: string,
-    cell: { row: number; col: number; lonDeg: number | null; latDeg: number | null; pxX: number; pxY: number }
-  ) => {
-    selectCell({ ...cell, layerId });
-    setInspectionFocus("cell");
-    if (experienceLevel === "professional") {
-      setInspectorOpen(true);
-    }
-    pointInspect.mutate({
-      layerId,
-      row: cell.row,
-      col: cell.col,
-      lon_deg: cell.lonDeg ?? undefined,
-      lat_deg: cell.latDeg ?? undefined,
-      px_x: cell.pxX,
-      px_y: cell.pxY,
-    });
-  };
-
-  const handleInspectScenarioOnMap = (layerIds: string[], featureId?: string) => {
-    for (const lid of layerIds) {
-      if (lid === "boulder_polygons") {
-        updateBoulderFilters({ showPolygons: true });
-      } else if (lid !== "boulder_centroids") {
-        toggleLayer(lid, true);
-      }
-    }
-    const primaryRaster = layerIds.find(
-      (id) =>
-        id !== "boulder_polygons" &&
-        id !== "boulder_centroids" &&
-        (layers.data?.layers ?? []).some((l) => l.layer_id === id && l.layer_type !== "vector")
+  const boulders: SpatialBoulderFeature[] = useMemo(() => {
+    return (
+      spatialQuery.data?.features ??
+      spatialQuery.data?.feature_collection?.features ??
+      []
     );
-    if (primaryRaster) {
-      setActiveInspectLayerId(primaryRaster);
-    }
-    if (featureId) {
-      selectBoulder(featureId);
-      setInspectionFocus("boulder");
-    }
-    setViewAndUrl("map");
-  };
+  }, [spatialQuery.data]);
 
-  const isPresentation = presentationMode || experienceLevel === "presentation";
+  const layers = useMemo(() => layersQuery.data?.layers ?? [], [layersQuery.data]);
+  const orthoLayer = useMemo(
+    () => layers.find((l) => l.layer_id === "orthomosaic"),
+    [layers]
+  );
+
+  // Reset transient selection/bin filter when switching analysis
   useEffect(() => {
-    if (isPresentation) {
-      setInspectorOpen(false);
-    }
-  }, [isPresentation, setInspectorOpen]);
+    setActiveBin(null);
+    setFocusCommand(null);
+  }, [effectiveAnalysisId]);
 
-  const revId = hazardSummary.data?.revision_id ?? detail.data?.active_revision_id ?? "rev_0000";
-  const hver = hazardSummary.data?.hazard_version ?? detail.data?.hazard_version ?? 1;
+  const summary = useMemo(
+    () =>
+      computeBoulderSummaryMetrics(
+        boulders,
+        spatialQuery.data?.total_matched,
+        hazardSummary.data,
+        evidenceSummary.data,
+        dataset.data
+      ),
+    [boulders, spatialQuery.data?.total_matched, hazardSummary.data, evidenceSummary.data, dataset.data]
+  );
 
-  const isLoadingCore =
-    Boolean(effectiveAnalysisId) &&
-    (detail.isLoading || (isCompleted && (hazardSummary.isLoading || evidenceSummary.isLoading)));
+  const sizeBins = useMemo(() => buildSizeHistogram(boulders), [boulders]);
+  const confidenceBins = useMemo(() => buildConfidenceHistogram(boulders), [boulders]);
+  const areaBins = useMemo(() => buildAreaHistogram(boulders), [boulders]);
+
+  const highlightedBoulderIds = useMemo(() => {
+    if (!activeBin || activeBin.boulderIds.length === 0) return null;
+    return new Set(activeBin.boulderIds);
+  }, [activeBin]);
+
+  const selectedFeature = useMemo(
+    () => boulders.find((b) => b.properties.boulder_id === selectedBoulderId) ?? null,
+    [boulders, selectedBoulderId]
+  );
+
+  const focusOnFeature = useCallback(
+    (feat: SpatialBoulderFeature) => {
+      const widthPx = dataset.data?.width_px ?? 1024;
+      const heightPx = dataset.data?.height_px ?? 1024;
+      const { centroidPx } = resolveFeaturePixelGeometry(
+        feat,
+        orthoLayer?.bounds_lonlat_deg,
+        widthPx,
+        heightPx
+      );
+      if (centroidPx) {
+        setFocusCommand({ centerPx: centroidPx, seq: Date.now() });
+      }
+    },
+    [dataset.data?.width_px, dataset.data?.height_px, orthoLayer?.bounds_lonlat_deg]
+  );
+
+  const handleSelectBoulderById = useCallback(
+    (boulderId: string | null) => {
+      selectBoulder(boulderId);
+      if (!boulderId) return;
+      setInspectorCollapsed(false);
+      const feat = boulders.find((b) => b.properties.boulder_id === boulderId);
+      if (feat) {
+        focusOnFeature(feat);
+      }
+    },
+    [selectBoulder, boulders, focusOnFeature]
+  );
+
+  const handleSelectBoulderFeature = useCallback(
+    (feat: SpatialBoulderFeature) => {
+      selectBoulder(feat.properties.boulder_id);
+      setInspectorCollapsed(false);
+      focusOnFeature(feat);
+    },
+    [selectBoulder, focusOnFeature]
+  );
+
+  const handleToggleBin = useCallback((bin: HistogramBin) => {
+    setActiveBin((prev) => (prev?.id === bin.id ? null : bin));
+  }, []);
+
+  const enabledLayers = useMemo(
+    () => ({
+      orthomosaic: true,
+      boulder_density: showDensityHeatmap,
+    }),
+    [showDensityHeatmap]
+  );
+
+  const layerOpacities = useMemo(
+    () => ({
+      orthomosaic: 1.0,
+      boulder_density: heatmapOpacity,
+    }),
+    [heatmapOpacity]
+  );
+
+  const isLoading =
+    detail.isLoading ||
+    (isCompleted && (spatialQuery.isLoading || layersQuery.isLoading));
+
+  const calibrationStatus = String(
+    evidenceSummary.data?.ai_evidence?.calibration_status ?? "INSUFFICIENT_EVIDENCE"
+  );
+  const hasDem = Boolean(dataset.data?.has_dem && terrainMeta.data?.available);
 
   return (
     <AppShell
-      title="Hazard Intelligence"
-      subtitle="Scientific Hazard Assessment, Map Explorer & Evidence"
-      inspectorTitle="Technical Cell Inspector"
-      inspectorSubtitle={effectiveDatasetId}
-      inspectorContent={
-        <CellInspectorPanel inspection={pointInspect.data} isPending={pointInspect.isPending} />
-      }
+      title="Boulder Intelligence"
+      subtitle="Detected Boulder Morphometry, Density Heatmap & Interactive Surface Inspection"
     >
-      <div className="mx-auto max-w-[1480px] space-y-4">
-        {!effectiveAnalysisId && (
+      <div className="space-y-3">
+        {(detail.isError || spatialQuery.isError) && (
+          <ErrorBanner
+            title="Failed to Load Boulder Analysis"
+            detail={
+              (detail.error as Error)?.message ??
+              (spatialQuery.error as Error)?.message ??
+              "Could not retrieve boulder spatial records."
+            }
+          />
+        )}
+
+        {!effectiveAnalysisId ? (
           <EmptyState
             title="No Active Analysis Selected"
-            description="Run or select an analysis in Analysis Studio to review hazard findings, interactive maps, and scientific reports."
+            description="Select or run an analysis in Analysis Studio to inspect detected boulders, distributions, and spatial density."
           />
-        )}
-
-        {effectiveAnalysisId && statusQuery.data && !isCompleted && (
-          <ErrorBanner
-            title={`Analysis State: ${statusQuery.data.execution_state}`}
-            detail="Hazard Intelligence displays results once the active analysis finishes executing."
+        ) : !isCompleted && !detail.isLoading ? (
+          <EmptyState
+            title="Analysis In Progress"
+            description={`Current state: ${statusQuery.data?.execution_state ?? "PENDING"}. Boulder intelligence populates once inference completes.`}
           />
-        )}
-
-        {effectiveAnalysisId && isCompleted && isLoadingCore && (
-          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs text-[var(--text-secondary)]">
-            Loading scientific hazard assessment, spatial layers, and validation evidence…
-          </div>
-        )}
-
-        {effectiveAnalysisId && isCompleted && !isLoadingCore && isPresentation && (
-          <HazardPresentView
-            analysisId={effectiveAnalysisId}
-            revisionId={revId}
-            hazardVersion={hver}
-            synthesis={synthesis}
-            layers={layers.data?.layers ?? []}
-            boulders={spatial.data?.features ?? []}
-            layerOpacities={layerOpacities}
-            onOpenReport={() => {
-              setPresentationMode(false);
-              setExperienceLevel("professional");
-              setViewAndUrl("reports");
-            }}
-            onExitPresent={() => {
-              setPresentationMode(false);
-              setExperienceLevel("professional");
-            }}
-          />
-        )}
-
-        {effectiveAnalysisId && isCompleted && !isLoadingCore && !isPresentation && (
+        ) : (
           <>
-            {/* Primary 6-Experience Instrumentation Tab Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                role="tablist"
-                aria-label="Hazard Intelligence views"
-                className="inline-flex min-h-[38px] flex-wrap items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1"
-              >
-                {VIEW_TABS.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeView === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      role="tab"
-                      aria-selected={active}
-                      type="button"
-                      onClick={() => setViewAndUrl(item.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
-                        active
-                          ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 font-semibold text-[var(--text-primary)]"
-                          : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />}
-                      <Icon className="h-3.5 w-3.5" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
+            {/* Top Summary Metrics & Scientific Limitation Pill */}
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tech text-[var(--text-primary)]">
+                    {dataset.data?.name ?? effectiveDatasetId ?? "Active Observation"}
+                  </span>
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                    {dataset.data?.gsd_m_per_px
+                      ? `${dataset.data.gsd_m_per_px.toFixed(2)} m/px`
+                      : "Unscaled px"}
+                  </span>
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                    {hasDem ? "Measured DEM Available" : "Image-Local / Approx. 3D Relief"}
+                  </span>
+                </div>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setEvidenceOpen((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-amber-200 transition-colors hover:bg-amber-500/20"
+                  >
+                    <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" />
+                    <span>
+                      Scientific Scope · Gate G1 Provisional ({calibrationStatus})
+                    </span>
+                    <ChevronDown
+                      className={`h-3 w-3 transition-transform ${evidenceOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {evidenceOpen && (
+                    <div className="absolute top-full right-0 z-30 mt-1.5 w-[340px] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3 text-[11px] shadow-2xl">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold text-amber-300 uppercase">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Measurement & Model Limitations
+                      </div>
+                      <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                        <li>
+                          • <strong>Model Confidence ≠ Validated Accuracy:</strong> Confidence
+                          scores reflect detector probabilities, not ground-truth F1/recall.
+                        </li>
+                        <li>
+                          • <strong>Boulder Heights:</strong> Shown only when scientifically
+                          supported; single-image detections without valid stereo/DEM relief omit
+                          height.
+                        </li>
+                        <li>
+                          • <strong>Observed Area:</strong>{" "}
+                          {summary.observedAreaM2
+                            ? `${Math.round(summary.observedAreaM2).toLocaleString()} m²`
+                            : "Unavailable"}
+                          .
+                        </li>
+                      </ul>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="hidden items-center gap-2 font-mono-tech text-[11px] text-[var(--text-muted)] xl:flex">
-                <ShieldAlert className="h-3.5 w-3.5 text-[var(--status-amber-text)]" />
-                <span>
-                  Mode: <strong className="text-[var(--text-primary)]">{experienceLevel}</strong> · G1{" "}
-                  <strong className="text-[var(--status-amber-text)]">
-                    {synthesis.stats.g1Passed ? "PASSED" : "NOT_PASSED"}
-                  </strong>
-                </span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                <MetricPill
+                  label="Total Boulders"
+                  value={isLoading ? "..." : summary.totalBoulders.toLocaleString()}
+                  accentClass="text-sky-300"
+                />
+                <MetricPill
+                  label="Largest Boulder"
+                  value={
+                    summary.largestDiameterM !== null
+                      ? `${summary.largestDiameterM.toFixed(2)} m`
+                      : "—"
+                  }
+                  sub="equiv. Ø"
+                  accentClass="text-amber-300"
+                />
+                <MetricPill
+                  label="Smallest Boulder"
+                  value={
+                    summary.smallestDiameterM !== null
+                      ? `${summary.smallestDiameterM.toFixed(2)} m`
+                      : "—"
+                  }
+                  sub="equiv. Ø"
+                />
+                <MetricPill
+                  label="Mean / Median Size"
+                  value={
+                    summary.meanDiameterM !== null
+                      ? `${summary.meanDiameterM.toFixed(2)} m`
+                      : "—"
+                  }
+                  sub={
+                    summary.medianDiameterM !== null
+                      ? `med ${summary.medianDiameterM.toFixed(2)} m`
+                      : undefined
+                  }
+                />
+                <MetricPill
+                  label="Avg Model Confidence"
+                  value={
+                    summary.avgConfidence !== null
+                      ? `${(summary.avgConfidence * 100).toFixed(1)}%`
+                      : "—"
+                  }
+                  sub="model score"
+                  accentClass="text-violet-300"
+                />
+                <MetricPill
+                  label="Boulder Density"
+                  value={
+                    summary.densityPer100m2 !== null
+                      ? `${summary.densityPer100m2.toFixed(2)}`
+                      : "—"
+                  }
+                  sub="/ 100 m²"
+                  accentClass="text-emerald-300"
+                />
               </div>
             </div>
 
-            {activeView === "overview" && (
-              <AssessmentOverviewView
-                synthesis={synthesis}
-                experienceLevel={experienceLevel}
-                analysisId={effectiveAnalysisId}
-                revisionId={revId}
-                hazardVersion={hver}
-                onNavigateView={setViewAndUrl}
-              />
-            )}
+            {/* Main Split Workspace: Dominant Terrain Viewport + Charts | Inspector + Catalogue */}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px]">
+              {/* Left Column: Dominant Interactive Surface + Interactive Charts */}
+              <div className="flex min-w-0 flex-col gap-3">
+                <div
+                  className={`flex flex-col overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] ${
+                    isFullscreen ? "fixed inset-3 z-50" : ""
+                  }`}
+                >
+                  {/* Compact Viewport Toolbar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)]/70 bg-[var(--bg-elevated)]/80 px-3 py-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div
+                        role="group"
+                        aria-label="Viewport Mode"
+                        className="inline-flex rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-0.5"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={viewportMode === "2d"}
+                          onClick={() => setViewportMode("2d")}
+                          className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-1 font-mono-tech text-[11px] font-medium transition-colors ${
+                            viewportMode === "2d"
+                              ? "bg-[var(--accent-primary)]/20 text-[var(--text-primary)]"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <Layers className="h-3 w-3" />
+                          Regional 2D
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={viewportMode === "3d"}
+                          onClick={() => setViewportMode("3d")}
+                          className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-1 font-mono-tech text-[11px] font-medium transition-colors ${
+                            viewportMode === "3d"
+                              ? "bg-[var(--accent-primary)]/20 text-[var(--text-primary)]"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <Box className="h-3 w-3" />
+                          Terrain 3D
+                        </button>
+                      </div>
 
-            {activeView === "map" && (
-              <HazardMapExplorerView
-                analysisId={effectiveAnalysisId}
-                synthesis={synthesis}
-                experienceLevel={experienceLevel}
-                rawLayers={layers.data?.layers ?? []}
-                boulders={spatial.data?.features ?? []}
-                enabledLayers={enabledLayers}
-                layerOpacities={layerOpacities}
-                activeInspectLayerId={activeInspectLayerId}
-                selectedBoulderId={selectedBoulderId}
-                hoveredBoulderId={hoveredBoulderId}
-                showPolygons={boulderFilters.showPolygons}
-                showCentroids={boulderFilters.showCentroids}
-                landingResult={landingResults.data?.latest ?? null}
-                roverResult={roverResults.data?.latest ?? null}
-                inspectionBrief={activeInspectionBrief}
-                inspectionLoading={boulderDetail.isLoading || pointInspect.isPending}
-                hazardDraft={hazardDraft}
-                hazardSummary={hazardSummary.data}
-                recalcPending={recalc.isPending}
-                recalcError={recalc.error instanceof Error ? recalc.error.message : null}
-                settingsOpen={settingsOpen}
-                onToggleSettingsOpen={() => setSettingsOpen((v) => !v)}
-                onToggleLayer={(id) => toggleLayer(id)}
-                onSetOpacity={setLayerOpacity}
-                onSetInspectLayer={setActiveInspectLayerId}
-                onTogglePolygons={() => updateBoulderFilters({ showPolygons: !boulderFilters.showPolygons })}
-                onToggleCentroids={() => updateBoulderFilters({ showCentroids: !boulderFilters.showCentroids })}
-                onSelectBoulder={handleSelectBoulder}
-                onSelectCell={handleInspectCell}
-                onUpdateDraft={updateHazardDraft}
-                onResetDraft={resetHazardDraft}
-                onApplyDraft={(overrideCfg) => recalc.mutate(overrideCfg ?? hazardDraft)}
-              />
-            )}
+                      <button
+                        type="button"
+                        aria-pressed={showSegmentation}
+                        onClick={() => setShowSegmentation((v) => !v)}
+                        className={`rounded-[4px] border px-2 py-1 font-mono-tech text-[10px] transition-colors ${
+                          showSegmentation
+                            ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-well)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        Segmentation
+                      </button>
 
-            {activeView === "scenarios" && (
-              <ScenarioIntelligenceView
-                synthesis={synthesis}
-                onInspectScenarioOnMap={handleInspectScenarioOnMap}
-              />
-            )}
+                      <button
+                        type="button"
+                        aria-pressed={showDensityHeatmap}
+                        onClick={() => setShowDensityHeatmap((v) => !v)}
+                        className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 font-mono-tech text-[10px] transition-colors ${
+                          showDensityHeatmap
+                            ? "border-rose-400/50 bg-rose-500/15 text-rose-200"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-well)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        <Flame className="h-3 w-3" />
+                        Density Heatmap
+                      </button>
 
-            {activeView === "evidence" && (
-              <ScientificEvidenceView
-                analysisId={effectiveAnalysisId}
-                synthesis={synthesis}
-                experienceLevel={experienceLevel}
-                analysis={detail.data}
-                dataset={dataset.data}
-                modelDetail={modelDetail.data}
-                modelsList={models.data ?? []}
-                boulders={spatial.data?.features ?? []}
-                evidenceSummary={evidenceSummary.data}
-                capabilitiesData={capabilities.data}
-                heightCheckResult={heightCheck.data}
-                isCheckingHeight={heightCheck.isPending}
-                heightError={heightCheck.error instanceof Error ? heightCheck.error.message : null}
-                onCheckHeightClearance={(underbodyM, useSyntheticFixture) =>
-                  heightCheck.mutate({ underbody_clearance_m: underbodyM, use_synthetic_fixture: useSyntheticFixture })
-                }
-                missionReport={missionReport.data}
-                isFetchingReport={missionReport.isPending}
-                onFetchMissionReport={() => missionReport.mutate()}
-                comparisonResult={compResults.data?.latest ?? null}
-                simulationResult={simResults.data?.latest ?? null}
-                theme={theme}
-              />
-            )}
+                      {showDensityHeatmap && (
+                        <label className="flex items-center gap-1.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                          <span>Opacity</span>
+                          <input
+                            type="range"
+                            min={0.15}
+                            max={1}
+                            step={0.05}
+                            value={heatmapOpacity}
+                            onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
+                            className="h-1 w-16 accent-rose-400"
+                          />
+                        </label>
+                      )}
+                    </div>
 
-            {activeView === "implications" && (
-              <MissionImplicationsView synthesis={synthesis} />
-            )}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCameraCommand({ kind: "fit_analysis", seq: Date.now() })
+                        }
+                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        Fit
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Zoom in"
+                        onClick={() => setCameraCommand({ kind: "zoom_in", seq: Date.now() })}
+                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Zoom out"
+                        onClick={() => setCameraCommand({ kind: "zoom_out", seq: Date.now() })}
+                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Reset camera"
+                        onClick={() => setCameraCommand({ kind: "reset", seq: Date.now() })}
+                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen viewport"}
+                        onClick={() => setIsFullscreen((v) => !v)}
+                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        {isFullscreen ? (
+                          <Minimize2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
 
-            {activeView === "reports" && (
-              <HazardReportsView
-                report={activeReport}
-                isBackendBacked={isReportBackendBacked}
-                isLoading={hazardReportQuery.isLoading}
-              />
-            )}
+                  {/* Dominant Canvas */}
+                  <div
+                    className={`relative w-full bg-[#060911] ${
+                      isFullscreen ? "flex-1" : "h-[450px] xl:h-[500px]"
+                    }`}
+                  >
+                    {viewportMode === "2d" ? (
+                      <Regional2DCanvas
+                        analysisId={effectiveAnalysisId}
+                        layers={layers}
+                        enabledLayers={enabledLayers}
+                        layerOpacities={layerOpacities}
+                        boulders={boulders}
+                        selectedBoulderId={selectedBoulderId}
+                        hoveredBoulderId={hoveredBoulderId}
+                        highlightedBoulderIds={highlightedBoulderIds}
+                        showPolygons={showSegmentation}
+                        showCentroids={showSegmentation}
+                        activeInspectLayerId={
+                          showDensityHeatmap ? "boulder_density" : "orthomosaic"
+                        }
+                        cameraCommand={cameraCommand}
+                        focusCandidateCommand={focusCommand}
+                        onSelectBoulder={handleSelectBoulderById}
+                        onSelectCell={(cell) => selectCell(cell)}
+                      />
+                    ) : (
+                      <LunarTerrain3DViewer
+                        analysisId={effectiveAnalysisId}
+                        terrainMeta={terrainMeta.data}
+                        terrainGrid={terrainGrid.data}
+                        isLoading={Boolean(terrainMeta.isLoading || terrainGrid.isLoading)}
+                        layers={layers}
+                        activeOverlayId={showDensityHeatmap ? "boulder_density" : "orthomosaic"}
+                        onChangeOverlayId={(layerId) =>
+                          setShowDensityHeatmap(layerId === "boulder_density")
+                        }
+                        verticalExaggeration={verticalExaggeration}
+                        onChangeExaggeration={setVerticalExaggeration}
+                        boulders={boulders}
+                        selectedBoulderId={selectedBoulderId}
+                        hoveredBoulderId={hoveredBoulderId}
+                        showPolygons={showSegmentation}
+                        activeInspectLayerId={
+                          showDensityHeatmap ? "boulder_density" : "orthomosaic"
+                        }
+                        cameraCommand={cameraCommand}
+                        hudLayout="simulator"
+                        onSelectBoulder={handleSelectBoulderById}
+                        onSelectCell={(cell) => selectCell(cell)}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* Interactive Distributions */}
+                <BoulderIntelligenceCharts
+                  sizeBins={sizeBins}
+                  confidenceBins={confidenceBins}
+                  areaBins={areaBins}
+                  activeBin={activeBin}
+                  onToggleBin={handleToggleBin}
+                  onClearBin={() => setActiveBin(null)}
+                />
+              </div>
+
+              {/* Right Column: Collapsible Boulder Inspector + Searchable Catalogue */}
+              <div className="flex min-h-0 flex-col gap-3">
+                <BoulderInspectorCard
+                  selectedFeature={selectedFeature}
+                  detail={boulderDetail.data}
+                  isLoadingDetail={boulderDetail.isLoading}
+                  isCollapsed={inspectorCollapsed}
+                  onToggleCollapse={() => setInspectorCollapsed((v) => !v)}
+                  onFocusBoulder={() => {
+                    if (selectedFeature) focusOnFeature(selectedFeature);
+                  }}
+                  onClearSelection={() => selectBoulder(null)}
+                />
+
+                <BoulderCataloguePanel
+                  boulders={boulders}
+                  selectedBoulderId={selectedBoulderId}
+                  highlightedBoulderIds={highlightedBoulderIds}
+                  onSelectBoulder={handleSelectBoulderFeature}
+                  onHoverBoulder={setHoveredBoulderId}
+                />
+              </div>
+            </div>
           </>
         )}
       </div>
@@ -484,10 +643,18 @@ function HazardIntelligenceInner() {
   );
 }
 
-export default function HazardIntelligencePage() {
+export default function BoulderIntelligencePage() {
   return (
-    <Suspense fallback={<div className="p-8 text-xs text-[var(--text-secondary)]">Loading Hazard Intelligence...</div>}>
-      <HazardIntelligenceInner />
+    <Suspense
+      fallback={
+        <AppShell title="Boulder Intelligence" subtitle="Loading boulder workspace...">
+          <div className="p-6 text-xs text-[var(--text-muted)]">
+            Initializing Boulder Intelligence...
+          </div>
+        </AppShell>
+      }
+    >
+      <BoulderIntelligenceInner />
     </Suspense>
   );
 }

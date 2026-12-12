@@ -186,12 +186,71 @@ export function BoulderCatalogueTable({
                         ? `${(p.confidence_raw * 100).toFixed(0)}%`
                         : "Manual"}
                     </td>
-                    <td
-                      className="px-2 py-1.5 text-right text-[var(--text-secondary)]"
-                      title="Vertical height is null where acquisition solar geometry is unavailable"
-                    >
-                      {p.height_m !== null && p.height_m !== undefined ? `${p.height_m.toFixed(2)} m` : "null"}
-                    </td>
+                    {(() => {
+                      const hasHeight = p.height_m !== null && p.height_m !== undefined;
+                      const uncHalf =
+                        hasHeight &&
+                        typeof p.height_lower_m === "number" &&
+                        typeof p.height_upper_m === "number"
+                          ? (p.height_upper_m - p.height_lower_m) * 0.5
+                          : null;
+                      const methodLabel =
+                        p.height_method === "TERRAIN_CORRECTED_CONDITIONAL"
+                          ? "Shadow + Slope DEM"
+                          : p.height_method === "FLAT_TERRAIN_CONDITIONAL"
+                            ? "Shadow Photometry"
+                            : p.height_method ?? "Photometry";
+                      const reasonTooltip = hasHeight
+                        ? `${methodLabel}${uncHalf !== null ? ` (±${uncHalf.toFixed(2)} m)` : ""}${
+                            typeof p.shadow_length_m === "number"
+                              ? ` · Shadow ${p.shadow_length_m.toFixed(2)} m`
+                              : ""
+                          }${
+                            typeof p.solar_elevation_deg === "number"
+                              ? ` · Sun elev ${p.solar_elevation_deg.toFixed(1)}°`
+                              : ""
+                          }`
+                        : p.height_rejection_reason === "SOLAR_GEOMETRY_UNAVAILABLE" ||
+                            p.shadow_association_status === "SOLAR_GEOMETRY_UNAVAILABLE"
+                          ? "Unavailable: Verified solar incidence/azimuth metadata is missing for this observation."
+                          : p.shadow_association_status === "SHADOW_NOT_FOUND"
+                            ? "Unavailable: No unambiguous cast shadow detected along the anti-solar vector."
+                            : p.shadow_association_status === "MULTIPLE_CANDIDATES"
+                              ? "Unavailable: Multiple overlapping shadow candidates along anti-solar vector."
+                              : p.shadow_association_status === "SHADOW_CLIPPED"
+                                ? "Unavailable: Associated cast shadow is clipped at image boundary."
+                                : p.height_rejection_reason
+                                  ? `Unavailable: ${p.height_rejection_reason.replaceAll("_", " ").toLowerCase()}.`
+                                  : "Unavailable: Insufficient solar/shadow or resolving DEM evidence.";
+                      return (
+                        <td
+                          className={`px-2 py-1.5 text-right tabular-nums ${
+                            hasHeight ? "text-emerald-300" : "text-[var(--text-muted)]"
+                          }`}
+                          title={reasonTooltip}
+                        >
+                          {hasHeight ? (
+                            <div className="flex flex-col items-end leading-tight">
+                              <span>
+                                {p.height_m!.toFixed(2)} m
+                                {uncHalf !== null ? (
+                                  <span className="ml-1 text-[9px] text-[var(--text-secondary)]">
+                                    ±{uncHalf.toFixed(2)}
+                                  </span>
+                                ) : null}
+                              </span>
+                              <span className="text-[9px] text-[var(--text-muted)]">
+                                {methodLabel}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="cursor-help underline decoration-dotted underline-offset-2">
+                              Unavailable
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })()}
                   </tr>
                 );
               })}

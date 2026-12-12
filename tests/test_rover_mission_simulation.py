@@ -314,3 +314,54 @@ def test_mission_results_sync_hazard_version_after_recalc_and_rehydrate(tmp_path
         assert r_list["results"][0]["hazard_version"] == 2
         assert r_list["results"][0]["stale"] is False
         assert r_list["latest"]["hazard_version"] == 2
+
+
+def test_exploratory_navigation_without_dem_and_suggested_alternative() -> None:
+    eng = RoverPathfinderEngine()
+    rov = standard_rover_profile()
+
+    # Image-local / no-DEM evidence with boulders + unknown patch
+    ev_nodem = assemble_synthetic_mission_evidence(
+        width_m=28.0,
+        height_m=28.0,
+        terrain_available=False,
+        obstacles=[("boulder_block", box(12.0, 10.0, 16.0, 18.0))],
+        unknown_polys=[box(6.0, 11.0, 9.0, 17.0)],
+    )
+
+    # Strict Scientific Navigation must abstain when DEM is missing
+    strict_res = eng.plan_route_from_evidence(
+        rov, ev_nodem, start_xy_m=(3.5, 14.0), end_xy_m=(24.5, 14.0), allow_exploratory_mapped_only=False
+    )
+    assert strict_res.feasible is False
+    assert strict_res.status == "EVIDENCE_LIMITED"
+
+    # Exploratory Navigation succeeds around boulder & across UNKNOWN without DEM
+    exp_res = eng.plan_route_from_evidence(
+        rov, ev_nodem, start_xy_m=(3.5, 14.0), end_xy_m=(24.5, 14.0), allow_exploratory_mapped_only=True
+    )
+    assert exp_res.feasible is True
+    assert exp_res.status == "EVIDENCE_LIMITED"
+    assert len(exp_res.waypoints_px) >= 3
+    assert exp_res.diagnostics.get("navigation_mode") == "exploratory"
+    assert exp_res.diagnostics.get("terrain_evidence_used") is False
+    assert (exp_res.diagnostics.get("obstacles_avoided_count") or 0) >= 1
+    assert all(sc.valid for sc in exp_res.segment_checks)
+
+    # Obstructed destination inside boulder suggests nearest reachable alternative
+    blk_res = eng.plan_route_from_evidence(
+        rov, ev_nodem, start_xy_m=(3.5, 14.0), end_xy_m=(14.0, 14.0), allow_exploratory_mapped_only=True
+    )
+    assert blk_res.feasible is False
+    assert "END_BLOCKED_OR_OUTSIDE" in blk_res.reason_codes
+    alt = blk_res.diagnostics.get("suggested_alternative")
+    assert alt is not None and len(alt["px"]) == 2
+    # Planning to suggested alternative must succeed
+    alt_res = eng.plan_route_from_evidence(
+        rov,
+        ev_nodem,
+        start_xy_m=(3.5, 14.0),
+        end_xy_m=(float(alt["xy_m"][0]), float(alt["xy_m"][1])),
+        allow_exploratory_mapped_only=True,
+    )
+    assert alt_res.feasible is True

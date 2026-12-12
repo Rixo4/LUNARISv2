@@ -117,5 +117,19 @@
       "map_resolution_m": 0.646
     }
   ],
-  "source": "NASA PDS ODE (CDRNAC4)"
+  "source": "NASA PDS ODE (CDRNAC4)",
+  "solar_geometry": {
+    "obs_id": "M1221383405",
+    "product_id": "M1221383405LC.IMG",
+    "incidence_deg": 41.1,
+    "solar_elevation_deg": 48.9,
+    "north_azimuth_ccw_deg": 74.56,
+    "sub_solar_azimuth_ccw_deg": 160.88,
+    "solar_azimuth_deg": 273.68,
+    "emission_angle_deg": 10.41,
+    "phase_angle_deg": 51.09,
+    "observation_time": "2016-06-24T04:55:49.011Z",
+    "external_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M1221383405LC",
+    "source": "NASA/ASU LROC CDR Metadata"
+  }
 }

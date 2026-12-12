@@ -1,0 +1,29 @@
+{
+  "source": "NASA NSSDCA Lunar Exploration Timeline (https://nssdc.gsfc.nasa.gov/planetary/lunar/lunartimeline.html) & NASA Science Moon Missions (https://science.nasa.gov/moon/missions/)",
+  "metric": "Cumulative verified lunar surface-reaching milestones (Luna 2 first impact 1959 + successful controlled soft landings through 2026; no future projection)",
+  "series": [
+    { "year": 1950, "cumulative": 0 },
+    { "year": 1958, "cumulative": 0 },
+    { "year": 1959, "cumulative": 1, "note": "Luna 2 (first lunar surface impact)" },
+    { "year": 1965, "cumulative": 1 },
+    { "year": 1966, "cumulative": 4, "note": "Luna 9, Surveyor 1, Luna 13" },
+    { "year": 1967, "cumulative": 7, "note": "Surveyor 3, Surveyor 5, Surveyor 6" },
+    { "year": 1968, "cumulative": 8, "note": "Surveyor 7" },
+    { "year": 1969, "cumulative": 10, "note": "Apollo 11, Apollo 12" },
+    { "year": 1970, "cumulative": 12, "note": "Luna 16, Luna 17" },
+    { "year": 1971, "cumulative": 14, "note": "Apollo 14, Apollo 15" },
+    { "year": 1972, "cumulative": 17, "note": "Luna 20, Apollo 16, Apollo 17" },
+    { "year": 1973, "cumulative": 18, "note": "Luna 21" },
+    { "year": 1976, "cumulative": 19, "note": "Luna 24" },
+    { "year": 2012, "cumulative": 19 },
+    { "year": 2013, "cumulative": 20, "note": "Chang'e 3" },
+    { "year": 2018, "cumulative": 20 },
+    { "year": 2019, "cumulative": 21, "note": "Chang'e 4" },
+    { "year": 2020, "cumulative": 22, "note": "Chang'e 5" },
+    { "year": 2022, "cumulative": 22 },
+    { "year": 2023, "cumulative": 23, "note": "Chandrayaan-3" },
+    { "year": 2024, "cumulative": 26, "note": "SLIM, IM-1 Odysseus, Chang'e 6" },
+    { "year": 2025, "cumulative": 27, "note": "Blue Ghost 1" },
+    { "year": 2026, "cumulative": 27 }
+  ]
+}

@@ -119,7 +119,7 @@ describe("Stage 05D-05G Controls, Terrain Fallback & Immersion Tests", () => {
         onHoverBoulder={() => {}}
       />
     );
-    expect(screen.getAllByText("null").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Unavailable").length).toBeGreaterThanOrEqual(1);
 
     fireEvent.change(screen.getByLabelText("Filter by physical size band"), { target: { value: "sub3" } });
     expect(screen.queryByText("orthomosaic_b0001")).not.toBeInTheDocument();

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -19,12 +20,18 @@ import { AppShell } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Primitives";
 import { useActiveSession } from "@/hooks/useActiveSession";
 import {
+  useBoulderSpatialQuery,
   useDatasetsQuery,
   useHazardSummaryQuery,
   useHealthQuery,
   useReadinessQuery,
 } from "@/hooks/useLunarisQueries";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
+
+const IntroOverlay = dynamic(() => import("@/components/landing/IntroOverlay"), {
+  ssr: false,
+});
+
 
 export default function OverviewPage() {
   const router = useRouter();
@@ -49,6 +56,49 @@ export default function OverviewPage() {
 
   const recentTarget = activeAnalysis ?? analyses[0] ?? null;
   const apolloHazard = useHazardSummaryQuery(apolloAnalysis?.analysis_id ?? null);
+  const apolloBoulders = useBoulderSpatialQuery(
+    apolloAnalysis?.analysis_id ?? null,
+    { minConfidence: null, minDiameterM: null, geometryMode: "centroid" },
+    Boolean(apolloAnalysis?.analysis_id)
+  );
+
+  const [introState, setIntroState] = useState<{ open: boolean; seekTime: number | null; run: number }>({
+    open: false,
+    seekTime: null,
+    run: 0,
+  });
+  const introStartedRef = useRef(false);
+  const reducedRef = useRef(reducedMotionPref);
+  reducedRef.current = reducedMotionPref;
+
+  // Play on every page load / refresh (once per mount), and on every logo click.
+  useEffect(() => {
+    const open = (seekTime: number | null) =>
+      setIntroState((s) => ({ open: true, seekTime, run: s.run + 1 }));
+
+    if (!introStartedRef.current) {
+      introStartedRef.current = true;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const forced = params.get("intro") === "1";
+        const devSeekRaw = process.env.NODE_ENV !== "production" ? params.get("introT") : null;
+        const devSeekNum = devSeekRaw !== null && devSeekRaw.trim() !== "" ? Number(devSeekRaw) : null;
+        const seekTime =
+          devSeekNum !== null && Number.isFinite(devSeekNum) && devSeekNum >= 0 ? devSeekNum : null;
+        const prefersReduced =
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.documentElement.getAttribute("data-reduced-motion") === "reduce" ||
+          reducedRef.current === "reduce";
+        if (!prefersReduced || forced || seekTime !== null) open(seekTime);
+      } catch {
+        // Fail silently straight to Overview
+      }
+    }
+
+    const onReplay = () => open(null);
+    window.addEventListener("lunaris:intro:replay", onReplay);
+    return () => window.removeEventListener("lunaris:intro:replay", onReplay);
+  }, []);
 
   const reduceMotion =
     reducedMotionPref === "reduce" ||
@@ -132,9 +182,35 @@ export default function OverviewPage() {
   ];
 
   const backendReady = health.data?.status === "ok" || health.data?.status === "healthy";
+  const introTelemetry = {
+    hazardPct: {
+      low: typeof lowPct === "number" ? lowPct : null,
+      caution: typeof cautionPct === "number" ? cautionPct : null,
+      high: typeof highPct === "number" ? highPct : null,
+      unknown: typeof unknownPct === "number" ? unknownPct : null,
+    },
+    boulderCount:
+      typeof apolloBoulders.data?.total_matched === "number"
+        ? apolloBoulders.data.total_matched
+        : null,
+    backendStatus: health.data ? (backendReady ? ("ONLINE" as const) : ("OFFLINE" as const)) : null,
+  };
 
   return (
-    <AppShell
+    <>
+      {introState.open && (
+        <IntroOverlay
+          key={introState.run}
+          telemetry={introTelemetry}
+          seekTime={introState.seekTime}
+          onClose={() => setIntroState((s) => ({ ...s, open: false, seekTime: null }))}
+        />
+      )}
+      <div
+        aria-hidden={introState.open || undefined}
+        inert={introState.open ? true : undefined}
+      >
+      <AppShell
       title="Overview"
       subtitle="Planetary Intelligence Entry"
       topBarActions={
@@ -418,5 +494,7 @@ export default function OverviewPage() {
         </footer>
       </div>
     </AppShell>
+      </div>
+    </>
   );
 }

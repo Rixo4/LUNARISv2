@@ -5,7 +5,6 @@ import type * as CesiumNS from "cesium";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { DEFAULT_BACKEND_URL } from "@/lib/api/client";
 import { normalizeLonEast180 } from "@/lib/lunar/coordinates";
-import { REGIONAL_NAC_LAYERS } from "@/lib/lunar/satelliteLayers";
 import type { RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
 
 export interface DiscoveryBoulderItem {
@@ -134,14 +133,13 @@ function ensureCesiumLoaded(): Promise<typeof CesiumNS> {
   return cesiumLoadPromise;
 }
 
-function buildDiscoveryTileUrlTemplate(
-  currentImageOnly: boolean,
-  currentDatasetId: string,
-  blendingMode: "seamless" | "original"
-): string {
-  const mode = blendingMode === "seamless" ? "composited" : "original";
-  const dsParam = encodeURIComponent(currentDatasetId);
-  return `${DEFAULT_BACKEND_URL}/v1/localization/tiles/discovery/{z}/{x}/{y}.png?current_only=${currentImageOnly}&dataset_id=${dsParam}&mode=${mode}`;
+function buildDiscoveryPreviewUrl(previewUrl: string, maxDim: number): string {
+  if (!previewUrl) return previewUrl;
+  const sep = previewUrl.includes("?") ? "&" : "?";
+  if (/max_dim=\d+/i.test(previewUrl)) {
+    return previewUrl.replace(/max_dim=\d+/i, `max_dim=${maxDim}`);
+  }
+  return `${previewUrl}${sep}max_dim=${maxDim}`;
 }
 
 function rectsIntersect(
@@ -174,7 +172,7 @@ export default function DiscoveryGlobeViewer({
   const viewerRef = useRef<CesiumNS.Viewer | null>(null);
   const gridDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
   const footprintDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
-  const discoveryPyramidLayerRef = useRef<{ layer: CesiumNS.ImageryLayer; key: string } | null>(null);
+  const imageryMapRef = useRef<Map<string, { layer: CesiumNS.ImageryLayer; hiRes: boolean }>>(new Map());
   const scienceLayerMapRef = useRef<Map<string, CesiumNS.ImageryLayer>>(new Map());
   const discoveriesRef = useRef(discoveries);
   discoveriesRef.current = discoveries;
@@ -196,6 +194,7 @@ export default function DiscoveryGlobeViewer({
     if (!host) return;
     let cancelled = false;
     let teardown: (() => void) | null = null;
+    const imageryMap = imageryMapRef.current;
     const sciMap = scienceLayerMapRef.current;
 
     void ensureCesiumLoaded()
@@ -212,8 +211,10 @@ export default function DiscoveryGlobeViewer({
         blankMoonGlobe.baseColor = Cesium.Color.fromCssColorString("#0b0f17");
         blankMoonGlobe.enableLighting = false;
         blankMoonGlobe.showGroundAtmosphere = false;
-        blankMoonGlobe.maximumScreenSpaceError = 1.0;
-        blankMoonGlobe.tileCacheSize = 512;
+        blankMoonGlobe.maximumScreenSpaceError = 1.25;
+        blankMoonGlobe.tileCacheSize = 256;
+        blankMoonGlobe.preloadAncestors = true;
+        blankMoonGlobe.loadingDescendantLimit = 20;
 
         const viewer = new Cesium.Viewer(host, {
           globe: blankMoonGlobe,
@@ -244,43 +245,25 @@ export default function DiscoveryGlobeViewer({
         }
         Cesium.RequestScheduler.maximumRequestsPerServer = 12;
 
-        // Multi-resolution lunar basemap: cached LROC WAC Global (z=0..8) + Regional LROC NAC mosaics (z=9..14)
+        // Crisp, balanced NASA LROC WAC global basemap (same stable WMTS provider as b6b3309)
         try {
           const geoScheme = new Cesium.GeographicTilingScheme({ ellipsoid: Cesium.Ellipsoid.MOON });
-          const wacProvider = new Cesium.UrlTemplateImageryProvider({
-            url: `${DEFAULT_BACKEND_URL}/v1/localization/tiles/wac/{z}/{x}/{y}.png`,
+          const wacProvider = new Cesium.WebMapTileServiceImageryProvider({
+            url: "https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{TileMatrix}/{TileRow}/{TileCol}.png",
+            layer: "LRO_WAC_Mosaic_Global_303ppd_v02",
+            style: "default",
+            format: "image/png",
+            tileMatrixSetID: "default028mm",
+            tileMatrixLabels: Array.from({ length: 9 }, (_, i) => String(i)),
             tilingScheme: geoScheme,
-            minimumLevel: 0,
             maximumLevel: 8,
             ellipsoid: Cesium.Ellipsoid.MOON,
           });
           const wacLayer = viewer.imageryLayers.addImageryProvider(wacProvider, 0);
-          wacLayer.alpha = 1.0;
-          wacLayer.brightness = 0.92;
-          wacLayer.contrast = 1.18;
-          wacLayer.gamma = 0.95;
-
-          // Add regional 0.5 m/px LROC NAC mosaics where available for crisp surrounding surface context
-          for (const nac of REGIONAL_NAC_LAYERS) {
-            if (!nac.wmtsLayerId) continue;
-            const [nw, ns, ne, nn] = nac.bounds;
-            const nacProvider = new Cesium.WebMapTileServiceImageryProvider({
-              url: `https://trek.nasa.gov/tiles/Moon/EQ/${nac.wmtsLayerId}/1.0.0/default/default028mm/{TileMatrix}/{TileRow}/{TileCol}.png`,
-              layer: nac.wmtsLayerId,
-              style: "default",
-              format: "image/png",
-              tileMatrixSetID: "default028mm",
-              tileMatrixLabels: Array.from({ length: nac.maxLevel + 1 }, (_, i) => String(i)),
-              tilingScheme: geoScheme,
-              rectangle: Cesium.Rectangle.fromDegrees(nw, ns, ne, nn),
-              maximumLevel: nac.maxLevel,
-              ellipsoid: Cesium.Ellipsoid.MOON,
-            });
-            const nacLayer = viewer.imageryLayers.addImageryProvider(nacProvider);
-            nacLayer.alpha = 0.95;
-            nacLayer.brightness = 0.94;
-            nacLayer.contrast = 1.12;
-          }
+          wacLayer.alpha = 0.9;
+          wacLayer.brightness = 1.25;
+          wacLayer.contrast = 1.08;
+          wacLayer.gamma = 1.05;
         } catch {
           // Offline fallback keeps clean dark Moon globe
         }
@@ -401,7 +384,7 @@ export default function DiscoveryGlobeViewer({
           resizeObserver.disconnect();
           removeMove();
           removeMoveEnd();
-          discoveryPyramidLayerRef.current = null;
+          imageryMap.clear();
           sciMap.clear();
           gridDsRef.current = null;
           footprintDsRef.current = null;
@@ -472,8 +455,21 @@ export default function DiscoveryGlobeViewer({
     const fpDs = footprintDsRef.current;
     if (!ready || !Cesium || !viewer || viewer.isDestroyed() || !fpDs) return;
 
+    let cancelled = false;
+    const imageryMap = imageryMapRef.current;
     fpDs.entities.removeAll();
+
+    const activeIds = new Set(discoveries.map((d) => d.id));
+    for (const [id, entry] of imageryMap.entries()) {
+      if (!activeIds.has(id)) {
+        viewer.imageryLayers.remove(entry.layer, true);
+        imageryMap.delete(id);
+      }
+    }
+
     const footprintZoomActive = cameraAltM <= 350_000;
+    const detailZoomActive = cameraAltM <= 180_000;
+    const nativeZoomActive = cameraAltM <= 45_000;
 
     for (const rec of discoveries) {
       const showThis = rec.visible && (!currentImageOnly || rec.id === currentDiscoveryId);
@@ -532,36 +528,52 @@ export default function DiscoveryGlobeViewer({
       });
     }
 
-    const currentDatasetId =
-      discoveries.find((d) => d.id === currentDiscoveryId)?.datasetId ?? "";
-    const pyramidKey = `${currentImageOnly}|${currentDatasetId}|${blendingMode}|${discoveries.length}`;
-    const existing = discoveryPyramidLayerRef.current;
+    void (async () => {
+      for (const rec of discoveries) {
+        if (cancelled) return;
+        const [w, s, e, n] = rec.registration.boundsLonLatDeg;
+        const rect = Cesium.Rectangle.fromDegrees(w, s, e, n);
+        const isCurrent = rec.id === currentDiscoveryId;
+        const isSelected = rec.id === selectedDiscoveryId;
+        const showThis = rec.visible && (!currentImageOnly || isCurrent);
+        const shouldShowImagery = showThis && overlayEnabled.imagery && (detailZoomActive || isSelected || isCurrent);
+        const wantsHiRes = nativeZoomActive || isSelected || isCurrent;
+        const existingEntry = imageryMap.get(rec.id);
 
-    if (!existing || existing.key !== pyramidKey) {
-      const geoScheme = new Cesium.GeographicTilingScheme({ ellipsoid: Cesium.Ellipsoid.MOON });
-      const provider = new Cesium.UrlTemplateImageryProvider({
-        url: buildDiscoveryTileUrlTemplate(currentImageOnly, currentDatasetId, blendingMode),
-        tilingScheme: geoScheme,
-        minimumLevel: 6,
-        maximumLevel: 17,
-        hasAlphaChannel: true,
-        ellipsoid: Cesium.Ellipsoid.MOON,
-      });
-      const layer = viewer.imageryLayers.addImageryProvider(provider);
-      layer.minificationFilter = Cesium.TextureMinificationFilter.LINEAR;
-      layer.magnificationFilter = Cesium.TextureMagnificationFilter.LINEAR;
-      layer.brightness = 0.94;
-      layer.contrast = 1.12;
-      layer.show = overlayEnabled.imagery;
-      layer.alpha = overlayOpacities.imagery;
-      if (existing) {
-        viewer.imageryLayers.remove(existing.layer, true);
+        if (existingEntry && (!wantsHiRes || existingEntry.hiRes)) {
+          existingEntry.layer.show = shouldShowImagery;
+          existingEntry.layer.alpha = overlayOpacities.imagery;
+        } else if (rec.previewUrl && showThis) {
+          try {
+            const targetMaxDim = wantsHiRes ? 2048 : 512;
+            const targetUrl = buildDiscoveryPreviewUrl(rec.previewUrl, targetMaxDim);
+            const provider = await Cesium.SingleTileImageryProvider.fromUrl(targetUrl, {
+              rectangle: rect,
+              ellipsoid: Cesium.Ellipsoid.MOON,
+            });
+            if (!cancelled && !viewer.isDestroyed()) {
+              if (existingEntry) {
+                viewer.imageryLayers.remove(existingEntry.layer, true);
+              }
+              const layer = viewer.imageryLayers.addImageryProvider(provider);
+              layer.minificationFilter = Cesium.TextureMinificationFilter.LINEAR;
+              layer.magnificationFilter = Cesium.TextureMagnificationFilter.LINEAR;
+              layer.show = shouldShowImagery;
+              layer.alpha = overlayOpacities.imagery;
+              imageryMap.set(rec.id, { layer, hiRes: wantsHiRes });
+            }
+          } catch {
+            // Keep footprint outline visible even if preview raster is unreachable
+          }
+        } else if (existingEntry) {
+          existingEntry.layer.show = false;
+        }
       }
-      discoveryPyramidLayerRef.current = { layer, key: pyramidKey };
-    } else {
-      existing.layer.show = overlayEnabled.imagery;
-      existing.layer.alpha = overlayOpacities.imagery;
-    }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     ready,
     discoveries,
@@ -693,7 +705,7 @@ export default function DiscoveryGlobeViewer({
     const { registration } = flyToDiscovery.record;
     const [w, s, e, n] = registration.boundsLonLatDeg;
     const spanDeg = Math.max(Math.abs(e - w), Math.abs(n - s), 0.008);
-    const altitudeM = Math.max(450, Math.min(180_000, spanDeg * 95_000));
+    const altitudeM = Math.max(1_800, Math.min(180_000, spanDeg * 140_000));
     const prefersReduced =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

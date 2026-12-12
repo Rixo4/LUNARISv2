@@ -89,6 +89,7 @@ interface AtlasApiResponse {
 
 export default function DiscoveryMoonPage() {
   const activeDatasetId = useWorkspaceStore((s) => s.activeDatasetId);
+  const activeAnalysisId = useWorkspaceStore((s) => s.activeAnalysisId);
   const {
     registeredDiscoveries,
     unregisteredQueue,
@@ -202,21 +203,24 @@ export default function DiscoveryMoonPage() {
       syncRegisteredDiscoveriesFromAtlas(registered);
       setUnregisteredQueue(unregistered);
 
-      // Automatically fly to the newest registered discovery after analysis
-      const sorted = [...registered].sort((a, b) =>
-        b.registeredAtUtc.localeCompare(a.registeredAtUtc)
-      );
-      const nextIds = new Set(sorted.map((r) => r.id));
+      // Automatically fly ONLY when a genuinely new discovery is registered after initial load
+      const nextIds = new Set(registered.map((r) => r.id));
       const prevIds = prevRegIdsRef.current;
       const newlyAdded =
         prevIds === null
-          ? sorted[0] ?? null
-          : sorted.find((r) => !prevIds.has(r.id)) ?? null;
+          ? null
+          : registered.find((r) => !prevIds.has(r.id)) ?? null;
       prevRegIdsRef.current = nextIds;
 
       if (newlyAdded) {
         setSelectedDiscoveryId(newlyAdded.id);
         setFlyToDiscovery({ record: newlyAdded, seq: Date.now() });
+      } else if (prevIds === null && registered.length > 0) {
+        const preferred =
+          (activeAnalysisId ? registered.find((d) => d.analysisId === activeAnalysisId) : null) ??
+          (activeDatasetId ? registered.find((d) => d.datasetId === activeDatasetId) : null) ??
+          registered[0];
+        if (preferred) setSelectedDiscoveryId(preferred.id);
       }
     } catch (err) {
       setSyncNotice(
@@ -236,14 +240,18 @@ export default function DiscoveryMoonPage() {
     return () => window.removeEventListener("focus", onFocus);
   }, [syncDiscoveryAtlas]);
 
-  // Current analyzed image: matches activeDatasetId if registered, else newest registered discovery
+  // Current analyzed image: matches activeAnalysisId / activeDatasetId if registered, else newest registered discovery
   const currentDiscoveryId = useMemo(() => {
+    if (activeAnalysisId) {
+      const byAnalysis = registeredDiscoveries.find((d) => d.analysisId === activeAnalysisId);
+      if (byAnalysis) return byAnalysis.id;
+    }
     if (activeDatasetId) {
       const match = registeredDiscoveries.find((d) => d.datasetId === activeDatasetId);
       if (match) return match.id;
     }
     return registeredDiscoveries[0]?.id ?? null;
-  }, [activeDatasetId, registeredDiscoveries]);
+  }, [activeAnalysisId, activeDatasetId, registeredDiscoveries]);
 
   const selectedRecord = currentImageOnly
     ? registeredDiscoveries.find((d) => d.id === currentDiscoveryId) ?? null

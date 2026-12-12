@@ -1,11 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Compass, Layers, Mountain, ShieldAlert, Sun } from "lucide-react";
+import { AlertTriangle, Compass, Eye, EyeOff, Layers, Mountain, ShieldAlert, SlidersHorizontal, Sun } from "lucide-react";
 import { lunarisApi } from "@/lib/api/client";
 import {
+  buildConcentricTargetMesh,
+  buildDiamondMarkerMesh,
+  buildGroundRingMesh,
   buildMarkerBeaconMesh,
   buildProceduralRoverMesh,
+  buildRoverDustMesh,
   clamp01,
   computeRoverCameraPose,
   intersectRayWithTerrainGrid,
@@ -66,6 +70,12 @@ export interface LunarTerrain3DViewerProps {
   roverPickTarget?: "destination" | null;
   onPickRoverPointPx?: (px: [number, number]) => void;
   isAnimatingRover?: boolean;
+  roverWheelSpinRad?: number;
+  roverSteerAngleRad?: number;
+  suggestedAltPx?: [number, number] | null;
+  roverScaleMode?: "enhanced" | "true";
+  isRecalculatingRoute?: boolean;
+  hudLayout?: "explorer" | "simulator";
 }
 
 const VERT_SRC = `
@@ -317,9 +327,16 @@ export default function LunarTerrain3DViewer({
   roverPickTarget = null,
   onPickRoverPointPx,
   isAnimatingRover = false,
+  roverWheelSpinRad = 0,
+  roverSteerAngleRad = 0,
+  suggestedAltPx = null,
+  roverScaleMode = "enhanced",
+  isRecalculatingRoute = false,
+  hudLayout = "explorer",
 }: LunarTerrain3DViewerProps) {
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const skyCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const labelCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fallbackCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -333,6 +350,9 @@ export default function LunarTerrain3DViewer({
   const compassRingRef = useRef<HTMLDivElement | null>(null);
   const [sunAzimuthDeg, setSunAzimuthDeg] = useState(45);
   const [showCutaway, setShowCutaway] = useState(true);
+  const [terrainSettingsOpen, setTerrainSettingsOpen] = useState(false);
+  const [hideHud, setHideHud] = useState(false);
+  const [warningExpanded, setWarningExpanded] = useState(false);
   const smoothCamRef = useRef<RoverCameraPose | null>(null);
   const lastDrawTsRef = useRef<number | null>(null);
   const renderParamsRef = useRef({
@@ -346,6 +366,11 @@ export default function LunarTerrain3DViewer({
     roverStartPx: null as [number, number] | null,
     roverHeadingRad: null as number | null,
     roverVisitedWaypointCount: 0,
+    roverWheelSpinRad: 0,
+    roverSteerAngleRad: 0,
+    isAnimatingRover: false,
+    roverScaleMode: "enhanced" as "enhanced" | "true",
+    isRecalculatingRoute: false,
     elevationGrid: null as Array<Array<number | null>> | null,
     elevRange: [-2640, -2590] as [number, number],
     spanM: 500,
@@ -358,8 +383,10 @@ export default function LunarTerrain3DViewer({
       roverTrailCoords: null as Float32Array | null,
       contourCoords: null as Float32Array | null,
       roverWaypointUvs: [] as Array<[number, number]>,
+      roverTrailUvs: [] as Array<[number, number]>,
       roverStartUv: null as [number, number] | null,
       roverDestUv: null as [number, number] | null,
+      suggestedAltUv: null as [number, number] | null,
     },
   });
   const dragRef = useRef<{
@@ -767,8 +794,10 @@ export default function LunarTerrain3DViewer({
         roverTrailCoords: null as Float32Array | null,
         contourCoords: null as Float32Array | null,
         roverWaypointUvs: [] as Array<[number, number]>,
+        roverTrailUvs: [] as Array<[number, number]>,
         roverStartUv: null as [number, number] | null,
         roverDestUv: null as [number, number] | null,
+        suggestedAltUv: null as [number, number] | null,
       };
     }
     const [west, south, east, north] = boundsLonLat;
@@ -810,6 +839,7 @@ export default function LunarTerrain3DViewer({
     let roverCoords: Float32Array | null = null;
     let roverTrailCoords: Float32Array | null = null;
     let roverWaypointUvs: Array<[number, number]> = [];
+    const roverTrailUvs: Array<[number, number]> = [];
 
     if (routeValidForDraw && roverResult) {
       const llPts =
@@ -823,40 +853,51 @@ export default function LunarTerrain3DViewer({
         roverWaypointUvs = pxPts.map((pt) => pixelToTerrainUv([pt[0], pt[1]], imgWidthPx, imgHeightPx));
       }
 
-      if (roverWaypointUvs.length >= 2) {
-        const arr = new Float32Array((roverWaypointUvs.length - 1) * 6);
-        let ptr = 0;
-        for (let i = 0; i < roverWaypointUvs.length - 1; i++) {
-          const [u0, v0] = roverWaypointUvs[i];
-          const [u1, v1] = roverWaypointUvs[i + 1];
-          const [x0, z0] = uvToWorldXZ(u0, v0);
-          const [x1, z1] = uvToWorldXZ(u1, v1);
-          arr[ptr++] = x0;
-          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.006;
-          arr[ptr++] = z0;
-          arr[ptr++] = x1;
-          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.006;
-          arr[ptr++] = z1;
-        }
-        roverCoords = arr;
-      }
-
       if (roverProgressTrailPx && roverProgressTrailPx.length >= 2) {
-        const arr = new Float32Array((roverProgressTrailPx.length - 1) * 6);
+        const trailArr = new Float32Array((roverProgressTrailPx.length - 1) * 6);
         let ptr = 0;
         for (let i = 0; i < roverProgressTrailPx.length - 1; i++) {
           const [u0, v0] = pixelToTerrainUv(roverProgressTrailPx[i], imgWidthPx, imgHeightPx);
           const [u1, v1] = pixelToTerrainUv(roverProgressTrailPx[i + 1], imgWidthPx, imgHeightPx);
           const [x0, z0] = uvToWorldXZ(u0, v0);
           const [x1, z1] = uvToWorldXZ(u1, v1);
-          arr[ptr++] = x0;
-          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.0085;
-          arr[ptr++] = z0;
-          arr[ptr++] = x1;
-          arr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.0085;
-          arr[ptr++] = z1;
+          trailArr[ptr++] = x0;
+          trailArr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u0, v0, spanM) + 0.0033;
+          trailArr[ptr++] = z0;
+          trailArr[ptr++] = x1;
+          trailArr[ptr++] = sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], u1, v1, spanM) + 0.0033;
+          trailArr[ptr++] = z1;
         }
-        roverTrailCoords = arr;
+        roverTrailCoords = trailArr;
+      }
+
+      if (roverWaypointUvs.length >= 2) {
+        const subSegments: number[] = [];
+        for (let i = 0; i < roverWaypointUvs.length - 1; i++) {
+          const [u0, v0] = roverWaypointUvs[i];
+          const [u1, v1] = roverWaypointUvs[i + 1];
+          const uvDist = Math.hypot(u1 - u0, v1 - v0);
+          const steps = Math.max(4, Math.min(32, Math.ceil(uvDist / 0.008)));
+          for (let s = 0; s < steps; s++) {
+            const t0 = s / steps;
+            const t1 = (s + 1) / steps;
+            const su0 = u0 + (u1 - u0) * t0;
+            const sv0 = v0 + (v1 - v0) * t0;
+            const su1 = u0 + (u1 - u0) * t1;
+            const sv1 = v0 + (v1 - v0) * t1;
+            const [x0, z0] = uvToWorldXZ(su0, sv0);
+            const [x1, z1] = uvToWorldXZ(su1, sv1);
+            subSegments.push(
+              x0,
+              sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], su0, sv0, spanM) + 0.0028,
+              z0,
+              x1,
+              sampleElevationNormalizedGrid(elevationGrid, elevRange[0], elevRange[1], su1, sv1, spanM) + 0.0028,
+              z1
+            );
+          }
+        }
+        roverCoords = new Float32Array(subSegments);
       }
     }
 
@@ -867,6 +908,9 @@ export default function LunarTerrain3DViewer({
       ? pixelToTerrainUv(roverDestPx, imgWidthPx, imgHeightPx)
       : roverWaypointUvs.length >= 2
       ? roverWaypointUvs[roverWaypointUvs.length - 1]
+      : null;
+    const suggestedAltUv = suggestedAltPx
+      ? pixelToTerrainUv(suggestedAltPx, imgWidthPx, imgHeightPx)
       : null;
 
     let contourCoords: Float32Array | null = null;
@@ -904,8 +948,10 @@ export default function LunarTerrain3DViewer({
       roverTrailCoords,
       contourCoords,
       roverWaypointUvs,
+      roverTrailUvs,
       roverStartUv,
       roverDestUv,
+      suggestedAltUv,
     };
   }, [
     elevationGrid,
@@ -918,6 +964,7 @@ export default function LunarTerrain3DViewer({
     roverProgressTrailPx,
     roverStartPx,
     roverDestPx,
+    suggestedAltPx,
     isApproxActive,
     imgWidthPx,
     imgHeightPx,
@@ -953,6 +1000,11 @@ export default function LunarTerrain3DViewer({
     roverStartPx,
     roverHeadingRad,
     roverVisitedWaypointCount,
+    roverWheelSpinRad,
+    roverSteerAngleRad,
+    isAnimatingRover,
+    roverScaleMode,
+    isRecalculatingRoute,
     elevationGrid,
     elevRange,
     spanM,
@@ -987,7 +1039,7 @@ export default function LunarTerrain3DViewer({
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
     if (!gl) {
       setWebglFailed(true);
       return;
@@ -1318,7 +1370,7 @@ export default function LunarTerrain3DViewer({
       }
 
       const ml = rp.missionLineSegments;
-      if (ml.landingCoords || ml.roverCoords || ml.roverTrailCoords || ml.contourCoords) {
+      if (ml.landingCoords || ml.contourCoords || ml.roverCoords || ml.roverTrailCoords) {
         gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
         if (ml.landingCoords) {
           gl.uniform4f(uFlatColor, 0.914, 0.769, 0.416, 1.0);
@@ -1332,14 +1384,28 @@ export default function LunarTerrain3DViewer({
           gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.LINES, 0, ml.contourCoords.length / 3);
         }
-        if (ml.roverCoords) {
-          gl.uniform4f(uFlatColor, 0.353, 0.831, 0.769, 0.95);
+        if (ml.roverCoords && ml.roverCoords.length >= 6) {
+          // Thin, crisp static cyan (#38BDF8) -> violet (#A78BFA) gradient trajectory line
           gl.bufferData(gl.ARRAY_BUFFER, ml.roverCoords, gl.DYNAMIC_DRAW);
           gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-          gl.drawArrays(gl.LINES, 0, ml.roverCoords.length / 3);
+          const totalVerts = ml.roverCoords.length / 3;
+          const totalSegs = Math.floor(totalVerts / 2);
+          const bands = Math.min(12, Math.max(1, totalSegs));
+          for (let b = 0; b < bands; b++) {
+            const startSeg = Math.floor((b * totalSegs) / bands);
+            const endSeg = Math.floor(((b + 1) * totalSegs) / bands);
+            if (endSeg <= startSeg) continue;
+            const t = bands === 1 ? 0 : b / (bands - 1);
+            const r = 0.220 + (0.655 - 0.220) * t;
+            const g = 0.741 + (0.545 - 0.741) * t;
+            const bl = 0.973 + (0.980 - 0.973) * t;
+            gl.uniform4f(uFlatColor, r, g, bl, 0.96);
+            gl.drawArrays(gl.LINES, startSeg * 2, (endSeg - startSeg) * 2);
+          }
         }
-        if (ml.roverTrailCoords) {
-          gl.uniform4f(uFlatColor, 0.204, 0.827, 0.6, 1.0);
+        if (ml.roverTrailCoords && ml.roverTrailCoords.length >= 6) {
+          // Subtle emerald completed portion (#34D399)
+          gl.uniform4f(uFlatColor, 0.204, 0.827, 0.600, 0.92);
           gl.bufferData(gl.ARRAY_BUFFER, ml.roverTrailCoords, gl.DYNAMIC_DRAW);
           gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.LINES, 0, ml.roverTrailCoords.length / 3);
@@ -1347,7 +1413,7 @@ export default function LunarTerrain3DViewer({
       }
 
       const hasSolidOverlays = Boolean(
-        ml.roverStartUv || ml.roverDestUv || ml.roverWaypointUvs.length > 0 || roverWorldPosExag
+        ml.roverStartUv || ml.roverDestUv || ml.suggestedAltUv || ml.roverWaypointUvs.length > 0 || roverWorldPosExag
       );
       if (hasSolidOverlays && rp.elevationGrid) {
         const drawLitMesh = (buf: Float32Array, rgba: [number, number, number, number]) => {
@@ -1366,41 +1432,120 @@ export default function LunarTerrain3DViewer({
         gl.enableVertexAttribArray(aNorm);
         gl.disableVertexAttribArray(aUv);
 
+        // Small cyan diamond checkpoints along the trajectory
+        const labelTargets: Array<{ text: string; sx: number; sy: number; color: string; kind: "start" | "dest" | "wp" }> = [];
+        if (ml.roverWaypointUvs.length > 2) {
+          for (let i = 1; i < ml.roverWaypointUvs.length - 1; i++) {
+            const [wu, wv] = ml.roverWaypointUvs[i];
+            const [wx, wz] = uvToWorldXZ(wu, wv);
+            const wy = sampleTerrainYExag(wx, wz);
+            drawLitMesh(buildDiamondMarkerMesh(wx, wy, wz, 0.0072), [0.220, 0.741, 0.973, 0.96]);
+            const sc = projectPoint(mvp, wx, wy, wz, cw, ch);
+            if (sc) labelTargets.push({ text: String(i), sx: sc[0], sy: sc[1], color: "#38BDF8", kind: "wp" });
+          }
+        }
+
         if (ml.roverStartUv) {
           const [sx, sz] = uvToWorldXZ(ml.roverStartUv[0], ml.roverStartUv[1]);
           const sy = sampleTerrainYExag(sx, sz);
-          drawLitMesh(buildMarkerBeaconMesh(sx, sy, sz, 0.011, 0.048), [0.95, 0.78, 0.35, 1.0]);
+          drawLitMesh(buildGroundRingMesh(sx, sy, sz, 0.011, 0.017, 28), [0.220, 0.741, 0.973, 0.98]);
+          const sc = projectPoint(mvp, sx, sy, sz, cw, ch);
+          if (sc) labelTargets.push({ text: "START", sx: sc[0], sy: sc[1], color: "#38BDF8", kind: "start" });
         }
         if (ml.roverDestUv) {
           const [dx, dz] = uvToWorldXZ(ml.roverDestUv[0], ml.roverDestUv[1]);
           const dy = sampleTerrainYExag(dx, dz);
-          drawLitMesh(buildMarkerBeaconMesh(dx, dy, dz, 0.011, 0.052), [0.97, 0.44, 0.44, 1.0]);
+          drawLitMesh(buildConcentricTargetMesh(dx, dy, dz, 0.020), [0.655, 0.545, 0.980, 0.98]);
+          const sc = projectPoint(mvp, dx, dy, dz, cw, ch);
+          if (sc) labelTargets.push({ text: "DESTINATION", sx: sc[0], sy: sc[1], color: "#A78BFA", kind: "dest" });
         }
-        if (ml.roverWaypointUvs.length > 2) {
-          const step = Math.max(1, Math.floor((ml.roverWaypointUvs.length - 2) / 14));
-          for (let i = 1; i < ml.roverWaypointUvs.length - 1; i += step) {
-            const [wu, wv] = ml.roverWaypointUvs[i];
-            const [wx, wz] = uvToWorldXZ(wu, wv);
-            const wy = sampleTerrainYExag(wx, wz);
-            const visited = i < rp.roverVisitedWaypointCount;
-            drawLitMesh(
-              buildMarkerBeaconMesh(wx, wy, wz, 0.0055, 0.022),
-              visited ? [0.204, 0.827, 0.6, 1.0] : [0.259, 0.851, 0.961, 0.95]
-            );
+        if (ml.suggestedAltUv) {
+          const [ax, az] = uvToWorldXZ(ml.suggestedAltUv[0], ml.suggestedAltUv[1]);
+          const ay = sampleTerrainYExag(ax, az);
+          drawLitMesh(buildMarkerBeaconMesh(ax, ay, az, 0.010, 0.032), [0.204, 0.827, 0.6, 1.0]);
+        }
+
+        const labelCanvas = labelCanvasRef.current;
+        if (labelCanvas) {
+          if (labelCanvas.width !== cw || labelCanvas.height !== ch) {
+            labelCanvas.width = cw;
+            labelCanvas.height = ch;
+          }
+          const lctx = labelCanvas.getContext("2d");
+          if (lctx) {
+            lctx.clearRect(0, 0, cw, ch);
+            lctx.textAlign = "center";
+            lctx.textBaseline = "middle";
+            for (const lt of labelTargets) {
+              if (lt.kind === "wp") {
+                lctx.font = "600 9px monospace";
+                lctx.fillStyle = "rgba(8, 11, 18, 0.78)";
+                lctx.fillRect(lt.sx - 8, lt.sy - 18, 16, 12);
+                lctx.fillStyle = lt.color;
+                lctx.fillText(lt.text, lt.sx, lt.sy - 12);
+              } else {
+                lctx.font = "700 9px monospace";
+                const tw = lctx.measureText(lt.text).width + 10;
+                lctx.fillStyle = "rgba(8, 11, 18, 0.84)";
+                lctx.fillRect(lt.sx - tw / 2, lt.sy - 22, tw, 14);
+                lctx.strokeStyle = lt.color;
+                lctx.lineWidth = 1;
+                lctx.strokeRect(lt.sx - tw / 2, lt.sy - 22, tw, 14);
+                lctx.fillStyle = "#F1F5F9";
+                lctx.fillText(lt.text, lt.sx, lt.sy - 15);
+              }
+            }
           }
         }
         if (roverWorldPosExag && rp.cameraMode !== "pov") {
+          const visualScale = rp.roverScaleMode === "true" ? 0.011 : 0.026;
+          const h = rp.roverHeadingRad ?? 0;
+          const fwdX = Math.cos(h) * 0.022;
+          const fwdZ = Math.sin(h) * 0.022;
+          const rightX = -Math.sin(h) * 0.016;
+          const rightZ = Math.cos(h) * 0.016;
+          const yFwd = sampleTerrainYExag(roverWorldPosExag[0] + fwdX, roverWorldPosExag[2] + fwdZ);
+          const yBack = sampleTerrainYExag(roverWorldPosExag[0] - fwdX, roverWorldPosExag[2] - fwdZ);
+          const yRight = sampleTerrainYExag(roverWorldPosExag[0] + rightX, roverWorldPosExag[2] + rightZ);
+          const yLeft = sampleTerrainYExag(roverWorldPosExag[0] - rightX, roverWorldPosExag[2] - rightZ);
+          const pitchRad = Math.atan2(yFwd - yBack, 0.044);
+          const rollRad = Math.atan2(yRight - yLeft, 0.032);
+          const suspHeave = rp.isAnimatingRover ? Math.sin(performance.now() * 0.012) * 0.035 : 0;
+
           const roverParts = buildProceduralRoverMesh(
             roverWorldPosExag[0],
             roverWorldPosExag[1],
             roverWorldPosExag[2],
-            rp.roverHeadingRad ?? 0,
-            0.018
+            h,
+            visualScale,
+            rp.roverWheelSpinRad,
+            rp.roverSteerAngleRad,
+            pitchRad,
+            rollRad,
+            suspHeave
           );
-          drawLitMesh(roverParts.wheels, [0.22, 0.25, 0.31, 1.0]);
-          drawLitMesh(roverParts.chassis, [0.89, 0.84, 0.67, 1.0]);
-          drawLitMesh(roverParts.deck, [0.16, 0.48, 0.82, 1.0]);
-          drawLitMesh(roverParts.mast, [0.259, 0.851, 0.961, 1.0]);
+          gl.uniform1f(uUseFlatColor, 1.0);
+          drawLitMesh(roverParts.shadow, [0.02, 0.03, 0.05, 0.52]);
+          gl.uniform1f(uUseFlatColor, 2.0);
+          drawLitMesh(roverParts.wheels, [0.14, 0.17, 0.21, 1.0]);
+          drawLitMesh(roverParts.chassis, [0.64, 0.69, 0.75, 1.0]);
+          drawLitMesh(roverParts.deck, [0.92, 0.94, 0.96, 1.0]);
+          drawLitMesh(roverParts.mast, [0.56, 0.61, 0.68, 1.0]);
+          drawLitMesh(roverParts.gold, [0.83, 0.68, 0.22, 1.0]);
+
+          if (rp.isAnimatingRover) {
+            drawLitMesh(
+              buildRoverDustMesh(
+                roverWorldPosExag[0],
+                roverWorldPosExag[1],
+                roverWorldPosExag[2],
+                h,
+                visualScale,
+                (performance.now() * 0.0022) % 1
+              ),
+              [0.52, 0.50, 0.47, 0.38]
+            );
+          }
         }
       }
 
@@ -1462,7 +1607,7 @@ export default function LunarTerrain3DViewer({
     st.terrainCount = meshBuffers.indices.length;
     st.skirtCount = meshBuffers.skirtIndices.length;
     scheduleDrawRef.current();
-  }, [useFallback, meshBuffers]);
+  }, [useFallback, hasMesh, meshBuffers]);
 
   // Effect C: Upload draped raster texture when image loads
   useEffect(() => {
@@ -1740,152 +1885,340 @@ export default function LunarTerrain3DViewer({
               handleViewportClick(e.clientX, e.clientY);
             }
           }}
-          onWheel={(e) => {
-            e.preventDefault();
-            const factor = e.deltaY < 0 ? 0.88 : 1.12;
-            targetCamRef.current = {
-              ...targetCamRef.current,
-              dist: Math.max(0.75, Math.min(5.2, targetCamRef.current.dist * factor)),
-            };
-            scheduleDrawRef.current();
-          }}
-        />
+            onWheel={(e) => {
+              e.preventDefault();
+              const factor = e.deltaY < 0 ? 0.88 : 1.12;
+              targetCamRef.current = {
+                ...targetCamRef.current,
+                dist: Math.max(0.75, Math.min(5.2, targetCamRef.current.dist * factor)),
+              };
+              scheduleDrawRef.current();
+            }}
+          />
+          <canvas
+            ref={labelCanvasRef}
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          />
         </>
       )}
 
-      {/* Top-Band Non-Overlapping Terrain Honesty & Mode Controls */}
-      <div className="pointer-events-none absolute inset-x-4 top-16 z-10 flex flex-wrap items-start justify-between gap-2">
-        <div className="flex max-w-lg flex-col gap-1.5">
-          {isApproxActive ? (
-            <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/60 bg-amber-950/85 px-2.5 py-1.5 text-[10px] text-amber-200 shadow-lg">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-              <span>
-                <strong>APPROXIMATE 3D RELIEF:</strong> Image-derived surface estimate from current observation (NOT measured DEM elevation) • Drag: rotate • Shift/Right-drag: pan
+      {hudLayout === "simulator" ? (
+        <>
+          {/* Simulator Minimal Top-Left Expandable Scientific Indicator */}
+          <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-md flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => setWarningExpanded((v) => !v)}
+              className={`pointer-events-auto flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-left text-[10px] shadow-lg transition-colors ${
+                isApproxActive
+                  ? "border-amber-500/55 bg-amber-950/85 text-amber-200 hover:bg-amber-950"
+                  : "border-[var(--border-subtle)] bg-[#080b12]/90 text-[#edf2f7] hover:bg-[#0e1420]"
+              }`}
+            >
+              {isApproxActive ? (
+                <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" />
+              ) : (
+                <ShieldAlert className="h-3 w-3 shrink-0 text-[#42d9f5]" />
+              )}
+              <span className="font-mono-tech">
+                {isApproxActive
+                  ? "APPROX 3D RELIEF (NO DEM)"
+                  : `3D DEM (${terrainGrid?.rows}x${terrainGrid?.cols}) • ${verticalExaggeration.toFixed(1)}x`}
               </span>
+              {!hideHud && cameraMode !== "overview" && (
+                <span className="ml-1 border-l border-white/15 pl-1.5 font-mono-tech text-[#42d9f5]">
+                  {cameraMode === "follow" ? "FOLLOW" : "POV"}
+                  {isAnimatingRover ? " • LIVE" : ""}
+                </span>
+              )}
+            </button>
+            {warningExpanded && (
+              <div className="pointer-events-auto rounded-md border border-[var(--border-subtle)] bg-[#080b12]/95 px-2.5 py-1.5 text-[10px] text-[#cbd5e1] shadow-lg">
+                {isApproxActive
+                  ? "Image-derived approximate surface estimate from current observation (NOT measured DEM elevation or verified vehicle dynamics)."
+                  : `Native ${terrainMeta?.native_dem_resolution_m ?? 2.0} m/px DEM with ${verticalExaggeration.toFixed(1)}x visual exaggeration (NOT true boulder heights).`}
+              </div>
+            )}
+          </div>
+
+          {/* Simulator Top-Right Collapsible Terrain Settings + Hide HUD */}
+          <div className="pointer-events-none absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5">
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              {!hideHud && (
+                <button
+                  type="button"
+                  onClick={() => setTerrainSettingsOpen((v) => !v)}
+                  aria-expanded={terrainSettingsOpen}
+                  className={`glass-hud inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium shadow-lg transition-colors ${
+                    terrainSettingsOpen
+                      ? "border-[#42d9f5]/60 bg-[#42d9f5]/15 text-[#42d9f5]"
+                      : "border-[var(--border-subtle)] bg-[#080b12]/90 text-[#edf2f7] hover:bg-[#111827]"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Terrain Settings
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setHideHud((v) => !v)}
+                aria-pressed={hideHud}
+                className="glass-hud inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1 text-[11px] font-medium text-[#edf2f7] shadow-lg hover:bg-[#111827]"
+              >
+                {hideHud ? <Eye className="h-3.5 w-3.5 text-[#42d9f5]" /> : <EyeOff className="h-3.5 w-3.5" />}
+                {hideHud ? "Show HUD" : "Hide HUD"}
+              </button>
             </div>
-          ) : (
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#edf2f7] shadow-lg">
-              <span className="text-[#42d9f5]">3D DEM TERRAIN ({terrainGrid?.rows}x{terrainGrid?.cols})</span> • Native{" "}
-              {terrainMeta?.native_dem_resolution_m ?? 2.0} m/px • Visual Exag {verticalExaggeration.toFixed(1)}x (NOT true
-              boulder heights)
+
+            {!hideHud && terrainSettingsOpen && (
+              <div className="glass-hud pointer-events-auto w-64 space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/95 p-3 text-[11px] text-[#edf2f7] shadow-xl">
+                <label className="block space-y-1">
+                  <span className="flex items-center gap-1 text-[10px] text-[#93a4b8]">
+                    <Layers className="h-3 w-3 text-[#42d9f5]" />
+                    Surface Texture
+                  </span>
+                  <select
+                    aria-label="3D terrain surface texture"
+                    value={activeOverlayId}
+                    onChange={(e) => onChangeOverlayId(e.target.value)}
+                    className="w-full rounded border border-[#263344] bg-[#161e2b] px-2 py-1 text-[11px] text-[#edf2f7]"
+                  >
+                    {drapeChoices.map((l) => (
+                      <option key={l.layer_id} value={l.layer_id}>
+                        {l.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1 font-mono-tech text-[10px]">
+                  <span className="flex justify-between text-[#93a4b8]">
+                    <span>Exaggeration</span>
+                    <span className="text-[#edf2f7]">{verticalExaggeration.toFixed(1)}x</span>
+                  </span>
+                  <input
+                    type="range"
+                    aria-label="DEM vertical exaggeration"
+                    min={1}
+                    max={5}
+                    step={0.5}
+                    value={verticalExaggeration}
+                    onChange={(e) => onChangeExaggeration(Number(e.target.value))}
+                    className="w-full accent-[#42d9f5]"
+                  />
+                </label>
+
+                <label className="block space-y-1 font-mono-tech text-[10px]">
+                  <span className="flex items-center justify-between text-[#93a4b8]">
+                    <span className="inline-flex items-center gap-1">
+                      <Sun className="h-3 w-3 text-[#f2d27f]" />
+                      Sun Azimuth
+                    </span>
+                    <span className="text-[#edf2f7]">{sunAzimuthDeg}°</span>
+                  </span>
+                  <input
+                    type="range"
+                    aria-label="Solar illumination azimuth"
+                    min={0}
+                    max={360}
+                    step={5}
+                    value={sunAzimuthDeg}
+                    onChange={(e) => setSunAzimuthDeg(Number(e.target.value))}
+                    className="w-full accent-[#f2d27f]"
+                  />
+                </label>
+
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="text-[10px] text-[#93a4b8]">3D Terrain Cutaway</span>
+                  <button
+                    type="button"
+                    aria-pressed={showCutaway}
+                    onClick={() => setShowCutaway((v) => !v)}
+                    className={`rounded border px-2 py-0.5 font-mono-tech text-[10px] transition-colors ${
+                      showCutaway
+                        ? "border-[#42d9f5]/50 bg-[#42d9f5]/15 text-[#42d9f5]"
+                        : "border-[#263344] bg-[#161e2b] text-[#93a4b8]"
+                    }`}
+                  >
+                    {showCutaway ? "On" : "Off"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Simulator Compact Bottom-Right Status Indicator */}
+          {!hideHud && (
+            <div className="pointer-events-none absolute right-3 bottom-3 z-10 rounded-md border border-[var(--border-subtle)] bg-[#080b12]/88 px-2.5 py-1 font-mono-tech text-[10px] text-[#cbd5e1] shadow-lg">
+              {isApproxActive
+                ? "Approx Relief [0..14 rel-units]"
+                : `DEM ${terrainMeta?.native_dem_resolution_m ?? 2.0} m/px • Elev [${elevRange[0].toFixed(0)}..${elevRange[1].toFixed(0)} m] • Slope ${terrainMeta?.max_slope_deg?.toFixed(1) ?? "?"}°`}
               <span ref={frameMsSpanRef} />
             </div>
           )}
-          {useFallback && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-[#e9c46a]/55 bg-[#101620]/92 px-2.5 py-1 text-[10px] text-[#f2d27f]">
-              <AlertTriangle className="h-3 w-3 shrink-0" />
-              <span>WebGL fallback active: showing shaded 2D DEM relief + draped overlay.</span>
-            </div>
-          )}
-          {(cameraMode !== "overview" || isAnimatingRover || roverCurrentPx || roverStartPx) && (
-            <div className="rounded-lg border border-[#42d9f5]/40 bg-[#080b12]/90 px-2.5 py-1 font-mono-tech text-[10px] text-[#42d9f5] shadow-lg">
-              {cameraMode === "follow"
-                ? "CAMERA: FOLLOW ROVER (3RD PERSON)"
-                : cameraMode === "pov"
-                ? "CAMERA: ROVER POV (1ST PERSON MAST)"
-                : "CAMERA: MISSION OVERVIEW"}
-              {isAnimatingRover ? " • TRAVERSING" : ""}
-            </div>
-          )}
-        </div>
 
-        {/* Compact Top Terrain Mode, Exaggeration & Elevation Controls */}
-        <div className="glass-hud pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/92 px-3 py-1.5 text-[11px] text-[#edf2f7] shadow-lg">
-          <label className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-[#42d9f5]" />
-            <span className="text-[#93a4b8]">Mode:</span>
-            <select
-              aria-label="3D terrain surface texture"
-              value={activeOverlayId}
-              onChange={(e) => onChangeOverlayId(e.target.value)}
-              className="rounded border border-[#263344] bg-[#161e2b] px-2 py-0.5 text-[11px] text-[#edf2f7]"
+          {/* Simulator Compact 3D Orientation Compass */}
+          {!hideHud && (
+            <div
+              aria-label="3D orientation compass"
+              title="Click to reset North orientation"
+              onClick={() => {
+                targetCamRef.current = { ...targetCamRef.current, yawDeg: 0 };
+                scheduleDrawRef.current();
+              }}
+              className="glass-hud absolute bottom-3 left-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#080b12]/90 shadow-lg hover:border-[var(--accent-primary)]/60"
             >
-              {drapeChoices.map((l) => (
-                <option key={l.layer_id} value={l.layer_id}>
-                  {l.title}
-                </option>
-              ))}
-            </select>
-          </label>
+              <div
+                ref={compassRingRef}
+                className="relative flex h-8 w-8 items-center justify-center transition-transform duration-75"
+                style={{ transform: "rotate(38deg)" }}
+              >
+                <span className="absolute top-0 font-mono-tech text-[7px] font-bold text-[#42d9f5]">N</span>
+                <span className="absolute right-0.5 font-mono-tech text-[6px] text-[#93a4b8]">E</span>
+                <span className="absolute bottom-0 font-mono-tech text-[6px] text-[#93a4b8]">S</span>
+                <span className="absolute left-0.5 font-mono-tech text-[6px] text-[#93a4b8]">W</span>
+                <Compass className="h-3 w-3 text-[#edf2f7]/80" />
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* Explorer Top-Band Non-Overlapping Terrain Honesty & Mode Controls */}
+          <div className="pointer-events-none absolute inset-x-4 top-16 z-10 flex flex-wrap items-start justify-between gap-2">
+            <div className="flex max-w-lg flex-col gap-1.5">
+              {isApproxActive ? (
+                <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/60 bg-amber-950/85 px-2.5 py-1.5 text-[10px] text-amber-200 shadow-lg">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                  <span>
+                    <strong>APPROXIMATE 3D RELIEF:</strong> Image-derived surface estimate from current observation (NOT measured DEM elevation) • Drag: rotate • Shift/Right-drag: pan
+                  </span>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#edf2f7] shadow-lg">
+                  <span className="text-[#42d9f5]">3D DEM TERRAIN ({terrainGrid?.rows}x{terrainGrid?.cols})</span> • Native{" "}
+                  {terrainMeta?.native_dem_resolution_m ?? 2.0} m/px • Visual Exag {verticalExaggeration.toFixed(1)}x (NOT true
+                  boulder heights)
+                  <span ref={frameMsSpanRef} />
+                </div>
+              )}
+              {useFallback && (
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#e9c46a]/55 bg-[#101620]/92 px-2.5 py-1 text-[10px] text-[#f2d27f]">
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                  <span>WebGL fallback active: showing shaded 2D DEM relief + draped overlay.</span>
+                </div>
+              )}
+              {(cameraMode !== "overview" || isAnimatingRover || roverCurrentPx || roverStartPx) && (
+                <div className="rounded-lg border border-[#42d9f5]/40 bg-[#080b12]/90 px-2.5 py-1 font-mono-tech text-[10px] text-[#42d9f5] shadow-lg">
+                  {cameraMode === "follow"
+                    ? "CAMERA: FOLLOW ROVER (3RD PERSON)"
+                    : cameraMode === "pov"
+                    ? "CAMERA: ROVER POV (1ST PERSON MAST)"
+                    : "CAMERA: MISSION OVERVIEW"}
+                  {isAnimatingRover ? " • TRAVERSING" : ""}
+                </div>
+              )}
+            </div>
 
-          <label className="flex items-center gap-1.5 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px]">
-            <span className="text-[#93a4b8]">Exag:</span>
-            <input
-              type="range"
-              aria-label="DEM vertical exaggeration"
-              min={1}
-              max={5}
-              step={0.5}
-              value={verticalExaggeration}
-              onChange={(e) => onChangeExaggeration(Number(e.target.value))}
-              className="w-20 accent-[#42d9f5]"
-            />
-            <span>{verticalExaggeration.toFixed(1)}x</span>
-          </label>
+            {/* Compact Top Terrain Mode, Exaggeration & Elevation Controls */}
+            <div className="glass-hud pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/92 px-3 py-1.5 text-[11px] text-[#edf2f7] shadow-lg">
+              <label className="flex items-center gap-1.5">
+                <Layers className="h-3.5 w-3.5 text-[#42d9f5]" />
+                <span className="text-[#93a4b8]">Mode:</span>
+                <select
+                  aria-label="3D terrain surface texture"
+                  value={activeOverlayId}
+                  onChange={(e) => onChangeOverlayId(e.target.value)}
+                  className="rounded border border-[#263344] bg-[#161e2b] px-2 py-0.5 text-[11px] text-[#edf2f7]"
+                >
+                  {drapeChoices.map((l) => (
+                    <option key={l.layer_id} value={l.layer_id}>
+                      {l.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-          <label className="flex items-center gap-1.5 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px]">
-            <Sun className="h-3 w-3 text-[#f2d27f]" />
-            <span className="text-[#93a4b8]">Sun:</span>
-            <input
-              type="range"
-              aria-label="Solar illumination azimuth"
-              min={0}
-              max={360}
-              step={5}
-              value={sunAzimuthDeg}
-              onChange={(e) => setSunAzimuthDeg(Number(e.target.value))}
-              className="w-16 accent-[#f2d27f]"
-            />
-            <span>{sunAzimuthDeg}°</span>
-          </label>
+              <label className="flex items-center gap-1.5 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px]">
+                <span className="text-[#93a4b8]">Exag:</span>
+                <input
+                  type="range"
+                  aria-label="DEM vertical exaggeration"
+                  min={1}
+                  max={5}
+                  step={0.5}
+                  value={verticalExaggeration}
+                  onChange={(e) => onChangeExaggeration(Number(e.target.value))}
+                  className="w-20 accent-[#42d9f5]"
+                />
+                <span>{verticalExaggeration.toFixed(1)}x</span>
+              </label>
 
-          <button
-            type="button"
-            aria-pressed={showCutaway}
-            onClick={() => setShowCutaway((v) => !v)}
-            className={`rounded border px-2 py-0.5 font-mono-tech text-[10px] transition-colors ${
-              showCutaway
-                ? "border-[#42d9f5]/50 bg-[#42d9f5]/15 text-[#42d9f5]"
-                : "border-[#263344] bg-[#161e2b] text-[#93a4b8]"
-            }`}
+              <label className="flex items-center gap-1.5 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px]">
+                <Sun className="h-3 w-3 text-[#f2d27f]" />
+                <span className="text-[#93a4b8]">Sun:</span>
+                <input
+                  type="range"
+                  aria-label="Solar illumination azimuth"
+                  min={0}
+                  max={360}
+                  step={5}
+                  value={sunAzimuthDeg}
+                  onChange={(e) => setSunAzimuthDeg(Number(e.target.value))}
+                  className="w-16 accent-[#f2d27f]"
+                />
+                <span>{sunAzimuthDeg}°</span>
+              </label>
+
+              <button
+                type="button"
+                aria-pressed={showCutaway}
+                onClick={() => setShowCutaway((v) => !v)}
+                className={`rounded border px-2 py-0.5 font-mono-tech text-[10px] transition-colors ${
+                  showCutaway
+                    ? "border-[#42d9f5]/50 bg-[#42d9f5]/15 text-[#42d9f5]"
+                    : "border-[#263344] bg-[#161e2b] text-[#93a4b8]"
+                }`}
+              >
+                Cutaway
+              </button>
+
+              <span
+                className="inline-flex items-center gap-1 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px] text-[#f2d27f]"
+                title="Coarse 2.0 m/px DEM resolves broad terrain macro-slope only"
+              >
+                <ShieldAlert className="h-3 w-3 shrink-0" />
+                {isApproxActive
+                  ? "Approx Relief [0..14 rel-units]"
+                  : `Elev [${elevRange[0].toFixed(0)}..${elevRange[1].toFixed(0)} m] • Slope ${terrainMeta?.max_slope_deg?.toFixed(1) ?? "?"}°`}
+              </span>
+            </div>
+          </div>
+
+          {/* Compact 3D Orientation Compass (bottom-left above coordinate pill) */}
+          <div
+            aria-label="3D orientation compass"
+            title="Click to reset North orientation"
+            onClick={() => {
+              targetCamRef.current = { ...targetCamRef.current, yawDeg: 0 };
+              scheduleDrawRef.current();
+            }}
+            className="glass-hud absolute bottom-14 left-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#080b12]/90 shadow-lg hover:border-[var(--accent-primary)]/60"
           >
-            Cutaway
-          </button>
-
-          <span
-            className="inline-flex items-center gap-1 border-l border-[#263344] pl-2.5 font-mono-tech text-[10px] text-[#f2d27f]"
-            title="Coarse 2.0 m/px DEM resolves broad terrain macro-slope only"
-          >
-            <ShieldAlert className="h-3 w-3 shrink-0" />
-            {isApproxActive
-              ? "Approx Relief [0..14 rel-units]"
-              : `Elev [${elevRange[0].toFixed(0)}..${elevRange[1].toFixed(0)} m] • Slope ${terrainMeta?.max_slope_deg?.toFixed(1) ?? "?"}°`}
-          </span>
-        </div>
-      </div>
-
-      {/* Compact 3D Orientation Compass (bottom-left above coordinate pill) */}
-      <div
-        aria-label="3D orientation compass"
-        title="Click to reset North orientation"
-        onClick={() => {
-          targetCamRef.current = { ...targetCamRef.current, yawDeg: 0 };
-          scheduleDrawRef.current();
-        }}
-        className="glass-hud absolute bottom-14 left-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#080b12]/90 shadow-lg hover:border-[var(--accent-primary)]/60"
-      >
-        <div
-          ref={compassRingRef}
-          className="relative flex h-9 w-9 items-center justify-center transition-transform duration-75"
-          style={{ transform: "rotate(38deg)" }}
-        >
-          <span className="absolute top-0 font-mono-tech text-[8px] font-bold text-[#42d9f5]">N</span>
-          <span className="absolute right-0.5 font-mono-tech text-[7px] text-[#93a4b8]">E</span>
-          <span className="absolute bottom-0 font-mono-tech text-[7px] text-[#93a4b8]">S</span>
-          <span className="absolute left-0.5 font-mono-tech text-[7px] text-[#93a4b8]">W</span>
-          <Compass className="h-3.5 w-3.5 text-[#edf2f7]/80" />
-        </div>
-      </div>
+            <div
+              ref={compassRingRef}
+              className="relative flex h-9 w-9 items-center justify-center transition-transform duration-75"
+              style={{ transform: "rotate(38deg)" }}
+            >
+              <span className="absolute top-0 font-mono-tech text-[8px] font-bold text-[#42d9f5]">N</span>
+              <span className="absolute right-0.5 font-mono-tech text-[7px] text-[#93a4b8]">E</span>
+              <span className="absolute bottom-0 font-mono-tech text-[7px] text-[#93a4b8]">S</span>
+              <span className="absolute left-0.5 font-mono-tech text-[7px] text-[#93a4b8]">W</span>
+              <Compass className="h-3.5 w-3.5 text-[#edf2f7]/80" />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

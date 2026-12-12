@@ -450,6 +450,16 @@ export interface SpatialBoulderFeature {
     authoritative_feret_max_m?: number | null;
     authoritative_area_m2?: number | null;
     height_m?: number | null;
+    height_lower_m?: number | null;
+    height_upper_m?: number | null;
+    height_method?: string | null;
+    height_status?: string | null;
+    shadow_length_m?: number | null;
+    solar_incidence_deg?: number | null;
+    solar_elevation_deg?: number | null;
+    solar_azimuth_deg?: number | null;
+    shadow_association_status?: string | null;
+    height_rejection_reason?: string | null;
     pixel_centroid?: [number, number];
     projected_centroid_m?: [number, number] | null;
     lunar_lon_lat_deg?: [number, number] | null;

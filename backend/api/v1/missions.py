@@ -103,6 +103,18 @@ def get_photometry_section(
     return container.analysis_service.get_manifest_section(analysis_id, "photometry")
 
 
+@router.post("/photometry/enrich")
+def enrich_photometry_heights(
+    analysis_id: str,
+    actor: dict = Depends(require_read_access),
+    container: AppContainer = Depends(get_container),
+) -> dict:
+    """Compute shadow-photometry boulder heights for an existing analysis without rerunning AI."""
+    validate_safe_identifier(analysis_id, label="analysis_id")
+    authorize_analysis_access(analysis_id, actor, container, minimum_role="VIEWER")
+    return container.science_service.enrich_analysis_heights(analysis_id)
+
+
 @router.get("/population")
 def get_population_section(
     analysis_id: str,

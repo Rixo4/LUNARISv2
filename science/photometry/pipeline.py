@@ -145,11 +145,20 @@ class Stage03EPhotometryPipeline:
         )
 
         # 3. Physical shadow lengths & conditional heights & uncertainty
+        meas_transform = (
+            raster.transform
+            if raster.transform is not None
+            else (
+                tr_eff
+                if raster.nominal_gsd_m_per_px is not None and float(raster.nominal_gsd_m_per_px) > 0
+                else None
+            )
+        )
         shad_meas = measure_associated_shadows(
             analysis.records,
             shad_det,
             assoc_res,
-            transform=raster.transform,
+            transform=meas_transform,
             crs=raster.crs,
             assumed_gsd_m_per_px=raster.nominal_gsd_m_per_px,
         )
@@ -245,3 +254,46 @@ class Stage03EPhotometryPipeline:
             ai_inference_reexecuted=False,
             runtime_ms=round(runtime_ms, 3),
         )
+
+
+def merge_photometry_into_records(
+    records: tuple[Any, ...] | list[Any],
+    phot_res: PhotometryPipelineResult,
+) -> tuple[Any, ...]:
+    """Attach verified Stage 03E photometry heights & uncertainty metadata onto BoulderCatalogueRecords."""
+    from dataclasses import replace as dc_replace
+
+    by_id = {str(r["boulder_id"]): r for r in phot_res.enriched_records}
+    updated = []
+    for rec in records:
+        enr = by_id.get(rec.boulder_id)
+        if not enr:
+            updated.append(rec)
+            continue
+        est = phot_res.height_estimates.get(rec.boulder_id)
+        new_unc = dict(rec.uncertainty or {})
+        new_unc["photometry"] = {
+            "height_lower_m": enr.get("height_lower_m"),
+            "height_upper_m": enr.get("height_upper_m"),
+            "height_method": enr.get("height_method"),
+            "height_status": enr.get("height_status"),
+            "shadow_length_m": enr.get("shadow_length_m"),
+            "shadow_length_px": enr.get("shadow_length_px"),
+            "solar_incidence_deg": enr.get("solar_incidence_deg"),
+            "solar_elevation_deg": enr.get("solar_elevation_deg"),
+            "solar_azimuth_deg": enr.get("solar_azimuth_deg"),
+            "shadow_association_status": enr.get("shadow_association_status"),
+            "terrain_correction_m": enr.get("terrain_correction_m"),
+            "height_uncertainty_type": enr.get("height_uncertainty_type"),
+            "photometry_quality_flags": enr.get("photometry_quality_flags") or [],
+            "illumination_provenance": enr.get("illumination_provenance") or {},
+            "rejection_reason": est.rejection_reason if est else None,
+        }
+        updated.append(
+            dc_replace(
+                rec,
+                height_m=enr.get("height_m"),
+                uncertainty=new_unc,
+            )
+        )
+    return tuple(updated)

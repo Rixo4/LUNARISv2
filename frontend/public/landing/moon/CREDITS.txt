@@ -1,0 +1,17 @@
+Moon Textures Credit
+====================
+
+Source: NASA's Scientific Visualization Studio (SVS) "CGI Moon Kit"
+URL: https://svs.gsfc.nasa.gov/4720
+Visualizer: Ernie Wright (USRA)
+Scientist: Noah Petro (NASA/GSFC)
+
+Albedo maps (moon_2k.webp, moon_4k.webp, moon_8k.webp):
+  Derived from lroc_color_poles_2k.tif, lroc_color_poles_4k.tif, and lroc_color_poles_8k.tif,
+  based on the Lunar Reconnaissance Orbiter Camera (LROC) Wide Angle Camera (WAC) global mosaic
+  (Arizona State University / NASA GSFC).
+
+Normal map (moon_normal_4k.png):
+  Derived from ldem_16_uint.tif (Lunar Orbiter Laser Altimeter, LOLA / NASA GSFC).
+
+These datasets are in the public domain as works of NASA.

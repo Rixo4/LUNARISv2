@@ -157,7 +157,7 @@ def list_discovery_registrations_db(conn: sqlite3.Connection) -> list[dict[str, 
                bounds_lonlat_json, footprint_polygon_json, center_lon_deg, center_lat_deg,
                preview_url, metadata_json, registered_utc, updated_utc
         FROM discovery_registrations
-        ORDER BY registered_utc DESC
+        ORDER BY updated_utc DESC, registered_utc DESC
         """
     ).fetchall()
     out: list[dict[str, Any]] = []
@@ -295,6 +295,57 @@ def auto_register_analysis_discovery(
             "registered_utc": now_utc,
         }
     else:
+        # Fast-path: if this dataset_id already has a verified REGISTERED footprint, update analysis/revision without re-downloading PDS imagery
+        with sqlite3.connect(str(db_path)) as conn:
+            ensure_discovery_table(conn)
+            existing = conn.execute(
+                """
+                SELECT dataset_id, dataset_name, analysis_id, revision_id, method, status, confidence,
+                       crs_id, region_id, region_name, width_px, height_px,
+                       estimated_orientation_deg, estimated_gsd_m_per_px,
+                       bounds_lonlat_json, footprint_polygon_json, center_lon_deg, center_lat_deg,
+                       preview_url, metadata_json, registered_utc
+                FROM discovery_registrations
+                WHERE dataset_id = ? AND status = 'REGISTERED' AND bounds_lonlat_json IS NOT NULL
+                """,
+                (dataset_id,),
+            ).fetchone()
+            if existing is not None:
+                conn.execute(
+                    """
+                    UPDATE discovery_registrations
+                    SET analysis_id = ?, revision_id = ?, dataset_name = ?, updated_utc = ?
+                    WHERE dataset_id = ?
+                    """,
+                    (analysis_id, revision_id, dataset_name, now_utc, dataset_id),
+                )
+                conn.commit()
+                meta = json.loads(existing[19]) if existing[19] else {}
+                return {
+                    "dataset_id": existing[0],
+                    "dataset_name": dataset_name,
+                    "analysis_id": analysis_id,
+                    "revision_id": revision_id,
+                    "method": existing[4],
+                    "status": existing[5],
+                    "confidence": existing[6],
+                    "crs_id": existing[7],
+                    "region_id": existing[8],
+                    "region_name": existing[9],
+                    "width_px": existing[10],
+                    "height_px": existing[11],
+                    "estimated_orientation_deg": existing[12],
+                    "estimated_gsd_m_per_px": existing[13],
+                    "bounds_lonlat_deg": json.loads(existing[14]),
+                    "footprint_polygon": json.loads(existing[15]) if existing[15] else None,
+                    "center_lon_deg": existing[16],
+                    "center_lat_deg": existing[17],
+                    "preview_url": existing[18],
+                    "registered_utc": existing[20],
+                    "updated_utc": now_utc,
+                    **meta,
+                }
+
         from science.localization.pipeline import LunarLocalizationPipeline
 
         res = LunarLocalizationPipeline().localize_image(imagery_path, dataset_name=dataset_name)

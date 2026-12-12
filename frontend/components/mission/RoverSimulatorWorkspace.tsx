@@ -6,11 +6,13 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Compass,
   Crosshair,
   Eye,
   Layers,
   Loader2,
+  Maximize2,
   Mountain,
   Navigation,
   Pause,
@@ -18,6 +20,7 @@ import {
   RotateCcw,
   Save,
   ShieldAlert,
+  Sparkles,
   Video,
   ZoomIn,
   ZoomOut,
@@ -205,8 +208,18 @@ export function RoverSimulatorWorkspace() {
 
   const [roverMaxSlopeDeg, setRoverMaxSlopeDeg] = useState<number | null>(null);
   const [roverClearanceM, setRoverClearanceM] = useState<number | null>(null);
+  const [navMode, setNavMode] = useState<"exploratory" | "strict_scientific">("exploratory");
   const [unknownPolicy, setUnknownPolicy] = useState<"BLOCKED" | "PENALIZED_EXPLORATORY">("BLOCKED");
-  const [allowExploratory, setAllowExploratory] = useState<boolean>(false);
+  const [recalculationCount, setRecalculationCount] = useState<number>(0);
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
+  const [roverScaleMode, setRoverScaleMode] = useState<"enhanced" | "true">("enhanced");
+  const viewportBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const allowExploratory = navMode === "exploratory";
+  const effectiveRequireTerrain = allowExploratory ? false : requireTerrainEvidence;
+  const effectiveUnknownPolicy: "BLOCKED" | "PENALIZED_EXPLORATORY" = allowExploratory
+    ? "PENALIZED_EXPLORATORY"
+    : unknownPolicy;
 
   const [playbackState, setPlaybackState] = useState<PlaybackState>("idle");
   const [progress, setProgress] = useState<number>(0);
@@ -241,8 +254,64 @@ export function RoverSimulatorWorkspace() {
       ? `Handoff revision (${qpRevisionId}) differs from active revision (${activeAnalysis.active_revision_id}).`
       : null;
 
+  const submitRouteForDestination = (destPx: [number, number], isAutoRecalc = false) => {
+    if (!effectiveAnalysisId || !selectedCandidate) return;
+    const effectiveSlope = roverMaxSlopeDeg ?? activeRoverPreset?.max_slope_deg ?? 12.0;
+    const effectiveClear = roverClearanceM ?? activeRoverPreset?.horizontal_clearance_m ?? 0.5;
+    const useCustom =
+      allowExploratory ||
+      roverMaxSlopeDeg !== null ||
+      roverClearanceM !== null ||
+      effectiveUnknownPolicy !== (activeRoverPreset?.unknown_terrain_policy ?? "BLOCKED");
+
+    const startPayload =
+      Number.isFinite(selectedCandidate.evaluation.x_m) &&
+      Number.isFinite(selectedCandidate.evaluation.y_m)
+        ? { x_m: selectedCandidate.evaluation.x_m, y_m: selectedCandidate.evaluation.y_m }
+        : {
+            px: roverStartPx?.[0] ?? selectedCandidate.center_px[0],
+            py: roverStartPx?.[1] ?? selectedCandidate.center_px[1],
+          };
+
+    if (isAutoRecalc || latestRover) {
+      setRecalculationCount((c) => c + 1);
+    }
+
+    planRoverMut.mutate(
+      {
+        profile_id: useCustom ? null : activeRoverPreset?.profile_id ?? selectedRoverProfileId,
+        custom_profile: useCustom
+          ? {
+              profile_id: activeRoverPreset?.profile_id ?? selectedRoverProfileId,
+              display_name: activeRoverPreset?.display_name ?? "Custom Surface Rover",
+              rover_width_m: activeRoverPreset?.rover_width_m ?? 1.2,
+              rover_length_m: activeRoverPreset?.rover_length_m ?? 1.8,
+              horizontal_clearance_m: effectiveClear,
+              min_hazardous_obstacle_m: activeRoverPreset?.min_hazardous_obstacle_m ?? 2.0,
+              max_slope_deg: effectiveSlope,
+              max_roughness_m: activeRoverPreset?.max_roughness_m ?? 1.2,
+              require_terrain_evidence: effectiveRequireTerrain,
+              require_g1_validated_detector: allowExploratory ? false : requireG1Validated,
+              unknown_terrain_policy: effectiveUnknownPolicy,
+            }
+          : null,
+        start: startPayload,
+        destination: { px: destPx[0], py: destPx[1] },
+        allow_exploratory_mapped_only: allowExploratory,
+        force_recompute: isAutoRecalc,
+      },
+      {
+        onSuccess: (res) => {
+          setRoverJobId(res.job_id);
+          setActiveJobId(res.job_id);
+        },
+      }
+    );
+  };
+
   const handlePickPoint = (px: [number, number]) => {
     if (roverPickTarget !== "destination") return;
+    const hadPriorRoute = Boolean(roverDestPx || latestRover);
     setRoverDestPx(px);
     setRoverPickTarget(null);
     setPlaybackState("idle");
@@ -254,6 +323,9 @@ export function RoverSimulatorWorkspace() {
         px_x: px[0],
         px_y: px[1],
       });
+      if (selectedCandidate) {
+        submitRouteForDestination(px, hadPriorRoute);
+      }
     }
   };
 
@@ -270,16 +342,16 @@ export function RoverSimulatorWorkspace() {
       px: roverDestPx,
       dataset: datasetMeta.data,
       inspection: matchingInspection,
-      requireTerrainEvidence,
-      unknownTerrainPolicy: unknownPolicy,
+      requireTerrainEvidence: effectiveRequireTerrain,
+      unknownTerrainPolicy: effectiveUnknownPolicy,
     });
   }, [
     roverDestPx,
     pointInspectMut.data,
     effectiveAnalysisId,
     datasetMeta.data,
-    requireTerrainEvidence,
-    unknownPolicy,
+    effectiveRequireTerrain,
+    effectiveUnknownPolicy,
   ]);
 
   const rawRover = roverQuery.data?.latest ?? roverQuery.data?.results?.[0] ?? null;
@@ -316,7 +388,14 @@ export function RoverSimulatorWorkspace() {
       lastRafTsRef.current = now;
       const denom = Math.max(0.5, timeline.estimatedTravelTimeSec);
       setProgress((prev) => {
-        const next = prev + (dtSec * playbackSpeed) / denom;
+        // Smooth acceleration at launch & natural deceleration at destination arrival
+        const ease =
+          prev < 0.08
+            ? 0.35 + (prev / 0.08) * 0.65
+            : prev > 0.90
+            ? 0.28 + ((1 - prev) / 0.10) * 0.72
+            : 1.0;
+        const next = prev + ((dtSec * playbackSpeed) / denom) * ease;
         if (next >= 1) {
           setPlaybackState("completed");
           return 1;
@@ -360,6 +439,42 @@ export function RoverSimulatorWorkspace() {
     return 0;
   }, [telemetry, roverStartPx, roverDestPx]);
 
+  const roverWheelSpinRad = useMemo(
+    () => (telemetry ? telemetry.distanceTraveledM * 6.5 : 0),
+    [telemetry]
+  );
+
+  const roverSteerAngleRad = useMemo(() => {
+    if (!timeline || !telemetry || timeline.waypointsPx.length < 3) return 0;
+    const idx = telemetry.currentSegmentIndex;
+    if (idx + 2 >= timeline.waypointsPx.length) return 0;
+    const p0 = timeline.waypointsPx[idx];
+    const p1 = timeline.waypointsPx[idx + 1];
+    const p2 = timeline.waypointsPx[idx + 2];
+    const h1 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    const h2 = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+    let diff = h2 - h1;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    return Math.max(-0.4, Math.min(0.4, diff * 0.5));
+  }, [timeline, telemetry]);
+
+  const suggestedAlternative = useMemo(() => {
+    const raw = latestRover?.diagnostics?.suggested_alternative as
+      | { px?: [number, number]; xy_m?: [number, number]; distance_from_requested_m?: number }
+      | undefined;
+    if (!raw || !Array.isArray(raw.px) || raw.px.length < 2) return null;
+    return {
+      px: [Math.round(raw.px[0]), Math.round(raw.px[1])] as [number, number],
+      distanceM: typeof raw.distance_from_requested_m === "number" ? raw.distance_from_requested_m : null,
+    };
+  }, [latestRover]);
+
+  const obstaclesAvoidedCount = useMemo(() => {
+    const val = validRoute?.diagnostics?.obstacles_avoided_count;
+    return typeof val === "number" ? val : 0;
+  }, [validRoute]);
+
   const handleSelectCameraMode = (mode: RoverCameraMode) => {
     setCameraMode(mode);
     if (mode !== "overview" && viewMode !== "3d") {
@@ -385,54 +500,16 @@ export function RoverSimulatorWorkspace() {
 
   const handleComputeRoute = () => {
     if (!effectiveAnalysisId || !selectedCandidate || !roverDestPx) return;
-    if (destinationValidation && !destinationValidation.valid) return;
+    if (!allowExploratory && destinationValidation && !destinationValidation.valid) return;
+    submitRouteForDestination(roverDestPx, Boolean(latestRover));
+  };
 
-    const effectiveSlope = roverMaxSlopeDeg ?? activeRoverPreset?.max_slope_deg ?? 12.0;
-    const effectiveClear = roverClearanceM ?? activeRoverPreset?.horizontal_clearance_m ?? 0.5;
-    const useCustom =
-      roverMaxSlopeDeg !== null ||
-      roverClearanceM !== null ||
-      unknownPolicy !== (activeRoverPreset?.unknown_terrain_policy ?? "BLOCKED");
-
-    const startPayload =
-      Number.isFinite(selectedCandidate.evaluation.x_m) &&
-      Number.isFinite(selectedCandidate.evaluation.y_m)
-        ? { x_m: selectedCandidate.evaluation.x_m, y_m: selectedCandidate.evaluation.y_m }
-        : {
-            px: roverStartPx?.[0] ?? selectedCandidate.center_px[0],
-            py: roverStartPx?.[1] ?? selectedCandidate.center_px[1],
-          };
-
-    planRoverMut.mutate(
-      {
-        profile_id: useCustom ? null : activeRoverPreset?.profile_id ?? selectedRoverProfileId,
-        custom_profile: useCustom
-          ? {
-              profile_id: activeRoverPreset?.profile_id ?? selectedRoverProfileId,
-              display_name: activeRoverPreset?.display_name ?? "Custom Surface Rover",
-              rover_width_m: activeRoverPreset?.rover_width_m ?? 1.2,
-              rover_length_m: activeRoverPreset?.rover_length_m ?? 1.8,
-              horizontal_clearance_m: effectiveClear,
-              min_hazardous_obstacle_m: activeRoverPreset?.min_hazardous_obstacle_m ?? 2.0,
-              max_slope_deg: effectiveSlope,
-              max_roughness_m: activeRoverPreset?.max_roughness_m ?? 1.2,
-              require_terrain_evidence: requireTerrainEvidence,
-              require_g1_validated_detector: requireG1Validated,
-              unknown_terrain_policy: unknownPolicy,
-            }
-          : null,
-        start: startPayload,
-        destination: { px: roverDestPx[0], py: roverDestPx[1] },
-        allow_exploratory_mapped_only: allowExploratory,
-        force_recompute: false,
-      },
-      {
-        onSuccess: (res) => {
-          setRoverJobId(res.job_id);
-          setActiveJobId(res.job_id);
-        },
-      }
-    );
+  const handleApproveSuggestedAlternative = () => {
+    if (!suggestedAlternative) return;
+    setRoverDestPx(suggestedAlternative.px);
+    setPlaybackState("idle");
+    setProgress(0);
+    submitRouteForDestination(suggestedAlternative.px, true);
   };
 
   const handleSaveScenario = (e: React.FormEvent) => {
@@ -535,18 +612,17 @@ export function RoverSimulatorWorkspace() {
           />
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/8 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
                 <strong className="text-[var(--status-amber-text)]">
-                  Surface Rover Navigation Simulation
+                  Conditional Surface Rover Simulation
                 </strong>{" "}
-                · Uses Stage 06C A* pathfinding on mapped terrain · G1 detector gate{" "}
-                <span className="font-mono-tech">NOT_PASSED</span> · Travel time uses documented{" "}
-                <span className="font-mono-tech">{DEFAULT_ROVER_NOMINAL_SPEED_MPS} m/s</span> kinematic
-                assumption (NOT spacecraft descent physics).
+                · {allowExploratory ? "Exploratory Navigation (mapped obstacles; DEM optional)" : "Strict Scientific Navigation (DEM & terrain gates enforced)"} · G1{" "}
+                <span className="font-mono-tech">NOT_PASSED</span> · Simulated{" "}
+                <span className="font-mono-tech">{DEFAULT_ROVER_NOMINAL_SPEED_MPS} m/s</span> kinematic assumption (not certified traversability).
               </span>
             </div>
             {revisionMismatchWarning && (
@@ -557,17 +633,18 @@ export function RoverSimulatorWorkspace() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-            <div className="space-y-4 xl:col-span-8">
+            {/* Dominant Interactive 3D / 2D Terrain & Bottom Mission Control Bar */}
+            <div className="space-y-3 xl:col-span-8">
               <PanelCard>
                 <SectionHeader
-                  title="Lunar Surface Traverse Map"
+                  title="Lunar Surface Traverse"
                   subtitle={`${datasetMeta.data?.name ?? effectiveDatasetId} · ${
                     datasetMeta.data?.coordinate_system_mode === "lunar_georeferenced"
                       ? `${datasetMeta.data?.crs_id ?? "IAU_2015:30100"}`
                       : "Tier B Image-Local"
-                  }`}
+                  }${!datasetMeta.data?.has_dem ? " · Approx. 3D Relief" : ""}`}
                   action={
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       <div
                         role="group"
                         aria-label="3D Camera Mode"
@@ -587,13 +664,13 @@ export function RoverSimulatorWorkspace() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => handleSelectCameraMode(id)}
-                              className={`inline-flex items-center gap-1 rounded-[3px] border px-2 py-1 text-[11px] font-medium transition-colors duration-150 ${
+                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors duration-150 ${
                                 active
                                   ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 font-semibold text-[var(--text-primary)] shadow-[0_0_8px_rgba(59,130,246,0.22)]"
                                   : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                               }`}
                             >
-                              <Icon className="h-3 w-3" />
+                              <Icon className="h-3 w-3 shrink-0" />
                               {label}
                             </button>
                           );
@@ -611,7 +688,7 @@ export function RoverSimulatorWorkspace() {
                             type="button"
                             aria-pressed={viewMode === m}
                             onClick={() => setViewMode(m)}
-                            className={`rounded-[3px] border px-2 py-1 font-mono-tech text-[11px] font-semibold uppercase transition-colors duration-150 ${
+                            className={`rounded-[3px] border px-1.5 py-0.5 font-mono-tech text-[11px] font-semibold uppercase transition-colors duration-150 ${
                               viewMode === m
                                 ? "border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 text-[var(--text-primary)]"
                                 : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -622,16 +699,6 @@ export function RoverSimulatorWorkspace() {
                         ))}
                       </div>
 
-                      <Button
-                        size="xs"
-                        variant={roverPickTarget === "destination" ? "primary" : "secondary"}
-                        onClick={() =>
-                          setRoverPickTarget(roverPickTarget === "destination" ? null : "destination")
-                        }
-                      >
-                        <Crosshair className="h-3.5 w-3.5" />
-                        {roverPickTarget === "destination" ? "Click Terrain to Set Dest…" : "Pick Destination"}
-                      </Button>
                       <Button
                         size="xs"
                         variant="ghost"
@@ -676,10 +743,24 @@ export function RoverSimulatorWorkspace() {
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                       </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        aria-label="Toggle fullscreen viewport"
+                        onClick={() => {
+                          if (!document.fullscreenElement) {
+                            void viewportBoxRef.current?.requestFullscreen?.();
+                          } else {
+                            void document.exitFullscreen?.();
+                          }
+                        }}
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   }
                 />
-                <div className="p-3 space-y-3">
+                <div className="p-3 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
                     <span className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)]">
                       <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
@@ -709,8 +790,20 @@ export function RoverSimulatorWorkspace() {
                       />
                       Mapped Boulders
                     </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRoverScaleMode((m) => (m === "enhanced" ? "true" : "enhanced"))
+                      }
+                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      title="Visual rover size only; does not change actual collision footprint"
+                    >
+                      Rover Scale: {roverScaleMode === "enhanced" ? "Enhanced" : "True"}
+                    </button>
                     <span className="ml-auto font-mono-tech text-[10px] text-[var(--text-tertiary)]">
-                      {viewMode === "3d"
+                      {roverPickTarget === "destination"
+                        ? "Click anywhere inside observed terrain to set destination"
+                        : viewMode === "3d"
                         ? cameraMode === "overview"
                           ? "Drag to orbit • Shift-drag to pan • Scroll to zoom"
                           : cameraMode === "follow"
@@ -720,7 +813,10 @@ export function RoverSimulatorWorkspace() {
                     </span>
                   </div>
 
-                  <div className="relative h-[520px] w-full overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[#05070b]">
+                  <div
+                    ref={viewportBoxRef}
+                    className="relative h-[620px] w-full overflow-hidden rounded-[6px] border border-[var(--border-subtle)] bg-[#05070b]"
+                  >
                     {viewMode === "3d" ? (
                       <LunarTerrain3DViewer
                         analysisId={effectiveAnalysisId}
@@ -758,6 +854,14 @@ export function RoverSimulatorWorkspace() {
                         roverPickTarget={roverPickTarget === "destination" ? "destination" : null}
                         onPickRoverPointPx={handlePickPoint}
                         isAnimatingRover={playbackState === "playing"}
+                        roverWheelSpinRad={roverWheelSpinRad}
+                        roverSteerAngleRad={roverSteerAngleRad}
+                        roverScaleMode={roverScaleMode}
+                        isRecalculatingRoute={isPlanningJobActive && Boolean(latestRover)}
+                        hudLayout="simulator"
+                        suggestedAltPx={
+                          latestRover && !latestRover.feasible ? suggestedAlternative?.px ?? null : null
+                        }
                         onSelectBoulder={() => {}}
                         onSelectCell={() => {}}
                       />
@@ -790,385 +894,171 @@ export function RoverSimulatorWorkspace() {
                       />
                     )}
                   </div>
-                </div>
-              </PanelCard>
 
-              <PanelCard>
-                <SectionHeader
-                  title="Rover Traverse Playback"
-                  subtitle={
-                    timeline
-                      ? `${validRoute?.status} · ${timeline.waypointsPx.length} waypoints`
-                      : "Compute a valid A* route to enable simulation playback"
-                  }
-                  action={
-                    telemetry ? (
-                      <span className="font-mono-tech text-xs text-[var(--accent-primary)]">
-                        {telemetry.completed
-                          ? "Mission Complete"
-                          : playbackState === "playing"
-                          ? "Traversing"
-                          : playbackState === "paused"
-                          ? "Paused"
-                          : "Ready"}
-                      </span>
-                    ) : null
-                  }
-                />
-                <div className="p-3 space-y-2.5">
-                  <div className="h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                    <div
-                      className={`h-full transition-all duration-150 ${
-                        playbackState === "playing" ? "lunaris-progress-live" : "bg-[var(--accent-primary)]"
-                      }`}
-                      style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+                  {/* Dedicated Bottom Mission Control Bar */}
+                  <div className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-3 space-y-2.5">
+                    <div className="h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                      <div
+                        className={`h-full transition-all duration-150 ${
+                          playbackState === "playing" ? "lunaris-progress-live" : "bg-[var(--accent-primary)]"
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      aria-label="Rover traverse timeline"
+                      min={0}
+                      max={100}
+                      step={0.5}
+                      value={Math.round(progress * 1000) / 10}
+                      disabled={!timeline}
+                      onChange={(e) => {
+                        const next = Number(e.target.value) / 100;
+                        setProgress(next);
+                        setPlaybackState(next >= 1 ? "completed" : "paused");
+                      }}
+                      className="w-full accent-[var(--accent-primary)]"
                     />
-                  </div>
-                  <input
-                    type="range"
-                    aria-label="Rover traverse timeline"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={Math.round(progress * 1000) / 10}
-                    disabled={!timeline}
-                    onChange={(e) => {
-                      const next = Number(e.target.value) / 100;
-                      setProgress(next);
-                      setPlaybackState(next >= 1 ? "completed" : "paused");
-                    }}
-                    className="w-full accent-[var(--accent-primary)]"
-                  />
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {playbackState !== "playing" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div
+                        role="group"
+                        aria-label="Navigation Mode"
+                        className="inline-flex rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={navMode === "exploratory"}
+                          onClick={() => setNavMode("exploratory")}
+                          className={`rounded-[3px] px-2 py-1 text-[11px] font-medium transition-colors ${
+                            navMode === "exploratory"
+                              ? "bg-[var(--accent-primary)]/20 font-semibold text-[#42d9f5]"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          Exploratory
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={navMode === "strict_scientific"}
+                          onClick={() => setNavMode("strict_scientific")}
+                          className={`rounded-[3px] px-2 py-1 text-[11px] font-medium transition-colors ${
+                            navMode === "strict_scientific"
+                              ? "bg-[var(--accent-primary)]/20 font-semibold text-[#f2d27f]"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          Strict Scientific
+                        </button>
+                      </div>
+
                       <Button
                         size="sm"
-                        variant="primary"
-                        disabled={!timeline}
-                        onClick={() => {
-                          if (progress >= 1) setProgress(0);
-                          setPlaybackState("playing");
-                        }}
+                        variant={roverPickTarget === "destination" ? "primary" : "secondary"}
+                        onClick={() =>
+                          setRoverPickTarget(roverPickTarget === "destination" ? null : "destination")
+                        }
                       >
-                        <Play className="h-3.5 w-3.5" />
-                        {playbackState === "paused"
-                          ? "Resume"
-                          : playbackState === "completed"
-                          ? "Replay"
-                          : "Start"}
+                        <Crosshair className="h-3.5 w-3.5" />
+                        {roverPickTarget === "destination" ? "Click Terrain…" : "Pick Destination"}
                       </Button>
-                    )}
 
-                    {playbackState === "playing" && (
                       <Button
                         size="sm"
                         variant="secondary"
-                        onClick={() => setPlaybackState("paused")}
+                        disabled={
+                          !roverDestPx ||
+                          isPlanningJobActive ||
+                          (!allowExploratory && Boolean(destinationValidation && !destinationValidation.valid))
+                        }
+                        onClick={handleComputeRoute}
                       >
-                        <Pause className="h-3.5 w-3.5" />
-                        Pause
+                        {isPlanningJobActive ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            Routing…
+                          </>
+                        ) : (
+                          <>
+                            <Navigation className="h-3.5 w-3.5" />
+                            {latestRover ? "Recalculate" : "Compute Route"}
+                          </>
+                        )}
                       </Button>
-                    )}
 
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={!timeline}
-                      onClick={() => {
-                        setProgress(0);
-                        setPlaybackState("playing");
-                      }}
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Replay
-                    </Button>
+                      <div className="h-5 w-px bg-[var(--border-subtle)]" />
 
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={!timeline}
-                      onClick={() => {
-                        setPlaybackState("idle");
-                        setProgress(0);
-                      }}
-                    >
-                      Reset
-                    </Button>
+                      {playbackState !== "playing" ? (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          disabled={!timeline}
+                          onClick={() => {
+                            if (progress >= 1) setProgress(0);
+                            setPlaybackState("playing");
+                          }}
+                        >
+                          <Play className="h-3.5 w-3.5" />
+                          {playbackState === "paused"
+                            ? "Resume"
+                            : playbackState === "completed"
+                            ? "Replay"
+                            : "Start"}
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setPlaybackState("paused")}
+                        >
+                          <Pause className="h-3.5 w-3.5" />
+                          Pause
+                        </Button>
+                      )}
 
-                    <label className="ml-auto flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                      <span>Speed:</span>
-                      <select
-                        aria-label="Simulation playback speed"
-                        value={playbackSpeed}
-                        onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
-                        className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!timeline}
+                        onClick={() => {
+                          setPlaybackState("idle");
+                          setProgress(0);
+                        }}
                       >
-                        {[0.5, 1, 2, 4, 10].map((v) => (
-                          <option key={v} value={v}>
-                            {v}×
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset
+                      </Button>
+
+                      <label className="ml-auto flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                        <span>Speed:</span>
+                        <select
+                          aria-label="Simulation playback speed"
+                          value={playbackSpeed}
+                          onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
+                          className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
+                        >
+                          {[1, 5, 10, 25, 50].map((v) => (
+                            <option key={v} value={v}>
+                              {v}×
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </PanelCard>
             </div>
 
-            <div className="space-y-4 xl:col-span-4">
-              <PanelCard>
-                <SectionHeader
-                  title="Landing Site (Start)"
-                  subtitle={`${selectedCandidate.candidate_id} · Rank #${selectedCandidate.rank ?? "—"}`}
-                  action={
-                    <AvailabilityBadge
-                      status={
-                        selectedCandidate.screening_classification ===
-                        "LIMITED_MAPPED_OBSTACLE_SCREENING_ONLY"
-                          ? "LIMITED"
-                          : "SUPPORTED"
-                      }
-                    />
-                  }
-                />
-                <div className="p-3 space-y-1">
-                  <MetricRow label="Analysis ID" value={activeAnalysis?.analysis_id ?? "—"} mono />
-                  <MetricRow
-                    label="Revision / Hazard"
-                    value={`${activeAnalysis?.active_revision_id} · h${activeAnalysis?.hazard_version}`}
-                    mono
-                  />
-                  <MetricRow
-                    label="Start Pixel"
-                    value={
-                      roverStartPx
-                        ? `(${roverStartPx[0]}, ${roverStartPx[1]}) px`
-                        : `(${Math.round(selectedCandidate.center_px[0])}, ${Math.round(selectedCandidate.center_px[1])}) px`
-                    }
-                    mono
-                  />
-                  {selectedCandidate.center_lunar_lon_lat_deg && (
-                    <MetricRow
-                      label="Lunar Lon / Lat"
-                      value={`${selectedCandidate.center_lunar_lon_lat_deg[0].toFixed(4)}°, ${selectedCandidate.center_lunar_lon_lat_deg[1].toFixed(4)}°`}
-                      mono
-                    />
-                  )}
-                  <MetricRow
-                    label="Nominal Clearance"
-                    value={`${selectedCandidate.evaluation.nominal_clearance_m.toFixed(2)} m`}
-                    mono
-                  />
-                </div>
-              </PanelCard>
-
-              <PanelCard>
-                <SectionHeader
-                  title="Destination Waypoint"
-                  subtitle={
-                    roverDestPx
-                      ? `(${roverDestPx[0]}, ${roverDestPx[1]}) px`
-                      : "Click 'Pick Destination' then click map"
-                  }
-                  action={
-                    destinationValidation ? (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${
-                          destinationValidation.valid
-                            ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-red-500/15 text-red-300"
-                        }`}
-                      >
-                        {destinationValidation.valid ? "Valid" : "Blocked"}
-                      </span>
-                    ) : null
-                  }
-                />
-                <div className="p-3">
-                  {!roverDestPx ? (
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      Select a destination point inside observed terrain coverage on the map.
-                    </p>
-                  ) : pointInspectMut.isPending ? (
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Validating destination CRS, coverage, and DEM terrain…
-                    </div>
-                  ) : (
-                    <div className="space-y-2 text-xs">
-                      <div className="space-y-1">
-                        <MetricRow label="CRS Mode" value={destinationValidation?.crsId ?? "—"} mono />
-                        <MetricRow
-                          label="Observed Coverage"
-                          value={
-                            destinationValidation?.coverageValid === null
-                              ? "Pending"
-                              : destinationValidation?.coverageValid
-                              ? "Inside Coverage"
-                              : "Outside Coverage"
-                          }
-                        />
-                        <MetricRow
-                          label="DEM Elevation"
-                          value={
-                            destinationValidation?.elevationM !== null &&
-                            destinationValidation?.elevationM !== undefined
-                              ? `${destinationValidation.elevationM.toFixed(2)} m`
-                              : "Unavailable"
-                          }
-                          mono
-                        />
-                        <MetricRow
-                          label="DEM Slope"
-                          value={
-                            destinationValidation?.slopeDeg !== null &&
-                            destinationValidation?.slopeDeg !== undefined
-                              ? `${destinationValidation.slopeDeg.toFixed(2)}°`
-                              : "Unavailable"
-                          }
-                          mono
-                        />
-                        {destinationValidation?.lunarLonLatDeg && (
-                          <MetricRow
-                            label="Lunar Lon / Lat"
-                            value={`${destinationValidation.lunarLonLatDeg[0].toFixed(4)}°, ${destinationValidation.lunarLonLatDeg[1].toFixed(4)}°`}
-                            mono
-                          />
-                        )}
-                      </div>
-
-                      {destinationValidation?.blockingReasons.map((r, i) => (
-                        <div
-                          key={i}
-                          className="rounded border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-300"
-                        >
-                          {r}
-                        </div>
-                      ))}
-                      {destinationValidation?.warnings.map((w, i) => (
-                        <div
-                          key={i}
-                          className="rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200"
-                        >
-                          {w}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </PanelCard>
-
-              <PanelCard>
-                <SectionHeader
-                  title="Rover A* Route Planner"
-                  subtitle="Stage 06C traversability inflation & segment validation"
-                />
-                <div className="p-3 space-y-3 text-xs">
-                  <label className="block space-y-1">
-                    <span className="text-[var(--text-secondary)]">Rover Profile</span>
-                    <select
-                      aria-label="Rover Profile"
-                      value={activeRoverPreset?.profile_id ?? selectedRoverProfileId}
-                      onChange={(e) => setSelectedRoverProfileId(e.target.value)}
-                      className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-                    >
-                      {roverProfiles.map((p) => (
-                        <option key={p.profile_id} value={p.profile_id}>
-                          {p.display_name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="space-y-1">
-                      <span className="text-[var(--text-secondary)]">Max Slope (°)</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min={1}
-                        max={45}
-                        value={roverMaxSlopeDeg ?? activeRoverPreset?.max_slope_deg ?? 12}
-                        onChange={(e) => setRoverMaxSlopeDeg(Number(e.target.value))}
-                        className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
-                      />
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[var(--text-secondary)]">Clearance (m)</span>
-                      <input
-                        type="number"
-                        step="0.1"
-                        min={0}
-                        max={10}
-                        value={roverClearanceM ?? activeRoverPreset?.horizontal_clearance_m ?? 0.5}
-                        onChange={(e) => setRoverClearanceM(Number(e.target.value))}
-                        className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
-                      />
-                    </label>
-                  </div>
-
-                  <label className="block space-y-1">
-                    <span className="text-[var(--text-secondary)]">Unknown Terrain Policy</span>
-                    <select
-                      aria-label="Unknown Terrain Policy"
-                      value={unknownPolicy}
-                      onChange={(e) =>
-                        setUnknownPolicy(e.target.value as "BLOCKED" | "PENALIZED_EXPLORATORY")
-                      }
-                      className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-                    >
-                      <option value="BLOCKED">BLOCKED (Abstain on unknown cells)</option>
-                      <option value="PENALIZED_EXPLORATORY">
-                        PENALIZED_EXPLORATORY (High cost penalty)
-                      </option>
-                    </select>
-                  </label>
-
-                  <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[var(--text-secondary)]">
-                    <input
-                      type="checkbox"
-                      checked={allowExploratory}
-                      onChange={(e) => setAllowExploratory(e.target.checked)}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      Allow exploratory mapped-only routing while G1 detector validation is pending
-                    </span>
-                  </label>
-
-                  {routeErrorDetail && (
-                    <ErrorBanner title="Route Computation Error" detail={routeErrorDetail} />
-                  )}
-
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    disabled={
-                      !roverDestPx ||
-                      isPlanningJobActive ||
-                      Boolean(destinationValidation && !destinationValidation.valid)
-                    }
-                    onClick={handleComputeRoute}
-                    className="w-full"
-                  >
-                    {isPlanningJobActive ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        Computing A* Route…
-                      </>
-                    ) : (
-                      <>
-                        <Navigation className="h-3.5 w-3.5" />
-                        Compute Rover Route
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </PanelCard>
+            {/* Compact Right-Side Mission Telemetry & Controls */}
+            <div className="space-y-3 xl:col-span-4">
+              {routeErrorDetail && (
+                <ErrorBanner title="Route Computation Error" detail={routeErrorDetail} />
+              )}
 
               {latestRover && !routeValidation.valid && (
-                <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs space-y-1.5">
+                <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-[var(--status-amber-text)]">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>Route Unavailable ({latestRover.status})</span>
@@ -1181,20 +1071,59 @@ export function RoverSimulatorWorkspace() {
                       Reasons: {latestRover.reason_codes.join(", ")}
                     </p>
                   )}
+                  {suggestedAlternative && (
+                    <div className="rounded border border-emerald-500/35 bg-emerald-500/10 p-2.5 space-y-2">
+                      <p className="text-[11px] text-emerald-200">
+                        Nearest reachable alternative at{" "}
+                        <span className="font-mono-tech">
+                          ({suggestedAlternative.px[0]}, {suggestedAlternative.px[1]}) px
+                        </span>
+                        {suggestedAlternative.distanceM !== null
+                          ? ` (${suggestedAlternative.distanceM.toFixed(1)} m from requested)`
+                          : ""}
+                        .
+                      </p>
+                      <Button
+                        size="xs"
+                        variant="primary"
+                        onClick={handleApproveSuggestedAlternative}
+                        className="w-full"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Approve &amp; Route to Alternative
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {timeline && telemetry && validRoute && (
-                <PanelCard>
-                  <SectionHeader
-                    title="Traverse Telemetry"
-                    subtitle={`Result ${validRoute.result_id} · ${
-                      validRoute.is_traversability_guaranteed
-                        ? "Validated"
-                        : "Exploratory (Not Guaranteed)"
-                    }`}
-                    action={<AvailabilityBadge status={validRoute.status} />}
-                  />
+              <PanelCard>
+                <SectionHeader
+                  title="Mission Telemetry"
+                  subtitle={
+                    timeline && validRoute
+                      ? `${validRoute.result_id} · ${
+                          allowExploratory ? "Exploratory (Simulated)" : "Strict Scientific"
+                        }`
+                      : "Pick a destination to compute telemetry"
+                  }
+                  action={
+                    telemetry ? (
+                      <span className="font-mono-tech text-xs text-[var(--accent-primary)]">
+                        {telemetry.completed
+                          ? "Mission Complete"
+                          : playbackState === "playing"
+                          ? "Traversing"
+                          : playbackState === "paused"
+                          ? "Paused"
+                          : "Ready"}
+                      </span>
+                    ) : validRoute ? (
+                      <AvailabilityBadge status={validRoute.status} />
+                    ) : null
+                  }
+                />
+                {timeline && telemetry && validRoute ? (
                   <div className="p-3 space-y-1">
                     <MetricRow
                       label="Route Distance (Calc)"
@@ -1209,6 +1138,46 @@ export function RoverSimulatorWorkspace() {
                     <MetricRow
                       label="Remaining Distance"
                       value={`${telemetry.remainingDistanceM.toFixed(2)} m`}
+                      mono
+                    />
+                    <MetricRow
+                      label="Est. Travel Time (Sim)"
+                      value={`${formatDurationSeconds(timeline.estimatedTravelTimeSec)} @ ${timeline.nominalSpeedMps} m/s`}
+                      mono
+                    />
+                    <MetricRow
+                      label="Rover Speed (Sim)"
+                      value={
+                        playbackState === "playing"
+                          ? `${(timeline.nominalSpeedMps * playbackSpeed).toFixed(2)} m/s (${playbackSpeed}×)`
+                          : `${timeline.nominalSpeedMps.toFixed(2)} m/s (nominal)`
+                      }
+                      mono
+                    />
+                    <MetricRow
+                      label="Obstacles Avoided"
+                      value={`${obstaclesAvoidedCount}`}
+                      mono
+                    />
+                    <MetricRow
+                      label="Route Recalculations"
+                      value={`${recalculationCount}`}
+                      mono
+                    />
+                    <MetricRow
+                      label="Mission Progress"
+                      value={`${Math.round(telemetry.progress * 100)}%`}
+                      mono
+                    />
+                    <MetricRow
+                      label="Navigation Status"
+                      value={
+                        telemetry.completed
+                          ? "Arrived (Complete)"
+                          : allowExploratory
+                          ? "Exploratory (Mapped-Only)"
+                          : "Strict Scientific"
+                      }
                       mono
                     />
                     <MetricRow
@@ -1251,33 +1220,55 @@ export function RoverSimulatorWorkspace() {
                       }
                       mono
                     />
-                    <MetricRow
-                      label="Est. Travel Time (Assumed)"
-                      value={`${formatDurationSeconds(timeline.estimatedTravelTimeSec)} @ ${timeline.nominalSpeedMps} m/s`}
-                      mono
-                    />
-                    <MetricRow
-                      label="Mission Progress"
-                      value={`${Math.round(telemetry.progress * 100)}%`}
-                      mono
-                    />
-                    <MetricRow
-                      label="Min Obstacle Clearance"
-                      value={
-                        timeline.minClearanceM !== null
-                          ? `${timeline.minClearanceM.toFixed(2)} m`
-                          : "Unavailable"
-                      }
-                      mono
-                    />
-                    <MetricRow
-                      label="Segment Validation"
-                      value={`${validRoute.segment_checks.filter((s) => s.valid).length}/${validRoute.segment_checks.length} valid`}
-                      mono
-                    />
                   </div>
-                </PanelCard>
-              )}
+                ) : (
+                  <div className="p-3 text-xs text-[var(--text-secondary)]">
+                    Select a destination on the lunar surface to compute an obstacle-avoiding A* path and inspect live traverse telemetry.
+                  </div>
+                )}
+              </PanelCard>
+
+              <PanelCard>
+                <SectionHeader
+                  title="Landing Site (Start)"
+                  subtitle={`${selectedCandidate.candidate_id} · Rank #${selectedCandidate.rank ?? "—"}`}
+                  action={
+                    <AvailabilityBadge
+                      status={
+                        selectedCandidate.screening_classification ===
+                        "LIMITED_MAPPED_OBSTACLE_SCREENING_ONLY"
+                          ? "LIMITED"
+                          : "SUPPORTED"
+                      }
+                    />
+                  }
+                />
+                <div className="p-3 space-y-1">
+                  <MetricRow label="Analysis ID" value={activeAnalysis?.analysis_id ?? "—"} mono />
+                  <MetricRow
+                    label="Start Pixel"
+                    value={
+                      roverStartPx
+                        ? `(${roverStartPx[0]}, ${roverStartPx[1]}) px`
+                        : `(${Math.round(selectedCandidate.center_px[0])}, ${Math.round(selectedCandidate.center_px[1])}) px`
+                    }
+                    mono
+                  />
+                  <MetricRow
+                    label="Destination"
+                    value={roverDestPx ? `(${roverDestPx[0]}, ${roverDestPx[1]}) px` : "Not selected"}
+                    mono
+                  />
+                  {destinationValidation?.blockingReasons.map((r, i) => (
+                    <div
+                      key={i}
+                      className="rounded border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-300"
+                    >
+                      {r}
+                    </div>
+                  ))}
+                </div>
+              </PanelCard>
 
               <PanelCard>
                 <SectionHeader
@@ -1311,7 +1302,7 @@ export function RoverSimulatorWorkspace() {
                     </div>
                   )}
                   {(scenariosQuery.data?.scenarios?.length ?? 0) > 0 && (
-                    <div className="max-h-36 space-y-1.5 overflow-y-auto pt-1">
+                    <div className="max-h-32 space-y-1.5 overflow-y-auto pt-1">
                       <SectionHeader title="Saved Scenarios" />
                       {scenariosQuery.data!.scenarios.slice(0, 5).map((sc) => {
                         const isStale =
@@ -1339,6 +1330,109 @@ export function RoverSimulatorWorkspace() {
                     </div>
                   )}
                 </form>
+              </PanelCard>
+
+              {/* Collapsible Advanced Scientific & Profile Details */}
+              <PanelCard>
+                <button
+                  type="button"
+                  onClick={() => setAdvancedOpen((v) => !v)}
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                >
+                  <span>Advanced Scientific &amp; Rover Parameters</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-[var(--text-tertiary)] transition-transform ${
+                      advancedOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {advancedOpen && (
+                  <div className="border-t border-[var(--border-subtle)] p-3 space-y-3 text-xs">
+                    <label className="block space-y-1">
+                      <span className="text-[var(--text-secondary)]">Rover Profile</span>
+                      <select
+                        aria-label="Rover Profile"
+                        value={activeRoverPreset?.profile_id ?? selectedRoverProfileId}
+                        onChange={(e) => setSelectedRoverProfileId(e.target.value)}
+                        className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                      >
+                        {roverProfiles.map((p) => (
+                          <option key={p.profile_id} value={p.profile_id}>
+                            {p.display_name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-secondary)]">Max Slope (°)</span>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min={1}
+                          max={45}
+                          value={roverMaxSlopeDeg ?? activeRoverPreset?.max_slope_deg ?? 12}
+                          onChange={(e) => setRoverMaxSlopeDeg(Number(e.target.value))}
+                          className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-secondary)]">Clearance (m)</span>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min={0}
+                          max={10}
+                          value={roverClearanceM ?? activeRoverPreset?.horizontal_clearance_m ?? 0.5}
+                          onChange={(e) => setRoverClearanceM(Number(e.target.value))}
+                          className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-1 font-mono-tech text-xs text-[var(--text-primary)]"
+                        />
+                      </label>
+                    </div>
+
+                    <label className="block space-y-1">
+                      <span className="text-[var(--text-secondary)]">Unknown Terrain Policy (Strict Mode)</span>
+                      <select
+                        aria-label="Unknown Terrain Policy"
+                        value={unknownPolicy}
+                        onChange={(e) =>
+                          setUnknownPolicy(e.target.value as "BLOCKED" | "PENALIZED_EXPLORATORY")
+                        }
+                        className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                      >
+                        <option value="BLOCKED">BLOCKED (Abstain on unknown cells)</option>
+                        <option value="PENALIZED_EXPLORATORY">
+                          PENALIZED_EXPLORATORY (High cost penalty)
+                        </option>
+                      </select>
+                    </label>
+
+                    {validRoute && (
+                      <div className="space-y-1 border-t border-[var(--border-subtle)] pt-2">
+                        <MetricRow
+                          label="Min Obstacle Clearance"
+                          value={
+                            timeline?.minClearanceM !== null && timeline?.minClearanceM !== undefined
+                              ? `${timeline.minClearanceM.toFixed(2)} m`
+                              : "Unavailable"
+                          }
+                          mono
+                        />
+                        <MetricRow
+                          label="Segment Validation"
+                          value={`${validRoute.segment_checks.filter((s) => s.valid).length}/${validRoute.segment_checks.length} valid`}
+                          mono
+                        />
+                        {validRoute.scientific_limitations.map((lim, i) => (
+                          <p key={i} className="text-[10px] text-[var(--text-tertiary)]">
+                            • {lim}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </PanelCard>
             </div>
           </div>

@@ -199,7 +199,7 @@ class ScienceCoordinatorService:
         hcfg = hazard_config_from_api_payload(hazard_config)
         mreq = mission_requirements_from_api_payload(mission_requirements)
         ds_meta = self._datasets.get_dataset_metadata(dataset_id)
-        product_id = (ds_meta.get("metadata") or {}).get("product_id")
+        product_id = (ds_meta.get("metadata") or {}).get("product_id") or ds_meta.get("name")
 
         return AnalysisRequest(
             source_imagery_path=files["imagery"],
@@ -557,7 +557,7 @@ class ScienceCoordinatorService:
                 mode=row["execution_mode"],
                 hazard_config=HazardThresholdConfig(**(cfg.get("hazard_configuration") or {})),
                 mission_requirements=mission_requirements_from_api_payload(cfg.get("mission_requirements")),
-                solar_product_id=(ds_meta.get("metadata") or {}).get("product_id"),
+                solar_product_id=(ds_meta.get("metadata") or {}).get("product_id") or ds_meta.get("name"),
                 population_n_bootstrap=40,
                 analysis_id=analysis_id,
                 is_demonstration=row["is_demonstration"],
@@ -614,3 +614,91 @@ class ScienceCoordinatorService:
 
             self._sync_session_hazard_version(session, int(row.get("hazard_version") or 1))
             return session
+
+    def enrich_analysis_heights(self, analysis_id: str) -> dict[str, Any]:
+        """Compute & persist shadow-photometry boulder heights for an existing analysis without rerunning AI."""
+        from dataclasses import replace as dc_replace
+        from science.photometry.pipeline import merge_photometry_into_records
+
+        session = self.ensure_session_loaded(analysis_id)
+        row = self._analysis_repo.get(analysis_id) or {}
+        ds_meta = self._datasets.get_dataset_metadata(row["dataset_id"]) if row.get("dataset_id") else {}
+        prod_hint = (ds_meta.get("metadata") or {}).get("product_id") or ds_meta.get("name")
+        req_eff = dc_replace(session.request, solar_product_id=prod_hint or session.request.solar_product_id)
+
+        rev = session.revision_history.active_revision
+        working = dc_replace(session.revision_history.baseline_analysis, records=rev.active_records)
+        prov = self._engine._resolve_illumination_provenance(working, req_eff)
+        phot_res = self._engine._photometry_pipeline.run(
+            working,
+            provenance=prov,
+            dem=session.dem,
+            registration=session.registration,
+            visibility_result=session.uncertainty_result.visibility if session.uncertainty_result else None,
+            visibility_config=req_eff.visibility_config,
+            mission=req_eff.mission_requirements,
+            grid=session.hazard_result.evidence.grid,
+        )
+        enriched_recs = merge_photometry_into_records(rev.active_records, phot_res)
+        if hasattr(session.revision_history, "_revisions") and session.revision_history._revisions:
+            session.revision_history._revisions[-1] = dc_replace(rev, active_records=enriched_recs)
+        session.revision_history._baseline_analysis = dc_replace(
+            session.revision_history.baseline_analysis,
+            records=enriched_recs,
+        )
+
+        phot_sum = {
+            "executed": True,
+            "product_id": prov.product_id,
+            "solar_geometry_available": prov.solar_geometry.available,
+            "solar_geometry_status": prov.solar_geometry.status,
+            "solar_incidence_deg": prov.solar_geometry.solar_incidence_deg,
+            "solar_elevation_deg": prov.solar_geometry.solar_elevation_deg,
+            "solar_azimuth_deg": prov.solar_geometry.solar_azimuth_deg,
+            "candidate_shadow_count": phot_res.illumination_observation["shadow_candidate_count"],
+            "conditional_heights_computed": (
+                phot_res.illumination_observation["height_status_counts"]["FLAT_TERRAIN_CONDITIONAL"]
+                + phot_res.illumination_observation["height_status_counts"]["TERRAIN_CORRECTED_CONDITIONAL"]
+            ),
+            "heights_preserved_null": phot_res.illumination_observation["height_status_counts"]["UNAVAILABLE"],
+            "height_screening_summary": phot_res.height_screening_summary,
+            "runtime_ms": phot_res.runtime_ms,
+        }
+        session.photometry_summary = phot_sum
+        if isinstance(session.manifest, dict):
+            adv = session.manifest.setdefault("advanced_scientific_evidence", {})
+            if isinstance(adv, dict):
+                adv["photometry"] = phot_sum
+                adv["photometry_status"] = prov.solar_geometry.status
+                adv["valid_conditional_height_count"] = phot_sum["conditional_heights_computed"]
+
+        # Persist updated revision JSON & SQLite boulder records
+        r_key = f"analyses/{analysis_id}/revisions/{rev.revision_id}.json"
+        r_bytes = dump_strict_json(
+            {
+                "records": [rec.to_dict() for rec in enriched_recs],
+                "rejected_boulder_ids": list(rev.rejected_boulder_ids),
+                "accepted_boulder_ids": list(rev.accepted_boulder_ids),
+                "uncertain_boulder_ids": list(rev.uncertain_boulder_ids),
+                "human_added_boulder_ids": list(rev.human_added_boulder_ids),
+                "edited_boulder_ids": list(rev.edited_boulder_ids),
+                "unusable_areas_px": list(rev.unusable_areas_px),
+                "reviewer_notes": list(rev.reviewer_notes),
+            }
+        ).encode("utf-8")
+        self._storage.put_bytes(r_key, r_bytes)
+        if self._boulder_spatial_repo is not None:
+            self._boulder_spatial_repo.upsert_boulders_for_revision(
+                analysis_id=analysis_id,
+                revision_id=rev.revision_id,
+                records=[r.to_dict() for r in enriched_recs],
+            )
+
+        dashboard = self._engine.get_evidence_dashboard(analysis_id)
+        self._analysis_repo.update_state(
+            analysis_id,
+            execution_state=row.get("execution_state") or session.execution_status.state,
+            manifest_json=session.manifest,
+            evidence_json=dashboard,
+        )
+        return phot_sum

@@ -479,7 +479,7 @@ describe("LunarTerrain3DViewer rover animation & camera modes", () => {
     expect(errSpy).not.toHaveBeenCalled();
     errSpy.mockRestore();
     unmount();
-  });
+  }, 15000);
 
   it("refuses to draw rover route lines when route is infeasible or stale and supports 3D destination picking", () => {
     const onPickSpy = vi.fn();

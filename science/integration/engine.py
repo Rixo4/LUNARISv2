@@ -34,8 +34,9 @@ from science.integration.contracts import (
 )
 from science.integration.manifest import build_unified_analysis_manifest
 from science.measurements.boulder import BoulderAnalysisResult, LunarBoulderMeasurementEngine
+from science.localization.pds_lroc import extract_lroc_observation_id, fetch_lroc_solar_geometry
 from science.photometry.metadata import IlluminationProvenance, inspect_apollo17_illumination_provenance
-from science.photometry.pipeline import Stage03EPhotometryPipeline
+from science.photometry.pipeline import Stage03EPhotometryPipeline, merge_photometry_into_records
 from science.photometry.solar_geometry import SolarGeometrySpec
 from science.population import Stage03FPopulationPipeline, load_population_catalogue
 from science.schemas.contracts import BoulderCatalogueRecord, Stage02DetectionsInterchange
@@ -380,6 +381,7 @@ class LunarisScienceEngine:
                 completed=completed,
                 progress_callback=progress_callback,
                 cancel_token=cancel_token,
+                rev_history=rev_history,
             )
 
             runtimes["total_ms"] = (time.perf_counter() - t_total0) * 1000.0
@@ -458,6 +460,7 @@ class LunarisScienceEngine:
         progress_callback: ProgressCallback | None,
         cancel_token: CancellationToken | None,
         revision_tag: str = "rev_0000_ai_baseline",
+        rev_history: VerificationRevisionHistory | None = None,
     ) -> tuple[HazardPipelineResult, UncertaintyPipelineResult | None, dict[str, Any] | None, dict[str, Any] | None]:
         """Execute Stage 03C hazards + optional 03D uncertainty + optional 03E/03F research cleanly."""
         if cancel_token:
@@ -507,17 +510,17 @@ class LunarisScienceEngine:
             completed.append("uncertainty_intelligence")
             self._cache.clear_stale_component(analysis_id, "uncertainty")
 
-        if request.mode == "research":
+        prov = self._resolve_illumination_provenance(working_analysis, request)
+        if request.mode == "research" or prov.solar_geometry.available:
             if cancel_token:
                 cancel_token.check()
-            # Optional Stage 03E Photometry (graceful abstention when solar geometry missing)
             t_phot0 = time.perf_counter()
-            self._emit_status(
-                analysis_id, state="RUNNING", step="research_photometry_and_population", progress=0.88,
-                message="Running research photometry & statistical population modeling.",
-                completed=completed, callback=progress_callback,
-            )
-            prov = self._resolve_illumination_provenance(working_analysis, request)
+            if request.mode == "research":
+                self._emit_status(
+                    analysis_id, state="RUNNING", step="research_photometry_and_population", progress=0.88,
+                    message="Running shadow photometry & boulder height estimation.",
+                    completed=completed, callback=progress_callback,
+                )
             phot_res = self._photometry_pipeline.run(
                 working_analysis,
                 provenance=prov,
@@ -529,11 +532,23 @@ class LunarisScienceEngine:
                 grid=haz_res.evidence.grid,
             )
             runtimes["photometry_ms"] = (time.perf_counter() - t_phot0) * 1000.0
+            enriched_recs = merge_photometry_into_records(working_analysis.records, phot_res)
+            working_analysis = replace(working_analysis, records=enriched_recs)
+            if rev_history is not None:
+                rev_history._baseline_analysis = replace(rev_history.baseline_analysis, records=enriched_recs)
+                if hasattr(rev_history, "_revisions") and rev_history._revisions:
+                    rev_history._revisions[-1] = replace(
+                        rev_history._revisions[-1],
+                        active_records=enriched_recs,
+                    )
             phot_sum = {
                 "executed": True,
                 "product_id": prov.product_id,
                 "solar_geometry_available": prov.solar_geometry.available,
                 "solar_geometry_status": prov.solar_geometry.status,
+                "solar_incidence_deg": prov.solar_geometry.solar_incidence_deg,
+                "solar_elevation_deg": prov.solar_geometry.solar_elevation_deg,
+                "solar_azimuth_deg": prov.solar_geometry.solar_azimuth_deg,
                 "candidate_shadow_count": phot_res.illumination_observation["shadow_candidate_count"],
                 "conditional_heights_computed": (
                     phot_res.illumination_observation["height_status_counts"]["FLAT_TERRAIN_CONDITIONAL"]
@@ -545,6 +560,7 @@ class LunarisScienceEngine:
             }
             self._cache.clear_stale_component(analysis_id, "photometry")
 
+        if request.mode == "research":
             # Optional Stage 03F Population Modeling
             t_pop0 = time.perf_counter()
             cat_f = load_population_catalogue(
@@ -616,11 +632,39 @@ class LunarisScienceEngine:
             return inspect_apollo17_illumination_provenance(parent)
 
         prod_id = request.solar_product_id or analysis.source_raster.path.stem
+        obs_id = extract_lroc_observation_id(prod_id) or extract_lroc_observation_id(analysis.source_raster.path.name)
+        if obs_id:
+            lroc_sg = fetch_lroc_solar_geometry(obs_id)
+            if lroc_sg and lroc_sg.get("incidence_deg") is not None and lroc_sg.get("solar_azimuth_deg") is not None:
+                solar = SolarGeometrySpec.from_incidence_and_azimuth(
+                    solar_incidence_deg=float(lroc_sg["incidence_deg"]),
+                    solar_azimuth_deg=float(lroc_sg["solar_azimuth_deg"]),
+                    emission_angle_deg=lroc_sg.get("emission_angle_deg"),
+                    phase_angle_deg=lroc_sg.get("phase_angle_deg"),
+                    incidence_reference="reference_sphere",
+                    solar_incidence_uncertainty_deg=0.5,
+                    solar_azimuth_uncertainty_deg=2.0,
+                    acquisition_timestamp_utc=lroc_sg.get("observation_time"),
+                    source_product_id=str(lroc_sg.get("product_id") or obs_id),
+                )
+                ext_url = lroc_sg.get("external_url")
+                return IlluminationProvenance(
+                    image_id=analysis.source_raster.path.name,
+                    product_id=str(lroc_sg.get("product_id") or obs_id),
+                    solar_geometry=solar,
+                    source_urls=(str(ext_url),) if ext_url else (),
+                    acquisition_time_window_utc=(lroc_sg.get("observation_time"), lroc_sg.get("observation_time")),
+                    is_controlled_mosaic=False,
+                    has_pixel_seam_backplane=False,
+                    missing_fields=(),
+                    notes=("Resolved from official NASA/ASU LROC CDR observation metadata.",),
+                )
+
         solar = SolarGeometrySpec.unavailable(
             status="SOLAR_GEOMETRY_UNAVAILABLE",
             source_product_id=prod_id,
             is_multi_acquisition_mosaic=False,
-            reason="No verified solar incidence/azimuth metadata supplied in AnalysisRequest.",
+            reason="No verified solar incidence/azimuth metadata supplied in AnalysisRequest or identifiable LROC observation.",
         )
         return IlluminationProvenance(
             image_id=analysis.source_raster.path.name,

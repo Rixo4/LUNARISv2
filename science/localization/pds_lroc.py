@@ -145,6 +145,105 @@ def fetch_pds_lroc_observation(
     return None
 
 
+def fetch_lroc_solar_geometry(
+    obs_id: str,
+    external_url: str | None = None,
+    cache_dir: Path = DEFAULT_PDS_CACHE_DIR,
+) -> dict[str, Any] | None:
+    """Retrieve and cache verified NASA/ASU LROC NAC solar incidence & azimuth metadata."""
+    obs_clean = extract_lroc_observation_id(obs_id) or obs_id.upper()
+    obs_base = re.sub(r"[LR][EC]$", "", obs_clean, flags=re.IGNORECASE)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_file = cache_dir / f"{obs_base}.json"
+
+    cached: dict[str, Any] = {}
+    if cache_file.is_file():
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8")) or {}
+            sg = cached.get("solar_geometry")
+            if (
+                isinstance(sg, dict)
+                and isinstance(sg.get("incidence_deg"), (int, float))
+                and isinstance(sg.get("solar_azimuth_deg"), (int, float))
+                and 0.0 < float(sg["incidence_deg"]) < 90.0
+            ):
+                return sg
+        except Exception:
+            cached = {}
+
+    candidate_urls: list[str] = []
+    if external_url:
+        candidate_urls.append(external_url)
+    if cached.get("external_url") and cached["external_url"] not in candidate_urls:
+        candidate_urls.append(str(cached["external_url"]))
+    if not candidate_urls:
+        pds_rec = fetch_pds_lroc_observation(obs_base, cache_dir=cache_dir)
+        if pds_rec:
+            cached = dict(pds_rec)
+            if pds_rec.get("external_url"):
+                candidate_urls.append(str(pds_rec["external_url"]))
+    for suffix in ("LC", "RC", "LE", "RE"):
+        u = f"https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/{obs_base}{suffix}"
+        if u not in candidate_urls:
+            candidate_urls.append(u)
+
+    def _extract_float(html: str, label: str) -> float | None:
+        m = re.search(rf"{label}\s*</[^>]+>\s*<[^>]+>\s*([-+]?\d+(?:\.\d+)?)", html, re.IGNORECASE)
+        if not m:
+            return None
+        try:
+            return float(m.group(1))
+        except ValueError:
+            return None
+
+    for url in candidate_urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "LUNARIS/3.1"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                html = resp.read().decode("utf-8", "ignore")
+            inc = _extract_float(html, "Incidence angle")
+            north_az = _extract_float(html, "North azimuth")
+            sub_solar_az = _extract_float(html, "Sub solar azimuth")
+            if inc is None or north_az is None or sub_solar_az is None:
+                continue
+            if not (0.0 < inc < 90.0):
+                continue
+
+            emission = _extract_float(html, "Emission angle")
+            phase = _extract_float(html, "Phase angle")
+            solar_az_cw_north = (north_az - sub_solar_az) % 360.0
+            sg = {
+                "obs_id": obs_base,
+                "product_id": cached.get("product_name") or f"{obs_base}LC",
+                "incidence_deg": round(inc, 4),
+                "solar_elevation_deg": round(90.0 - inc, 4),
+                "north_azimuth_ccw_deg": round(north_az, 4),
+                "sub_solar_azimuth_ccw_deg": round(sub_solar_az, 4),
+                "solar_azimuth_deg": round(solar_az_cw_north, 4),
+                "emission_angle_deg": round(emission, 4) if emission is not None else None,
+                "phase_angle_deg": round(phase, 4) if phase is not None else None,
+                "observation_time": cached.get("observation_time"),
+                "external_url": url,
+                "source": "NASA/ASU LROC CDR Metadata",
+            }
+            if cached:
+                cached["solar_geometry"] = sg
+                try:
+                    cache_file.write_text(json.dumps(cached, indent=2), encoding="utf-8")
+                except Exception:
+                    pass
+            else:
+                try:
+                    cache_file.write_text(json.dumps({"obs_id": obs_base, "solar_geometry": sg}, indent=2), encoding="utf-8")
+                except Exception:
+                    pass
+            return sg
+        except Exception:
+            continue
+
+    return None
+
+
 def _strip_corners_from_polygon(poly: list[list[float]]) -> tuple[list[float], list[float], list[float], list[float]]:
     """Return (NW, NE, SE, SW) corners from a 4-vertex strip polygon."""
     pts = poly[:4] if len(poly) >= 4 else poly

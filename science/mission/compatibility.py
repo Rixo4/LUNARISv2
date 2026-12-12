@@ -151,7 +151,15 @@ def assess_rover_mission_gate(
         )
 
     if profile.require_terrain_evidence and not evidence.terrain_available:
-        blocking.append("REQUIRED_TERRAIN_UNAVAILABLE: Matched DEM/slope grid missing for slope-constrained routing.")
+        msg = (
+            "EXPLORATORY_MAPPED_ONLY_NO_DEM: Matched DEM/slope grid unavailable; "
+            "conditional routing uses mapped obstacle geometry only (slope/roughness unverified)."
+            if allow_exploratory_mapped_only
+            else "REQUIRED_TERRAIN_UNAVAILABLE: Matched DEM/slope grid missing for slope-constrained routing."
+        )
+        limitations.append(msg)
+        if not allow_exploratory_mapped_only:
+            blocking.append(msg)
     else:
         limitations.append("DEM slope reflects >= 2.0 m/px baseline; wheel-scale (< 1 m) hazards remain unresolved.")
 

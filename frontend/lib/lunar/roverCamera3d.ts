@@ -12,6 +12,8 @@ export interface ProceduralRoverBuffers {
   deck: Float32Array;
   wheels: Float32Array;
   mast: Float32Array;
+  gold: Float32Array;
+  shadow: Float32Array;
 }
 
 export function clamp01(v: number): number {
@@ -257,60 +259,206 @@ function appendRotatedBox(
 }
 
 /**
- * Build an oriented 3D lunar surface rover mesh in post-exaggeration world space
+ * Build an oriented, detailed 3D lunar exploration vehicle mesh in post-exaggeration world space
  * (render with uExag = 1.0 and stride = 8 floats: aPos, aNorm, aUv).
+ * Includes 6-wheel rocker-bogie suspension, spinning octagonal wheels, steered front/rear bogies,
+ * chamfered MLI electronics box, solar array deck, articulated NavCam mast, and high-gain dish.
  */
 export function buildProceduralRoverMesh(
   wx: number,
   wyExag: number,
   wz: number,
   headingRad: number,
-  scale = 0.016
+  scale = 0.016,
+  wheelSpinRad = 0,
+  steerAngleRad = 0,
+  pitchRad = 0,
+  rollRad = 0,
+  suspHeave = 0
 ): ProceduralRoverBuffers {
   const safeH = Number.isFinite(headingRad) ? headingRad : 0;
   const cosH = Math.cos(safeH);
   const sinH = Math.sin(safeH);
   const s = Math.max(0.004, scale);
+  const safeSpin = Number.isFinite(wheelSpinRad) ? wheelSpinRad : 0;
+  const safeSteer = Math.max(-0.45, Math.min(0.45, Number.isFinite(steerAngleRad) ? steerAngleRad : 0));
+  const safePitch = Math.max(-0.35, Math.min(0.35, Number.isFinite(pitchRad) ? pitchRad : 0));
+  const safeRoll = Math.max(-0.35, Math.min(0.35, Number.isFinite(rollRad) ? rollRad : 0));
+  const bodyY = wyExag + (Number.isFinite(suspHeave) ? suspHeave : 0) * s;
 
   const chassisArr: number[] = [];
-  appendRotatedBox(chassisArr, wx, wyExag, wz, cosH, sinH, 0, 0.52 * s, 0, 0.78 * s, 0.24 * s, 0.52 * s);
-
   const deckArr: number[] = [];
-  appendRotatedBox(deckArr, wx, wyExag, wz, cosH, sinH, -0.08 * s, 0.80 * s, 0, 0.66 * s, 0.05 * s, 0.46 * s);
-
   const wheelsArr: number[] = [];
-  const wheelXs = [-0.58 * s, 0, 0.58 * s];
-  const wheelZs = [-0.62 * s, 0.62 * s];
-  for (const ox of wheelXs) {
-    for (const oz of wheelZs) {
-      appendRotatedBox(
-        wheelsArr,
-        wx,
-        wyExag,
-        wz,
-        cosH,
-        sinH,
-        ox,
-        0.22 * s,
-        oz,
-        0.20 * s,
-        0.22 * s,
-        0.10 * s
-      );
-    }
+  const mastArr: number[] = [];
+  const goldArr: number[] = [];
+  const shadowArr: number[] = [];
+
+  // Contact shadow disc beneath rover chassis
+  const shY = wyExag + 0.0012;
+  const shSegs = 16;
+  for (let i = 0; i < shSegs; i++) {
+    const a0 = (i / shSegs) * Math.PI * 2;
+    const a1 = ((i + 1) / shSegs) * Math.PI * 2;
+    const rx = 0.95 * s;
+    const rz = 0.78 * s;
+    const p0x = Math.cos(a0) * rx;
+    const p0z = Math.sin(a0) * rz;
+    const p1x = Math.cos(a1) * rx;
+    const p1z = Math.sin(a1) * rz;
+    const x0 = wx + p0x * cosH - p0z * sinH;
+    const z0 = wz + p0x * sinH + p0z * cosH;
+    const x1 = wx + p1x * cosH - p1z * sinH;
+    const z1 = wz + p1x * sinH + p1z * cosH;
+    shadowArr.push(wx, shY, wz, 0, 1, 0, 0.5, 0.5);
+    shadowArr.push(x0, shY, z0, 0, 1, 0, 0.5, 0.5);
+    shadowArr.push(x1, shY, z1, 0, 1, 0, 0.5, 0.5);
   }
 
-  const mastArr: number[] = [];
-  // Mast neck + forward stereo navigation camera head
-  appendRotatedBox(mastArr, wx, wyExag, wz, cosH, sinH, 0.44 * s, 1.02 * s, 0, 0.08 * s, 0.22 * s, 0.08 * s);
-  appendRotatedBox(mastArr, wx, wyExag, wz, cosH, sinH, 0.50 * s, 1.28 * s, 0, 0.14 * s, 0.10 * s, 0.24 * s);
+  // Brushed titanium structural frame, lower skid chassis, rear MMRTG fins & robotic arm
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, 0, 0.48 * s, 0, 0.70 * s, 0.14 * s, 0.42 * s);
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, -0.76 * s, 0.56 * s, 0, 0.14 * s, 0.15 * s, 0.24 * s);
+  // Robotic sampling arm assembly
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, 0.88 * s, 0.44 * s, 0, 0.14 * s, 0.035 * s, 0.035 * s);
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, 1.04 * s, 0.40 * s, 0, 0.07 * s, 0.07 * s, 0.08 * s);
+  // Front HazCam stereo bar
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, 0.78 * s, 0.44 * s, -0.14 * s, 0.04 * s, 0.04 * s, 0.05 * s);
+  appendRotatedBox(chassisArr, wx, bodyY, wz, cosH, sinH, 0.78 * s, 0.44 * s, 0.14 * s, 0.04 * s, 0.04 * s, 0.05 * s);
+
+  // Rocker-bogie titanium differential suspension arms (left & right)
+  for (const side of [-1, 1]) {
+    const zArm = side * 0.50 * s;
+    const rollShift = side * Math.sin(safeRoll) * 0.35 * s;
+    appendRotatedBox(chassisArr, wx, wyExag + rollShift, wz, cosH, sinH, 0, 0.44 * s, zArm, 0.60 * s, 0.03 * s, 0.03 * s);
+    appendRotatedBox(chassisArr, wx, wyExag + rollShift, wz, cosH, sinH, -0.58 * s, 0.33 * s, side * 0.60 * s, 0.035 * s, 0.13 * s, 0.035 * s);
+    appendRotatedBox(chassisArr, wx, wyExag + rollShift, wz, cosH, sinH, 0, 0.33 * s, side * 0.60 * s, 0.035 * s, 0.13 * s, 0.035 * s);
+    appendRotatedBox(chassisArr, wx, wyExag + rollShift, wz, cosH, sinH, 0.58 * s, 0.33 * s, side * 0.60 * s, 0.035 * s, 0.13 * s, 0.035 * s);
+  }
+
+  // Ceramic-white avionics body panels, chamfered nose & thermal radiator top deck
+  appendRotatedBox(deckArr, wx, bodyY, wz, cosH, sinH, 0.02 * s, 0.66 * s, 0, 0.66 * s, 0.12 * s, 0.45 * s);
+  appendRotatedBox(deckArr, wx, bodyY, wz, cosH, sinH, 0.70 * s, 0.56 * s, 0, 0.12 * s, 0.11 * s, 0.35 * s);
+  appendRotatedBox(deckArr, wx, bodyY, wz, cosH, sinH, -0.04 * s, 0.80 * s, 0, 0.64 * s, 0.03 * s, 0.50 * s);
+  // Subtle lateral solar/radiator wings
+  appendRotatedBox(deckArr, wx, bodyY, wz, cosH, sinH, -0.08 * s, 0.82 * s, -0.54 * s, 0.44 * s, 0.02 * s, 0.16 * s);
+  appendRotatedBox(deckArr, wx, bodyY, wz, cosH, sinH, -0.08 * s, 0.82 * s, 0.54 * s, 0.44 * s, 0.02 * s, 0.16 * s);
+
+  // Subtle aerospace-gold MLI foil side trims, high-gain dish & optical bezels
+  appendRotatedBox(goldArr, wx, bodyY, wz, cosH, sinH, 0, 0.56 * s, -0.46 * s, 0.56 * s, 0.06 * s, 0.015 * s);
+  appendRotatedBox(goldArr, wx, bodyY, wz, cosH, sinH, 0, 0.56 * s, 0.46 * s, 0.56 * s, 0.06 * s, 0.015 * s);
+  appendRotatedBox(goldArr, wx, bodyY, wz, cosH, sinH, -0.52 * s, 1.22 * s, -0.22 * s, 0.17 * s, 0.025 * s, 0.17 * s);
+
+  // 6 dark metallic lunar wheels with rotating tread spokes
+  const wheelConfigs: Array<{ ox: number; oz: number; steerMult: number }> = [
+    { ox: -0.58 * s, oz: -0.62 * s, steerMult: -0.7 },
+    { ox: -0.58 * s, oz: 0.62 * s, steerMult: -0.7 },
+    { ox: 0, oz: -0.62 * s, steerMult: 0 },
+    { ox: 0, oz: 0.62 * s, steerMult: 0 },
+    { ox: 0.58 * s, oz: -0.62 * s, steerMult: 1.0 },
+    { ox: 0.58 * s, oz: 0.62 * s, steerMult: 1.0 },
+  ];
+  for (const wc of wheelConfigs) {
+    const wYaw = safeH + safeSteer * wc.steerMult;
+    const wCos = Math.cos(wYaw);
+    const wSin = Math.sin(wYaw);
+    const cx = wx + wc.ox * cosH - wc.oz * sinH;
+    const terrainDeltaY = wc.ox * Math.sin(safePitch) + wc.oz * Math.sin(safeRoll);
+    const cy = wyExag + 0.21 * s + terrainDeltaY * 0.45;
+    const cz = wz + wc.ox * sinH + wc.oz * cosH;
+    const spokeA = Math.cos(safeSpin) * 0.14 * s;
+    const spokeB = Math.sin(safeSpin) * 0.14 * s;
+    appendRotatedBox(wheelsArr, cx, cy, cz, wCos, wSin, 0, 0, 0, 0.21 * s, 0.21 * s, 0.11 * s);
+    appendRotatedBox(wheelsArr, cx, cy, cz, wCos, wSin, spokeA, spokeB, 0, 0.06 * s, 0.06 * s, 0.125 * s);
+    appendRotatedBox(wheelsArr, cx, cy, cz, wCos, wSin, -spokeA, -spokeB, 0, 0.06 * s, 0.06 * s, 0.125 * s);
+    appendRotatedBox(goldArr, cx, cy, cz, wCos, wSin, 0, 0, 0, 0.055 * s, 0.055 * s, 0.128 * s);
+  }
+
+  // Mast pole, high-gain boom & ceramic stereo NavCam head
+  const mastShift = Math.sin(safePitch) * 0.25 * s;
+  appendRotatedBox(mastArr, wx, bodyY + mastShift, wz, cosH, sinH, 0.42 * s, 1.03 * s, 0.10 * s, 0.055 * s, 0.24 * s, 0.055 * s);
+  appendRotatedBox(mastArr, wx, bodyY + mastShift, wz, cosH, sinH, -0.48 * s, 1.00 * s, -0.22 * s, 0.035 * s, 0.18 * s, 0.035 * s);
+  appendRotatedBox(deckArr, wx, bodyY + mastShift, wz, cosH, sinH, 0.46 * s, 1.30 * s, 0.10 * s, 0.14 * s, 0.085 * s, 0.21 * s);
+  appendRotatedBox(goldArr, wx, bodyY + mastShift, wz, cosH, sinH, 0.60 * s, 1.30 * s, 0.02 * s, 0.035 * s, 0.035 * s, 0.035 * s);
+  appendRotatedBox(goldArr, wx, bodyY + mastShift, wz, cosH, sinH, 0.60 * s, 1.30 * s, 0.18 * s, 0.035 * s, 0.035 * s, 0.035 * s);
 
   return {
     chassis: new Float32Array(chassisArr),
     deck: new Float32Array(deckArr),
     wheels: new Float32Array(wheelsArr),
     mast: new Float32Array(mastArr),
+    gold: new Float32Array(goldArr),
+    shadow: new Float32Array(shadowArr),
   };
+}
+
+/** Build a flat circular ground ring marker (stride 8 floats, uExag = 1.0). */
+export function buildGroundRingMesh(
+  wx: number,
+  wyExag: number,
+  wz: number,
+  innerR = 0.011,
+  outerR = 0.017,
+  segments = 24
+): Float32Array {
+  const out: number[] = [];
+  const y = wyExag + 0.0022;
+  for (let i = 0; i < segments; i++) {
+    const a0 = (i / segments) * Math.PI * 2;
+    const a1 = ((i + 1) / segments) * Math.PI * 2;
+    const c0 = Math.cos(a0);
+    const s0 = Math.sin(a0);
+    const c1 = Math.cos(a1);
+    const s1 = Math.sin(a1);
+    const ix0 = wx + c0 * innerR;
+    const iz0 = wz + s0 * innerR;
+    const ox0 = wx + c0 * outerR;
+    const oz0 = wz + s0 * outerR;
+    const ix1 = wx + c1 * innerR;
+    const iz1 = wz + s1 * innerR;
+    const ox1 = wx + c1 * outerR;
+    const oz1 = wz + s1 * outerR;
+    out.push(ix0, y, iz0, 0, 1, 0, 0, 0);
+    out.push(ox0, y, oz0, 0, 1, 0, 0, 0);
+    out.push(ox1, y, oz1, 0, 1, 0, 0, 0);
+    out.push(ix0, y, iz0, 0, 1, 0, 0, 0);
+    out.push(ox1, y, oz1, 0, 1, 0, 0, 0);
+    out.push(ix1, y, iz1, 0, 1, 0, 0, 0);
+  }
+  return new Float32Array(out);
+}
+
+/** Build a refined concentric target ground marker (stride 8 floats, uExag = 1.0). */
+export function buildConcentricTargetMesh(
+  wx: number,
+  wyExag: number,
+  wz: number,
+  outerR = 0.020
+): Float32Array {
+  const outer = buildGroundRingMesh(wx, wyExag, wz, outerR * 0.72, outerR, 28);
+  const inner = buildGroundRingMesh(wx, wyExag, wz, outerR * 0.30, outerR * 0.50, 24);
+  const dot = buildGroundRingMesh(wx, wyExag, wz, 0, outerR * 0.14, 16);
+  const merged = new Float32Array(outer.length + inner.length + dot.length);
+  merged.set(outer, 0);
+  merged.set(inner, outer.length);
+  merged.set(dot, outer.length + inner.length);
+  return merged;
+}
+
+/** Build a small diamond ground marker for intermediate checkpoints (stride 8 floats, uExag = 1.0). */
+export function buildDiamondMarkerMesh(
+  wx: number,
+  wyExag: number,
+  wz: number,
+  radius = 0.0075
+): Float32Array {
+  const y = wyExag + 0.0024;
+  return new Float32Array([
+    wx, y, wz - radius, 0, 1, 0, 0, 0,
+    wx + radius, y, wz, 0, 1, 0, 0, 0,
+    wx, y, wz + radius, 0, 1, 0, 0, 0,
+    wx, y, wz - radius, 0, 1, 0, 0, 0,
+    wx, y, wz + radius, 0, 1, 0, 0, 0,
+    wx - radius, y, wz, 0, 1, 0, 0, 0,
+  ]);
 }
 
 /** Build a lit 3D beacon pin mesh in post-exaggeration world space (stride 8 floats, uExag = 1.0). */
@@ -328,6 +476,133 @@ export function buildMarkerBeaconMesh(
   appendRotatedBox(arr, wx, wyExag, wz, 1, 0, 0, height * 0.5, 0, radius * 0.25, height * 0.5, radius * 0.25);
   // Top beacon head
   appendRotatedBox(arr, wx, wyExag, wz, 1, 0, 0, height, 0, radius * 0.65, radius * 0.55, radius * 0.65);
+  return new Float32Array(arr);
+}
+
+/**
+ * Smooth sharp corners of UV waypoints visually with Chaikin corner-cutting (display only;
+ * underlying collision-validated A* waypoints are never altered).
+ */
+export function smoothRouteUvsForDisplay(uvs: Array<[number, number]>): Array<[number, number]> {
+  if (uvs.length <= 2) return uvs;
+  const out: Array<[number, number]> = [uvs[0]];
+  for (let i = 0; i < uvs.length - 1; i++) {
+    const p0 = uvs[i];
+    const p1 = uvs[i + 1];
+    if (i > 0) {
+      out.push([p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25]);
+    }
+    if (i < uvs.length - 2) {
+      out.push([p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]);
+    }
+  }
+  out.push(uvs[uvs.length - 1]);
+  return out;
+}
+
+/** Build a thick terrain-following 3D ribbon mesh along UV waypoints (stride 8 floats, uExag = 1.0). */
+export function buildRouteRibbonMesh(
+  uvs: Array<[number, number]>,
+  sampleTerrainYExag: (wx: number, wz: number) => number,
+  halfWidth = 0.0065,
+  yOffset = 0.0075
+): Float32Array {
+  if (uvs.length < 2) return new Float32Array(0);
+  const smoothed = smoothRouteUvsForDisplay(uvs);
+  const out: number[] = [];
+
+  for (let i = 0; i < smoothed.length - 1; i++) {
+    const [x0, z0] = uvToWorldXZ(smoothed[i][0], smoothed[i][1]);
+    const [x1, z1] = uvToWorldXZ(smoothed[i + 1][0], smoothed[i + 1][1]);
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    const len = Math.hypot(dx, dz);
+    if (len < 1e-6) continue;
+    const nx = (-dz / len) * halfWidth;
+    const nz = (dx / len) * halfWidth;
+    const y0 = sampleTerrainYExag(x0, z0) + yOffset;
+    const y1 = sampleTerrainYExag(x1, z1) + yOffset;
+
+    const p0: [number, number, number] = [x0 + nx, y0, z0 + nz];
+    const p1: [number, number, number] = [x0 - nx, y0, z0 - nz];
+    const p2: [number, number, number] = [x1 - nx, y1, z1 - nz];
+    const p3: [number, number, number] = [x1 + nx, y1, z1 + nz];
+    const verts = [p0, p1, p2, p0, p2, p3];
+    for (const v of verts) {
+      out.push(v[0], v[1], v[2], 0, 1, 0, 0, 0);
+    }
+  }
+  return new Float32Array(out);
+}
+
+/** Build animated directional chevron triangles along the planned route. */
+export function buildRouteChevronsMesh(
+  uvs: Array<[number, number]>,
+  sampleTerrainYExag: (wx: number, wz: number) => number,
+  phase01: number,
+  size = 0.011,
+  yOffset = 0.0095
+): Float32Array {
+  if (uvs.length < 2) return new Float32Array(0);
+  const out: number[] = [];
+  const worldPts = uvs.map((uv) => uvToWorldXZ(uv[0], uv[1]));
+  const cum: number[] = [0];
+  for (let i = 0; i < worldPts.length - 1; i++) {
+    cum.push(cum[cum.length - 1] + Math.hypot(worldPts[i + 1][0] - worldPts[i][0], worldPts[i + 1][1] - worldPts[i][1]));
+  }
+  const totalLen = cum[cum.length - 1];
+  if (totalLen < 0.03) return new Float32Array(0);
+
+  const spacing = Math.max(0.06, totalLen / 8);
+  const offset = (phase01 % 1) * spacing;
+  for (let d = offset + spacing * 0.25; d < totalLen - 0.02; d += spacing) {
+    let seg = 0;
+    while (seg < cum.length - 2 && cum[seg + 1] < d) seg++;
+    const segLen = Math.max(1e-6, cum[seg + 1] - cum[seg]);
+    const t = (d - cum[seg]) / segLen;
+    const x0 = worldPts[seg][0];
+    const z0 = worldPts[seg][1];
+    const x1 = worldPts[seg + 1][0];
+    const z1 = worldPts[seg + 1][1];
+    const cx = x0 + (x1 - x0) * t;
+    const cz = z0 + (z1 - z0) * t;
+    const dirX = (x1 - x0) / segLen;
+    const dirZ = (z1 - z0) / segLen;
+    const perpX = -dirZ;
+    const perpZ = dirX;
+    const cy = sampleTerrainYExag(cx, cz) + yOffset;
+
+    const tip: [number, number, number] = [cx + dirX * size, cy, cz + dirZ * size];
+    const left: [number, number, number] = [cx - dirX * size * 0.55 + perpX * size * 0.85, cy, cz - dirZ * size * 0.55 + perpZ * size * 0.85];
+    const right: [number, number, number] = [cx - dirX * size * 0.55 - perpX * size * 0.85, cy, cz - dirZ * size * 0.55 - perpZ * size * 0.85];
+    for (const v of [tip, left, right]) {
+      out.push(v[0], v[1], v[2], 0, 1, 0, 0, 0);
+    }
+  }
+  return new Float32Array(out);
+}
+
+/** Build subtle localized regolith dust puffs behind moving rover wheels. */
+export function buildRoverDustMesh(
+  wx: number,
+  wyExag: number,
+  wz: number,
+  headingRad: number,
+  scale: number,
+  phase: number
+): Float32Array {
+  const arr: number[] = [];
+  const cosH = Math.cos(headingRad);
+  const sinH = Math.sin(headingRad);
+  for (let i = 0; i < 4; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const p = ((phase + i * 0.25) % 1);
+    const ox = (-0.75 - p * 0.85) * scale;
+    const oy = (0.08 + p * 0.22) * scale;
+    const oz = side * (0.60 + p * 0.18) * scale;
+    const r = (0.10 + p * 0.14) * scale;
+    appendRotatedBox(arr, wx, wyExag, wz, cosH, sinH, ox, oy, oz, r, r * 0.7, r);
+  }
   return new Float32Array(arr);
 }
 

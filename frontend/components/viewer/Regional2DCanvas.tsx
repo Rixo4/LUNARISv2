@@ -20,6 +20,7 @@ export interface Regional2DCanvasProps {
   boulders: SpatialBoulderFeature[];
   selectedBoulderId: string | null;
   hoveredBoulderId: string | null;
+  highlightedBoulderIds?: Set<string> | null;
   showPolygons: boolean;
   showCentroids: boolean;
   activeInspectLayerId: string;
@@ -133,6 +134,7 @@ export default function Regional2DCanvas({
   boulders,
   selectedBoulderId,
   hoveredBoulderId,
+  highlightedBoulderIds,
   showPolygons,
   showCentroids,
   activeInspectLayerId,
@@ -424,11 +426,22 @@ export default function Regional2DCanvas({
     // Boulder vectors in exact image pixel space
     if (showPolygons || showCentroids) {
       const boundsLL = orthoLayer?.bounds_lonlat_deg;
+      const hasHighlightFilter = Boolean(highlightedBoulderIds && highlightedBoulderIds.size > 0);
       for (const feat of boulders) {
         const bid = feat.properties.boulder_id;
         const isSel = bid === selectedBoulderId;
         const isHov = bid === hoveredBoulderId;
-        const stroke = isSel ? "#42D9F5" : isHov ? "#FFFFFF" : "#F2D27F";
+        const isHighlighted = hasHighlightFilter ? highlightedBoulderIds!.has(bid) : false;
+        const isDimmed = hasHighlightFilter && !isHighlighted && !isSel && !isHov;
+        const stroke = isSel
+          ? "#42D9F5"
+          : isHov
+            ? "#FFFFFF"
+            : isHighlighted
+              ? "#34D399"
+              : isDimmed
+                ? "rgba(242, 210, 127, 0.25)"
+                : "#F2D27F";
         const { polyPx, centroidPx } = resolveFeaturePixelGeometry(feat, boundsLL, widthPx, heightPx);
 
         if (showPolygons && polyPx && polyPx.length >= 3) {
@@ -438,17 +451,31 @@ export default function Regional2DCanvas({
             ctx.lineTo(polyPx[i][0], polyPx[i][1]);
           }
           ctx.closePath();
-          ctx.fillStyle = isSel ? "rgba(66, 217, 245, 0.25)" : "rgba(146, 117, 255, 0.14)";
+          ctx.fillStyle = isSel
+            ? "rgba(66, 217, 245, 0.28)"
+            : isHighlighted
+              ? "rgba(52, 211, 153, 0.28)"
+              : isDimmed
+                ? "rgba(146, 117, 255, 0.04)"
+                : "rgba(146, 117, 255, 0.14)";
           ctx.fill();
           ctx.strokeStyle = stroke;
-          ctx.lineWidth = (isSel ? 2.5 : 1.1) / view.scale;
+          ctx.lineWidth = (isSel ? 2.8 : isHighlighted ? 2.0 : 1.1) / view.scale;
           ctx.stroke();
+
+          if (isSel && centroidPx) {
+            ctx.beginPath();
+            ctx.arc(centroidPx[0], centroidPx[1], 14 / view.scale, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(66, 217, 245, 0.7)";
+            ctx.lineWidth = 1.6 / view.scale;
+            ctx.stroke();
+          }
         }
 
         if (showCentroids && centroidPx) {
           const [cx, cy] = centroidPx;
           ctx.beginPath();
-          ctx.arc(cx, cy, (isSel ? 4.5 : 2.5) / view.scale, 0, Math.PI * 2);
+          ctx.arc(cx, cy, (isSel ? 4.5 : isHighlighted ? 3.5 : 2.5) / view.scale, 0, Math.PI * 2);
           ctx.fillStyle = stroke;
           ctx.fill();
         }
@@ -691,8 +718,16 @@ export default function Regional2DCanvas({
       for (let i = 1; i < wps.length; i++) {
         ctx.lineTo(wps[i][0], wps[i][1]);
       }
-      ctx.strokeStyle = roverResult.status === "FEASIBLE_UNDER_MAPPED_CONSTRAINTS" ? "#5AD4C4" : "#42D9F5";
-      ctx.lineWidth = 3.0 / view.scale;
+      const grad = ctx.createLinearGradient(
+        wps[0][0],
+        wps[0][1],
+        wps[wps.length - 1][0],
+        wps[wps.length - 1][1]
+      );
+      grad.addColorStop(0, "#38BDF8");
+      grad.addColorStop(1, "#A78BFA");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8 / view.scale;
       ctx.stroke();
 
       if (roverProgressTrailPx && roverProgressTrailPx.length >= 2) {
@@ -701,42 +736,77 @@ export default function Regional2DCanvas({
         for (let i = 1; i < roverProgressTrailPx.length; i++) {
           ctx.lineTo(roverProgressTrailPx[i][0], roverProgressTrailPx[i][1]);
         }
-        ctx.strokeStyle = "#FDE047";
-        ctx.lineWidth = 3.4 / view.scale;
+        ctx.strokeStyle = "#34D399";
+        ctx.lineWidth = 1.8 / view.scale;
         ctx.stroke();
       }
 
-      // Intermediate waypoints (completed vs upcoming)
+      // Small cyan diamond checkpoints with minimal numbered labels
       for (let i = 1; i < wps.length - 1; i++) {
-        const visited = typeof roverVisitedWaypointCount === "number" && i < roverVisitedWaypointCount;
+        const [wx, wy] = wps[i];
+        const r = 3.2 / view.scale;
         ctx.beginPath();
-        ctx.arc(wps[i][0], wps[i][1], 3.2 / view.scale, 0, Math.PI * 2);
-        ctx.fillStyle = visited ? "#FDE047" : "#080B12";
+        ctx.moveTo(wx, wy - r);
+        ctx.lineTo(wx + r, wy);
+        ctx.lineTo(wx, wy + r);
+        ctx.lineTo(wx - r, wy);
+        ctx.closePath();
+        ctx.fillStyle = "#38BDF8";
         ctx.fill();
-        ctx.strokeStyle = visited ? "#FDE047" : "#5AD4C4";
-        ctx.lineWidth = 1.4 / view.scale;
-        ctx.stroke();
+        ctx.fillStyle = "#BAE6FD";
+        ctx.font = `600 ${Math.max(7, 9 / view.scale)}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(String(i), wx, wy - r - 2 / view.scale);
       }
       ctx.restore();
     }
 
-    for (const [label, pt, color] of [
-      ["L", roverStartPx ?? (isValidDrawableRoute ? roverResult?.start_px : null), "#42D9F5"],
-      ["D", roverDestPx ?? (isValidDrawableRoute ? roverResult?.end_px : null), "#9275FF"],
-    ] as const) {
-      if (!pt) continue;
+    const startPt = roverStartPx ?? (isValidDrawableRoute ? roverResult?.start_px : null);
+    if (startPt) {
+      const [sx, sy] = startPt;
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(pt[0], pt[1], 6 / view.scale, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = "#EDF2F7";
-      ctx.lineWidth = 1.5 / view.scale;
+      ctx.arc(sx, sy, 6.5 / view.scale, 0, Math.PI * 2);
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 1.6 / view.scale;
       ctx.stroke();
-      ctx.fillStyle = "#080B12";
-      ctx.font = `bold ${Math.max(8, 10 / view.scale)}px monospace`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.2 / view.scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#38BDF8";
+      ctx.fill();
+      ctx.fillStyle = "#E0F2FE";
+      ctx.font = `700 ${Math.max(8, 9 / view.scale)}px monospace`;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, pt[0], pt[1]);
+      ctx.textBaseline = "bottom";
+      ctx.fillText("START", sx, sy - 9 / view.scale);
+      ctx.restore();
+    }
+
+    const destPt = roverDestPx ?? (isValidDrawableRoute ? roverResult?.end_px : null);
+    if (destPt) {
+      const [dx, dy] = destPt;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(dx, dy, 8 / view.scale, 0, Math.PI * 2);
+      ctx.strokeStyle = "#A78BFA";
+      ctx.lineWidth = 1.4 / view.scale;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(dx, dy, 4.5 / view.scale, 0, Math.PI * 2);
+      ctx.strokeStyle = "#C4B5FD";
+      ctx.lineWidth = 1.2 / view.scale;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.8 / view.scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#A78BFA";
+      ctx.fill();
+      ctx.fillStyle = "#EDE9FE";
+      ctx.font = `700 ${Math.max(8, 9 / view.scale)}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("DESTINATION", dx, dy - 10 / view.scale);
+      ctx.restore();
     }
 
     if (isValidDrawableRoute && roverCurrentPx) {
@@ -746,11 +816,11 @@ export default function Regional2DCanvas({
       ctx.save();
       ctx.translate(rx, ry);
       ctx.beginPath();
-      ctx.arc(0, 0, rSize * 1.4, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+      ctx.arc(0, 0, rSize * 1.35, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
       ctx.fill();
-      ctx.strokeStyle = "#FDE047";
-      ctx.lineWidth = 1.8 / view.scale;
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1.5 / view.scale;
       ctx.stroke();
 
       ctx.rotate(heading);
@@ -760,10 +830,10 @@ export default function Regional2DCanvas({
       ctx.lineTo(-rSize * 0.4, 0);
       ctx.lineTo(-rSize * 0.75, rSize * 0.65);
       ctx.closePath();
-      ctx.fillStyle = "#FDE047";
+      ctx.fillStyle = "#F8FAFC";
       ctx.fill();
-      ctx.strokeStyle = "#080B12";
-      ctx.lineWidth = 1.2 / view.scale;
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.1 / view.scale;
       ctx.stroke();
       ctx.restore();
     }
@@ -777,6 +847,7 @@ export default function Regional2DCanvas({
     boulders,
     selectedBoulderId,
     hoveredBoulderId,
+    highlightedBoulderIds,
     showPolygons,
     showCentroids,
     view,

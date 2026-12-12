@@ -266,11 +266,13 @@ def _run_analyze_region_job(
     # Export canonical GeoTIFF + JSON summary manifest cleanly into ArtifactService
     _publish_core_manifest_artifact(ctx, session, hazard_version=1)
 
-    # Automatically register non-demo georeferenced or AI-localized imagery into Discovery Atlas
+    # Automatically register non-demo georeferenced or AI-localized imagery into Discovery Atlas.
+    # For non-georeferenced imagery, run PDS/CV localization asynchronously so PACKAGING_ARTIFACTS never stalls at 95%.
     discovery_status: str | None = None
     ds_id = str(payload["dataset_id"])
     try:
         import logging
+        import threading
         from science.localization.atlas import auto_register_analysis_discovery
 
         ds_row = science._datasets.get_dataset(ds_id)
@@ -278,22 +280,41 @@ def _run_analyze_region_job(
         bounds_ll = None
         if sr.coordinate_system_mode == "lunar_georeferenced" and sr.bounds_lonlat_deg is not None:
             bounds_ll = list(sr.bounds_lonlat_deg)
-        reg_res = auto_register_analysis_discovery(
-            db_path=Path(ctx.settings.sqlite_db_path),
-            dataset_id=ds_id,
-            dataset_name=str(ds_row.get("name") or ds_id),
-            analysis_id=aid,
-            revision_id=session.revision_history.active_revision.revision_id,
-            coordinate_system_mode=str(sr.coordinate_system_mode),
-            imagery_path=Path(req.source_imagery_path),
-            width_px=ds_row.get("width_px"),
-            height_px=ds_row.get("height_px"),
-            gsd_m_per_px=ds_row.get("gsd_m_per_px"),
-            crs_id=sr.crs.crs_id if sr.crs else ds_row.get("crs_id"),
-            bounds_lonlat_deg=bounds_ll,
-            is_demonstration=bool(payload.get("is_demonstration", False)),
-        )
-        discovery_status = reg_res.get("status") if reg_res else "SKIPPED_DEMO"
+
+        reg_kwargs = {
+            "db_path": Path(ctx.settings.sqlite_db_path),
+            "dataset_id": ds_id,
+            "dataset_name": str(ds_row.get("name") or ds_id),
+            "analysis_id": aid,
+            "revision_id": session.revision_history.active_revision.revision_id,
+            "coordinate_system_mode": str(sr.coordinate_system_mode),
+            "imagery_path": Path(req.source_imagery_path),
+            "width_px": ds_row.get("width_px"),
+            "height_px": ds_row.get("height_px"),
+            "gsd_m_per_px": ds_row.get("gsd_m_per_px"),
+            "crs_id": sr.crs.crs_id if sr.crs else ds_row.get("crs_id"),
+            "bounds_lonlat_deg": bounds_ll,
+            "is_demonstration": bool(payload.get("is_demonstration", False)),
+        }
+
+        if sr.coordinate_system_mode == "lunar_georeferenced":
+            reg_res = auto_register_analysis_discovery(**reg_kwargs)
+            discovery_status = reg_res.get("status") if reg_res else "SKIPPED_DEMO"
+        else:
+            def _bg_register() -> None:
+                try:
+                    auto_register_analysis_discovery(**reg_kwargs)
+                except Exception:
+                    logging.getLogger("lunaris.worker").exception(
+                        "Background Discovery auto-registration failed for analysis=%s dataset=%s", aid, ds_id
+                    )
+
+            threading.Thread(
+                target=_bg_register,
+                name=f"lunaris-discovery-reg-{aid[:8]}",
+                daemon=True,
+            ).start()
+            discovery_status = "BACKGROUND_QUEUED"
     except Exception:
         logging.getLogger("lunaris.worker").exception(
             "Discovery auto-registration failed for analysis=%s dataset=%s", aid, ds_id
