@@ -4,12 +4,17 @@ import React, { useEffect, useRef, useState } from "react";
 import type * as CesiumNS from "cesium";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { DEFAULT_BACKEND_URL } from "@/lib/api/client";
-import { normalizeLonEast180 } from "@/lib/lunar/coordinates";
+import { LUNAR_RADIUS_M, normalizeLonEast180 } from "@/lib/lunar/coordinates";
 import type { RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
 import {
+  computeBoulderDensityScale,
+  computeMetricAnchorSplit,
+  DISCOVERY_GLOBE_MATERIAL_GLSL,
   formatBaseProvenance,
   LUNAR_SUN_DIR_FIXED,
+  measureTilePhotometricStats,
   probeTier1Online,
+  sampleBaseStatsAt,
   selectOfflineMoonAlbedoUrl,
   TIER1_HILLSHADE_SPEC,
   TIER1_WAC_SPEC,
@@ -169,6 +174,7 @@ export default function DiscoveryGlobeViewer({
   blendingMode = "seamless",
   showFootprints = false,
   intelligence,
+  intelligenceByDataset,
   onViewportDatasetsChange,
   overlayEnabled,
   overlayOpacities,
@@ -187,7 +193,10 @@ export default function DiscoveryGlobeViewer({
   const footprintDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
   const imageryMapRef = useRef<Map<string, { layer: CesiumNS.ImageryLayer; hiRes: boolean }>>(new Map());
   const scienceLayerMapRef = useRef<Map<string, CesiumNS.ImageryLayer>>(new Map());
+  const surfaceMaterialRef = useRef<CesiumNS.Material | null>(null);
+  const selectedTileWorldRef = useRef<CesiumNS.Cartesian3 | null>(null);
   const baseTierRef = useRef<BaseTerrainTier>("tier3_fallback");
+  const detailActiveRef = useRef<boolean>(false);
   const discoveriesRef = useRef(discoveries);
   discoveriesRef.current = discoveries;
   const onBaseSourceRef = useRef(onBaseSourceChange);
@@ -275,7 +284,7 @@ export default function DiscoveryGlobeViewer({
           intensity: 1.35,
         });
 
-        // Surface lighting + Tier 2 normal-map relief material (extended with detail synthesis in next step)
+        // Surface lighting + Tier 2 normal-map relief + deterministic procedural detail synthesis
         const surfaceMaterial = new Cesium.Material({
           fabric: {
             type: "LunarisDiscoverySurface",
@@ -284,52 +293,109 @@ export default function DiscoveryGlobeViewer({
               u_useNormalMap: 0.0,
               u_shadingStrength: 1.0,
               u_sunDirWorld: sunDirWorld,
+              u_altM: 4_200_000.0,
+              u_anchorPosEC: new Cesium.Cartesian3(0, 0, 0),
+              u_anchorEastEC: new Cesium.Cartesian3(1, 0, 0),
+              u_anchorNorthEC: new Cesium.Cartesian3(0, 1, 0),
+              u_anchorCell120: new Cesium.Cartesian2(0, 0),
+              u_anchorFrac120: new Cesium.Cartesian2(0, 0),
+              u_anchorCell25: new Cesium.Cartesian2(0, 0),
+              u_anchorFrac25: new Cesium.Cartesian2(0, 0),
+              u_anchorCell5: new Cesium.Cartesian2(0, 0),
+              u_anchorFrac5: new Cesium.Cartesian2(0, 0),
+              u_detailEnabled: 0.0,
+              u_boulderScale: 1.0,
+              u_statsActive: 0.0,
+              u_tilePosEC: new Cesium.Cartesian3(0, 0, 0),
+              u_tileRadiusM: 500.0,
+              u_tileMeanLum: 0.25,
+              u_tileStdLum: 0.11,
+              u_baseMeanLum: 0.36,
             },
-            source: /* glsl */ `
-              uniform sampler2D u_normalMap;
-              uniform float u_useNormalMap;
-              uniform float u_shadingStrength;
-              uniform vec3 u_sunDirWorld;
-
-              czm_material czm_getMaterial(czm_materialInput materialInput) {
-                czm_material m = czm_getDefaultMaterial(materialInput);
-                vec3 nEC = normalize(materialInput.normalEC);
-                vec3 sunEC = normalize((czm_viewRotation * u_sunDirWorld));
-
-                vec3 shadedNormal = nEC;
-                if (u_useNormalMap > 0.5) {
-                  vec3 mapN = texture(u_normalMap, materialInput.st).xyz * 2.0 - 1.0;
-                  mapN.xy *= 1.35;
-                  shadedNormal = normalize(materialInput.tangentToEyeMatrix * normalize(mapN));
-                }
-
-                float ndl = max(dot(shadedNormal, sunEC), 0.0);
-                // Roughness 1 Lambertian with gentle earthshine floor so limb/far-side sites stay readable
-                float illum = mix(1.0, 0.22 + 0.92 * ndl, u_shadingStrength);
-
-                // Encode multiplicative shading via alphaBlend(materialColor, baseColor)
-                if (illum < 1.0) {
-                  m.diffuse = vec3(0.0);
-                  m.alpha = clamp(1.0 - illum, 0.0, 0.85);
-                } else {
-                  m.diffuse = vec3(1.0);
-                  m.alpha = clamp((illum - 1.0) * 0.45, 0.0, 0.25);
-                }
-                return m;
-              }
-            `,
+            source: DISCOVERY_GLOBE_MATERIAL_GLSL,
           },
           translucent: true,
         });
         blankMoonGlobe.material = surfaceMaterial;
+        surfaceMaterialRef.current = surfaceMaterial;
 
         const updateBaseTier = (tier: BaseTerrainTier) => {
           baseTierRef.current = tier;
           surfaceMaterial.uniforms.u_useNormalMap = tier === "tier2_offline" ? 1.0 : 0.0;
           surfaceMaterial.uniforms.u_shadingStrength = tier === "tier1_online" ? 0.25 : 1.0;
-          onBaseSourceRef.current?.(formatBaseProvenance(tier, false));
+          surfaceMaterial.uniforms.u_detailEnabled = tier === "tier3_fallback" ? 0.0 : 1.0;
+          onBaseSourceRef.current?.(formatBaseProvenance(tier, detailActiveRef.current));
         };
         updateBaseTier("tier3_fallback");
+
+        // Per-frame double-precision anchor & tile EC uniform update for jitter-free detail synthesis
+        const scratchAnchorWorld = new Cesium.Cartesian3();
+        const scratchAnchorEC = new Cesium.Cartesian3();
+        const scratchEastWorld = new Cesium.Cartesian3();
+        const scratchNorthWorld = new Cesium.Cartesian3();
+        const scratchEastEC = new Cesium.Cartesian3();
+        const scratchNorthEC = new Cesium.Cartesian3();
+        const scratchTileEC = new Cesium.Cartesian3();
+        const scratchEnu = new Cesium.Matrix4();
+        let lastAnchorKey = "";
+        let cachedAnchorWorld = new Cesium.Cartesian3();
+        let cachedEastWorld = new Cesium.Cartesian3(1, 0, 0);
+        let cachedNorthWorld = new Cesium.Cartesian3(0, 1, 0);
+
+        const removePreRender = viewer.scene.preRender.addEventListener(() => {
+          if (viewer.isDestroyed()) return;
+          const carto = Cesium.Ellipsoid.MOON.cartesianToCartographic(viewer.camera.position);
+          if (!carto) return;
+          const altM = Math.max(10, carto.height);
+          surfaceMaterial.uniforms.u_altM = altM;
+
+          const detailNow = altM < 60_000 && baseTierRef.current !== "tier3_fallback";
+          if (detailNow !== detailActiveRef.current) {
+            detailActiveRef.current = detailNow;
+            onBaseSourceRef.current?.(formatBaseProvenance(baseTierRef.current, detailNow));
+          }
+
+          if (altM < 65_000 && baseTierRef.current !== "tier3_fallback") {
+            const lonDeg = normalizeLonEast180(Cesium.Math.toDegrees(carto.longitude));
+            const latDeg = Cesium.Math.toDegrees(carto.latitude);
+            const anchorLon = Math.round(lonDeg * 4) / 4;
+            const anchorLat = Math.max(-85, Math.min(85, Math.round(latDeg * 4) / 4));
+            const key = `${anchorLon}|${anchorLat}`;
+            if (key !== lastAnchorKey) {
+              lastAnchorKey = key;
+              Cesium.Cartesian3.fromDegrees(anchorLon, anchorLat, 0, Cesium.Ellipsoid.MOON, scratchAnchorWorld);
+              cachedAnchorWorld = Cesium.Cartesian3.clone(scratchAnchorWorld, cachedAnchorWorld);
+              Cesium.Transforms.eastNorthUpToFixedFrame(cachedAnchorWorld, Cesium.Ellipsoid.MOON, scratchEnu);
+              Cesium.Matrix4.getColumn(scratchEnu, 0, scratchEastWorld as unknown as CesiumNS.Cartesian4);
+              Cesium.Matrix4.getColumn(scratchEnu, 1, scratchNorthWorld as unknown as CesiumNS.Cartesian4);
+              cachedEastWorld = Cesium.Cartesian3.normalize(scratchEastWorld, cachedEastWorld);
+              cachedNorthWorld = Cesium.Cartesian3.normalize(scratchNorthWorld, cachedNorthWorld);
+
+              const split = computeMetricAnchorSplit(anchorLon, anchorLat);
+              surfaceMaterial.uniforms.u_anchorCell120 = new Cesium.Cartesian2(split.b120.cell[0], split.b120.cell[1]);
+              surfaceMaterial.uniforms.u_anchorFrac120 = new Cesium.Cartesian2(split.b120.frac[0], split.b120.frac[1]);
+              surfaceMaterial.uniforms.u_anchorCell25 = new Cesium.Cartesian2(split.b25.cell[0], split.b25.cell[1]);
+              surfaceMaterial.uniforms.u_anchorFrac25 = new Cesium.Cartesian2(split.b25.frac[0], split.b25.frac[1]);
+              surfaceMaterial.uniforms.u_anchorCell5 = new Cesium.Cartesian2(split.b5.cell[0], split.b5.cell[1]);
+              surfaceMaterial.uniforms.u_anchorFrac5 = new Cesium.Cartesian2(split.b5.frac[0], split.b5.frac[1]);
+            }
+
+            const viewMat = viewer.camera.viewMatrix;
+            Cesium.Matrix4.multiplyByPoint(viewMat, cachedAnchorWorld, scratchAnchorEC);
+            Cesium.Matrix4.multiplyByPointAsVector(viewMat, cachedEastWorld, scratchEastEC);
+            Cesium.Matrix4.multiplyByPointAsVector(viewMat, cachedNorthWorld, scratchNorthEC);
+            Cesium.Cartesian3.normalize(scratchEastEC, scratchEastEC);
+            Cesium.Cartesian3.normalize(scratchNorthEC, scratchNorthEC);
+            surfaceMaterial.uniforms.u_anchorPosEC = Cesium.Cartesian3.clone(scratchAnchorEC);
+            surfaceMaterial.uniforms.u_anchorEastEC = Cesium.Cartesian3.clone(scratchEastEC);
+            surfaceMaterial.uniforms.u_anchorNorthEC = Cesium.Cartesian3.clone(scratchNorthEC);
+
+            if (selectedTileWorldRef.current) {
+              Cesium.Matrix4.multiplyByPoint(viewMat, selectedTileWorldRef.current, scratchTileEC);
+              surfaceMaterial.uniforms.u_tilePosEC = Cesium.Cartesian3.clone(scratchTileEC);
+            }
+          }
+        });
 
         // Mount Tier 2 (bundled NASA SVS CGI Moon Kit) immediately, then upgrade to Tier 1 (online WMTS) if reachable
         const glCtx = (viewer.scene as unknown as { context?: { _gl?: WebGLRenderingContext } }).context?._gl;
@@ -557,8 +623,11 @@ export default function DiscoveryGlobeViewer({
           resizeObserver.disconnect();
           removeMove();
           removeMoveEnd();
+          removePreRender();
           imageryMap.clear();
           sciMap.clear();
+          surfaceMaterialRef.current = null;
+          selectedTileWorldRef.current = null;
           gridDsRef.current = null;
           footprintDsRef.current = null;
           viewerRef.current = null;
@@ -579,6 +648,63 @@ export default function DiscoveryGlobeViewer({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Measure selected tile & base statistics for local terrain brightness/contrast matching (~3x radius)
+  useEffect(() => {
+    const Cesium = cesiumRef.current;
+    const mat = surfaceMaterialRef.current;
+    if (!ready || !Cesium || !mat) return;
+
+    const activeId = selectedDiscoveryId ?? currentDiscoveryId;
+    const rec = discoveries.find((d) => d.id === activeId && d.visible) ?? null;
+    if (!rec || blendingMode !== "seamless") {
+      selectedTileWorldRef.current = null;
+      mat.uniforms.u_statsActive = 0.0;
+      mat.uniforms.u_boulderScale = 1.0;
+      return;
+    }
+
+    let cancelled = false;
+    const { centerLonDeg, centerLatDeg, boundsLonLatDeg } = rec.registration;
+    const [w, s, e, n] = boundsLonLatDeg;
+    const latRad = (centerLatDeg * Math.PI) / 180;
+    const spanLonM = Math.abs(e - w) * (Math.PI / 180) * LUNAR_RADIUS_M * Math.max(0.15, Math.cos(latRad));
+    const spanLatM = Math.abs(n - s) * (Math.PI / 180) * LUNAR_RADIUS_M;
+    const radiusM = Math.max(120, Math.hypot(spanLonM, spanLatM) * 0.5);
+
+    selectedTileWorldRef.current = Cesium.Cartesian3.fromDegrees(
+      centerLonDeg,
+      centerLatDeg,
+      0,
+      Cesium.Ellipsoid.MOON
+    );
+    mat.uniforms.u_tileRadiusM = radiusM;
+
+    const intel =
+      (intelligence?.dataset_id === rec.datasetId ? intelligence : null) ??
+      intelligenceByDataset?.[rec.datasetId] ??
+      null;
+    mat.uniforms.u_boulderScale = computeBoulderDensityScale(intel?.boulder_count);
+
+    void Promise.all([
+      sampleBaseStatsAt(centerLonDeg, centerLatDeg),
+      rec.previewUrl ? measureTilePhotometricStats(buildDiscoveryPreviewUrl(rec.previewUrl, 512)) : null,
+    ]).then(([baseStats, tileStats]) => {
+      if (cancelled || !surfaceMaterialRef.current) return;
+      surfaceMaterialRef.current.uniforms.u_baseMeanLum = baseStats.meanLum;
+      if (tileStats) {
+        surfaceMaterialRef.current.uniforms.u_tileMeanLum = tileStats.meanLum;
+        surfaceMaterialRef.current.uniforms.u_tileStdLum = tileStats.stdLum;
+        surfaceMaterialRef.current.uniforms.u_statsActive = 1.0;
+      } else {
+        surfaceMaterialRef.current.uniforms.u_statsActive = 0.0;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, discoveries, selectedDiscoveryId, currentDiscoveryId, blendingMode, intelligence, intelligenceByDataset]);
 
   // Subtle lunar coordinate grid (30° meridians & parallels) on blank globe
   useEffect(() => {
