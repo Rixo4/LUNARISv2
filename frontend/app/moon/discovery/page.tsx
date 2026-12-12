@@ -315,26 +315,25 @@ export default function DiscoveryMoonPage() {
       if (!cancelled) setUnlocatedPlacements(resolved);
     });
 
-    // Verify preview pixel availability for unlocated items (no tile on globe if pixel data missing)
+    // Verify preview pixel availability via Image load (compatible with FastAPI GET-only preview routes)
     for (const item of inputs) {
       if (!item.previewUrl) {
         setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: false }));
         continue;
       }
-      void fetch(item.previewUrl, { method: "HEAD" })
-        .then((r) => {
-          if (!cancelled) {
-            setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: r.ok }));
-          }
-        })
-        .catch(() => {
-          // Fallback GET check in case HEAD is unsupported by a proxy
-          if (!cancelled) {
-            setUnlocatedPreviewOk((prev) =>
-              prev[item.datasetId] !== undefined ? prev : { ...prev, [item.datasetId]: true }
-            );
-          }
-        });
+      const probeImg = new Image();
+      probeImg.crossOrigin = "anonymous";
+      probeImg.onload = () => {
+        if (!cancelled) {
+          setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: true }));
+        }
+      };
+      probeImg.onerror = () => {
+        if (!cancelled) {
+          setUnlocatedPreviewOk((prev) => ({ ...prev, [item.datasetId]: false }));
+        }
+      };
+      probeImg.src = item.previewUrl.replace(/max_dim=\d+/i, "max_dim=64");
     }
 
     return () => {

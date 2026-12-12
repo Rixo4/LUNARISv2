@@ -910,16 +910,16 @@ export default function DiscoveryGlobeViewer({
       }
 
       const showBorder = (showFootprints && outlineAltAlpha > 0.01) || isHovered;
-      const tierAlphaMul = isNonRegistered ? 0.72 : 1.0;
+      const tierAlphaMul = isNonRegistered ? 0.78 : 1.0;
       const baseAlpha =
-        (isHovered || isSelected ? 0.92 : 0.68) * tierAlphaMul * (isHovered ? 1.0 : outlineAltAlpha);
-      const outlineWidth = 1.0 + thinSmooth * (isSelected || isHovered ? 1.1 : 0.6);
+        (isHovered || isSelected ? 1.0 : 0.78) * tierAlphaMul * (isHovered ? 1.0 : outlineAltAlpha);
+      const outlineWidth = Math.max(1.8, 1.4 + thinSmooth * (isSelected || isHovered ? 1.2 : 0.6));
       const polyHeights = [
-        corners[0][0], corners[0][1], 24,
-        corners[1][0], corners[1][1], 24,
-        corners[2][0], corners[2][1], 24,
-        corners[3][0], corners[3][1], 24,
-        corners[0][0], corners[0][1], 24,
+        corners[0][0], corners[0][1], 42,
+        corners[1][0], corners[1][1], 42,
+        corners[2][0], corners[2][1], 42,
+        corners[3][0], corners[3][1], 42,
+        corners[0][0], corners[0][1], 42,
       ];
 
       fpDs.entities.add({
@@ -970,7 +970,7 @@ export default function DiscoveryGlobeViewer({
             id: `disc_fp_tick_${rec.id}_${ci}`,
             polyline: {
               positions: Cesium.Cartesian3.fromDegreesArrayHeights(
-                [pA[0], pA[1], 28, curr[0], curr[1], 28, pB[0], pB[1], 28],
+                [pA[0], pA[1], 46, curr[0], curr[1], 46, pB[0], pB[1], 46],
                 Cesium.Ellipsoid.MOON
               ),
               width: Math.max(1.2, outlineWidth + 0.4),
@@ -1021,24 +1021,25 @@ export default function DiscoveryGlobeViewer({
     const currentAlt =
       Cesium.Ellipsoid.MOON.cartesianToCartographic(viewer.camera.position)?.height ?? 4_200_000;
 
-    void (async () => {
-      for (const rec of discoveries) {
+    void Promise.all(
+      discoveries.map(async (rec) => {
         if (cancelled || viewer.isDestroyed()) return;
-        if (!visibleIds.has(rec.id) || !rec.previewUrl) continue;
+        if (!visibleIds.has(rec.id) || !rec.previewUrl) return;
 
         const isSelected = rec.id === selectedDiscoveryId || rec.id === currentDiscoveryId;
         const targetMaxDim = isSelected ? 2048 : 512;
         const targetUrl = buildDiscoveryPreviewUrl(rec.previewUrl, targetMaxDim);
+        const geoKey = `${targetUrl}@${rec.registration.centerLonDeg.toFixed(5)},${rec.registration.centerLatDeg.toFixed(5)}`;
         const existing = tileMap.get(rec.id);
 
-        if (existing && (existing.url === targetUrl || (!isSelected && existing.hiRes))) {
+        if (existing && (existing.url === geoKey || (!isSelected && existing.hiRes && existing.url.endsWith(`@${rec.registration.centerLonDeg.toFixed(5)},${rec.registration.centerLatDeg.toFixed(5)}`)))) {
           const hasBakedPatch =
             blendingMode === "seamless" && contextPatchMapRef.current.has(rec.id);
           existing.primitive.show = !hasBakedPatch;
           existing.material.uniforms.u_seamless = seamlessFlag;
           existing.material.uniforms.u_layerOpacity = overlayOpacities.imagery;
           existing.material.uniforms.u_altM = currentAlt;
-          continue;
+          return;
         }
 
         try {
@@ -1055,8 +1056,9 @@ export default function DiscoveryGlobeViewer({
           ]);
           if (cancelled || viewer.isDestroyed()) return;
 
-          if (existing) {
-            viewer.scene.primitives.remove(existing.primitive);
+          const latestExisting = tileMap.get(rec.id);
+          if (latestExisting) {
+            viewer.scene.primitives.remove(latestExisting.primitive);
             tileMap.delete(rec.id);
           }
 
@@ -1097,11 +1099,6 @@ export default function DiscoveryGlobeViewer({
             renderState: {
               depthTest: { enabled: true },
               depthMask: false,
-              polygonOffset: {
-                enabled: true,
-                factor: -1,
-                units: -1,
-              },
             },
           });
 
@@ -1112,13 +1109,16 @@ export default function DiscoveryGlobeViewer({
             releaseGeometryInstances: true,
           });
 
-          viewer.scene.primitives.add(primitive);
-          tileMap.set(rec.id, { primitive, material, hiRes: isSelected, url: targetUrl });
+          const hasBakedPatch =
+            blendingMode === "seamless" && contextPatchMapRef.current.has(rec.id);
+          primitive.show = !hasBakedPatch;
+          viewer.scene.primitives.add(primitive, 0);
+          tileMap.set(rec.id, { primitive, material, hiRes: isSelected, url: geoKey });
         } catch {
           // Silently skip unreachable tile preview while keeping outline/beacon intact
         }
-      }
-    })();
+      })
+    );
 
     return () => {
       cancelled = true;
@@ -1215,7 +1215,7 @@ export default function DiscoveryGlobeViewer({
           intelligenceByDataset?.[rec.datasetId] ??
           null;
         const boulderCount = intel?.boulder_count ?? 35;
-        const patchKey = `${rec.id}|${boulderCount}`;
+        const patchKey = `${rec.id}|${boulderCount}|${rec.registration.centerLonDeg.toFixed(5)},${rec.registration.centerLatDeg.toFixed(5)}`;
         const existing = patchMap.get(rec.id);
 
         if (existing && existing.key === patchKey) {
@@ -1284,7 +1284,7 @@ export default function DiscoveryGlobeViewer({
             Math.abs(rec.registration.centerLonDeg * 13.7 + rec.registration.centerLatDeg * 29.3) % 97.0;
 
           const makePatchPrimitive = (
-            canvas: HTMLCanvasElement,
+            imageUrl: string,
             scale: number,
             extraHeightM: number,
             featherInner: number,
@@ -1297,7 +1297,7 @@ export default function DiscoveryGlobeViewer({
               fabric: {
                 type: "LunarisDiscoveryContextPatch",
                 uniforms: {
-                  u_image: canvas,
+                  u_image: imageUrl,
                   u_altM: currentAlt,
                   u_layerOpacity: overlayOpacities.imagery,
                   u_fadeStartM: fadeStartM,
@@ -1317,11 +1317,6 @@ export default function DiscoveryGlobeViewer({
               renderState: {
                 depthTest: { enabled: true },
                 depthMask: false,
-                polygonOffset: {
-                  enabled: true,
-                  factor: -1,
-                  units: -1,
-                },
               },
             });
             const primitive = new Cesium.Primitive({
@@ -1330,12 +1325,13 @@ export default function DiscoveryGlobeViewer({
               asynchronous: false,
               releaseGeometryInstances: true,
             });
-            viewer.scene.primitives.add(primitive);
+            viewer.scene.primitives.add(primitive, 0);
             return { primitive, material };
           };
 
-          const outer = makePatchPrimitive(baked.outerCanvas, baked.outerScale, 0.0, 0.46, 60_000, 14_000);
-          const inner = makePatchPrimitive(baked.innerCanvas, baked.innerScale, 1.5, 0.72, 60_000, 10_000);
+          // Insert inner first then outer at index 0 so draw order is: outer (0) -> inner (1) -> DataSourceDisplay (borders on top)
+          const inner = makePatchPrimitive(baked.innerUrl, baked.innerScale, 1.5, 0.72, 60_000, 10_000);
+          const outer = makePatchPrimitive(baked.outerUrl, baked.outerScale, 0.0, 0.46, 60_000, 14_000);
 
           patchMap.set(rec.id, {
             innerPrim: inner.primitive,

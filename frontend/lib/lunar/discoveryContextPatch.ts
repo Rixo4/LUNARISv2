@@ -4,16 +4,17 @@
  * canvas textures, and falls back silently if Workers are unavailable or time out.
  */
 
-import type {
-  ContextPatchRequest,
-  ContextPatchResult,
-  WorkerBoulderInput,
+import {
+  bakeContextPatchSync,
+  type ContextPatchRequest,
+  type ContextPatchResult,
+  type WorkerBoulderInput,
 } from "@/lib/lunar/discoveryTerrainWorker";
 
 export interface BakedContextPatch {
   imageId: string;
-  innerCanvas: HTMLCanvasElement;
-  outerCanvas: HTMLCanvasElement;
+  innerUrl: string;
+  outerUrl: string;
   innerScale: number;
   outerScale: number;
   spectralSlope: number;
@@ -43,7 +44,9 @@ class DiscoveryContextPatchManager {
     }
     if (!this.worker) {
       try {
-        const w = new Worker(new URL("./discoveryTerrainWorker.ts", import.meta.url));
+        const w = new Worker(new URL("./discoveryTerrainWorker.ts", import.meta.url), {
+          type: "module",
+        });
         w.onmessage = (ev: MessageEvent<ContextPatchResult & { error?: string }>) => {
           const data = ev.data;
           const slot = this.pending.get(data.requestId);
@@ -79,7 +82,7 @@ class DiscoveryContextPatchManager {
     this.pending.clear();
   }
 
-  private rgbaToCanvas(buffer: ArrayBuffer, size: number): HTMLCanvasElement {
+  private async rgbaToBlobUrl(buffer: ArrayBuffer, size: number): Promise<string> {
     const canvas = document.createElement("canvas");
     canvas.width = size;
     canvas.height = size;
@@ -88,7 +91,18 @@ class DiscoveryContextPatchManager {
       const imgData = new ImageData(new Uint8ClampedArray(buffer), size, size);
       ctx.putImageData(imgData, 0, 0);
     }
-    return canvas;
+    return new Promise<string>((resolve) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(URL.createObjectURL(blob));
+          } else {
+            resolve(canvas.toDataURL("image/png"));
+          }
+        },
+        "image/png"
+      );
+    });
   }
 
   private touchLru(key: string, entry: BakedContextPatch) {
@@ -99,10 +113,8 @@ class DiscoveryContextPatchManager {
       if (!oldestKey) break;
       const old = this.lru.get(oldestKey);
       if (old) {
-        old.innerCanvas.width = 0;
-        old.innerCanvas.height = 0;
-        old.outerCanvas.width = 0;
-        old.outerCanvas.height = 0;
+        if (old.innerUrl.startsWith("blob:")) URL.revokeObjectURL(old.innerUrl);
+        if (old.outerUrl.startsWith("blob:")) URL.revokeObjectURL(old.outerUrl);
       }
       this.lru.delete(oldestKey);
     }
@@ -139,9 +151,6 @@ class DiscoveryContextPatchManager {
     if (existingFlight) return existingFlight;
 
     const promise = (async (): Promise<BakedContextPatch | null> => {
-      const worker = this.ensureWorker();
-      if (!worker) return null;
-
       // Extract tile RGBA on a small offscreen canvas (<= 512px) for fast zero-copy transfer
       const natW = params.tileImg.naturalWidth || params.tileImg.width || 256;
       const natH = params.tileImg.naturalHeight || params.tileImg.height || 256;
@@ -165,48 +174,93 @@ class DiscoveryContextPatchManager {
 
       const requestId = this.nextReqId++;
       const tileBuf = imgData.data.buffer.slice(0);
-      const req: ContextPatchRequest = {
-        requestId,
-        imageId: params.imageId,
-        tileWidthPx: tw,
-        tileHeightPx: th,
-        tileRgba: tileBuf,
-        tileWidthM: params.tileWidthM,
-        tileHeightM: params.tileHeightM,
-        gsdMPerPx: params.gsdMPerPx,
-        sunAzimuthDeg: params.sunAzimuthDeg,
-        sunIncidenceDeg: params.sunIncidenceDeg,
-        baseMeanLum: params.baseMeanLum,
-        baseHueRgb: params.baseHueRgb,
-        boulderCount: params.boulderCount,
-        boulders: params.boulders,
-        innerScale: 3.0,
-        outerScale: 8.0,
-        innerSize: 1024,
-        outerSize: 512,
-      };
+      const worker = this.ensureWorker();
 
-      const res = await new Promise<ContextPatchResult | null>((resolve) => {
-        const timer = setTimeout(() => {
-          this.pending.delete(requestId);
-          resolve(null);
-        }, WORKER_TIMEOUT_MS);
-        this.pending.set(requestId, { resolve, timer });
-        try {
-          worker.postMessage(req, [tileBuf]);
-        } catch {
-          clearTimeout(timer);
-          this.pending.delete(requestId);
-          resolve(null);
-        }
-      });
+      let res: ContextPatchResult | null = null;
+      if (worker) {
+        const req: ContextPatchRequest = {
+          requestId,
+          imageId: params.imageId,
+          tileWidthPx: tw,
+          tileHeightPx: th,
+          tileRgba: tileBuf,
+          tileWidthM: params.tileWidthM,
+          tileHeightM: params.tileHeightM,
+          gsdMPerPx: params.gsdMPerPx,
+          sunAzimuthDeg: params.sunAzimuthDeg,
+          sunIncidenceDeg: params.sunIncidenceDeg,
+          baseMeanLum: params.baseMeanLum,
+          baseHueRgb: params.baseHueRgb,
+          boulderCount: params.boulderCount,
+          boulders: params.boulders,
+          innerScale: 3.0,
+          outerScale: 8.0,
+          innerSize: 1024,
+          outerSize: 512,
+        };
+
+        res = await new Promise<ContextPatchResult | null>((resolve) => {
+          const timer = setTimeout(() => {
+            this.pending.delete(requestId);
+            resolve(null);
+          }, WORKER_TIMEOUT_MS);
+          this.pending.set(requestId, { resolve, timer });
+          try {
+            worker.postMessage(req, [tileBuf]);
+          } catch {
+            clearTimeout(timer);
+            this.pending.delete(requestId);
+            resolve(null);
+          }
+        });
+      }
+
+      // Yielded main-thread fallback if Web Worker was unavailable or failed to load
+      if (!res) {
+        res = await new Promise<ContextPatchResult | null>((resolve) => {
+          setTimeout(() => {
+            try {
+              const fallbackBuf = imgData.data.buffer.slice(0);
+              resolve(
+                bakeContextPatchSync({
+                  requestId,
+                  imageId: params.imageId,
+                  tileWidthPx: tw,
+                  tileHeightPx: th,
+                  tileRgba: fallbackBuf,
+                  tileWidthM: params.tileWidthM,
+                  tileHeightM: params.tileHeightM,
+                  gsdMPerPx: params.gsdMPerPx,
+                  sunAzimuthDeg: params.sunAzimuthDeg,
+                  sunIncidenceDeg: params.sunIncidenceDeg,
+                  baseMeanLum: params.baseMeanLum,
+                  baseHueRgb: params.baseHueRgb,
+                  boulderCount: params.boulderCount,
+                  boulders: params.boulders,
+                  innerScale: 3.0,
+                  outerScale: 8.0,
+                  innerSize: 768,
+                  outerSize: 384,
+                })
+              );
+            } catch {
+              resolve(null);
+            }
+          }, 0);
+        });
+      }
 
       if (!res) return null;
 
+      const [innerUrl, outerUrl] = await Promise.all([
+        this.rgbaToBlobUrl(res.innerRgba, res.innerSize),
+        this.rgbaToBlobUrl(res.outerRgba, res.outerSize),
+      ]);
+
       const baked: BakedContextPatch = {
         imageId: res.imageId,
-        innerCanvas: this.rgbaToCanvas(res.innerRgba, res.innerSize),
-        outerCanvas: this.rgbaToCanvas(res.outerRgba, res.outerSize),
+        innerUrl,
+        outerUrl,
         innerScale: res.innerScale,
         outerScale: res.outerScale,
         spectralSlope: res.spectralSlope,
@@ -226,10 +280,8 @@ class DiscoveryContextPatchManager {
     this.flushPendingNull();
     this.inFlight.clear();
     for (const entry of this.lru.values()) {
-      entry.innerCanvas.width = 0;
-      entry.innerCanvas.height = 0;
-      entry.outerCanvas.width = 0;
-      entry.outerCanvas.height = 0;
+      if (entry.innerUrl.startsWith("blob:")) URL.revokeObjectURL(entry.innerUrl);
+      if (entry.outerUrl.startsWith("blob:")) URL.revokeObjectURL(entry.outerUrl);
     }
     this.lru.clear();
     if (this.worker) {
