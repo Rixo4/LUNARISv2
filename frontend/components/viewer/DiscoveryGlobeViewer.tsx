@@ -6,6 +6,17 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import { DEFAULT_BACKEND_URL } from "@/lib/api/client";
 import { normalizeLonEast180 } from "@/lib/lunar/coordinates";
 import type { RegisteredDiscoveryRecord } from "@/lib/lunar/discoveryLocalization";
+import {
+  formatBaseProvenance,
+  LUNAR_SUN_DIR_FIXED,
+  probeTier1Online,
+  selectOfflineMoonAlbedoUrl,
+  TIER1_HILLSHADE_SPEC,
+  TIER1_WAC_SPEC,
+  TIER2_ALBEDO_2K,
+  TIER2_NORMAL_4K,
+  type BaseTerrainTier,
+} from "@/lib/lunar/discoveryTerrain";
 
 export interface DiscoveryBoulderItem {
   boulder_id: string;
@@ -74,6 +85,7 @@ export interface DiscoveryGlobeViewerProps {
   cameraCommand: { kind: "reset" | "zoom_in" | "zoom_out"; seq: number } | null;
   flyToDiscovery: { record: RegisteredDiscoveryRecord; seq: number } | null;
   onCameraChange: (readout: { lonDeg: number | null; latDeg: number | null; altitudeM: number | null }) => void;
+  onBaseSourceChange?: (sourceLabel: string) => void;
   onInspectCoordinate?: (coord: { lonDeg: number; latDeg: number }) => void;
   onSelectDiscovery?: (id: string) => void;
 }
@@ -164,6 +176,7 @@ export default function DiscoveryGlobeViewer({
   cameraCommand,
   flyToDiscovery,
   onCameraChange,
+  onBaseSourceChange,
   onInspectCoordinate,
   onSelectDiscovery,
 }: DiscoveryGlobeViewerProps) {
@@ -174,8 +187,11 @@ export default function DiscoveryGlobeViewer({
   const footprintDsRef = useRef<CesiumNS.CustomDataSource | null>(null);
   const imageryMapRef = useRef<Map<string, { layer: CesiumNS.ImageryLayer; hiRes: boolean }>>(new Map());
   const scienceLayerMapRef = useRef<Map<string, CesiumNS.ImageryLayer>>(new Map());
+  const baseTierRef = useRef<BaseTerrainTier>("tier3_fallback");
   const discoveriesRef = useRef(discoveries);
   discoveriesRef.current = discoveries;
+  const onBaseSourceRef = useRef(onBaseSourceChange);
+  onBaseSourceRef.current = onBaseSourceChange;
   const onInspectRef = useRef(onInspectCoordinate);
   onInspectRef.current = onInspectCoordinate;
   const onSelectRef = useRef(onSelectDiscovery);
@@ -208,8 +224,10 @@ export default function DiscoveryGlobeViewer({
         creditDiv.style.display = "none";
 
         const blankMoonGlobe = new Cesium.Globe(Cesium.Ellipsoid.MOON);
-        blankMoonGlobe.baseColor = Cesium.Color.fromCssColorString("#0b0f17");
+        // Tier 3 minimal fallback: flat-grey lit lunar sphere (never a black screen)
+        blankMoonGlobe.baseColor = Cesium.Color.fromCssColorString("#6a6f78");
         blankMoonGlobe.enableLighting = false;
+        blankMoonGlobe.dynamicAtmosphereLighting = false;
         blankMoonGlobe.showGroundAtmosphere = false;
         blankMoonGlobe.maximumScreenSpaceError = 1.25;
         blankMoonGlobe.tileCacheSize = 256;
@@ -240,33 +258,188 @@ export default function DiscoveryGlobeViewer({
 
         viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#05070c");
         viewer.scene.postProcessStages.fxaa.enabled = true;
+        viewer.scene.logarithmicDepthBuffer = true;
         if (typeof window !== "undefined") {
           viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2);
         }
         Cesium.RequestScheduler.maximumRequestsPerServer = 12;
 
-        // Crisp, balanced NASA LROC WAC global basemap (same stable WMTS provider as b6b3309)
-        try {
-          const geoScheme = new Cesium.GeographicTilingScheme({ ellipsoid: Cesium.Ellipsoid.MOON });
-          const wacProvider = new Cesium.WebMapTileServiceImageryProvider({
-            url: "https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{TileMatrix}/{TileRow}/{TileCol}.png",
-            layer: "LRO_WAC_Mosaic_Global_303ppd_v02",
-            style: "default",
-            format: "image/png",
-            tileMatrixSetID: "default028mm",
-            tileMatrixLabels: Array.from({ length: 9 }, (_, i) => String(i)),
-            tilingScheme: geoScheme,
-            maximumLevel: 8,
-            ellipsoid: Cesium.Ellipsoid.MOON,
-          });
-          const wacLayer = viewer.imageryLayers.addImageryProvider(wacProvider, 0);
-          wacLayer.alpha = 0.9;
-          wacLayer.brightness = 1.25;
-          wacLayer.contrast = 1.08;
-          wacLayer.gamma = 1.05;
-        } catch {
-          // Offline fallback keeps clean dark Moon globe
-        }
+        // Unified directional sun light (roughness 1, no atmosphere)
+        const sunDirWorld = new Cesium.Cartesian3(
+          LUNAR_SUN_DIR_FIXED[0],
+          LUNAR_SUN_DIR_FIXED[1],
+          LUNAR_SUN_DIR_FIXED[2]
+        );
+        viewer.scene.light = new Cesium.DirectionalLight({
+          direction: Cesium.Cartesian3.negate(sunDirWorld, new Cesium.Cartesian3()),
+          intensity: 1.35,
+        });
+
+        // Surface lighting + Tier 2 normal-map relief material (extended with detail synthesis in next step)
+        const surfaceMaterial = new Cesium.Material({
+          fabric: {
+            type: "LunarisDiscoverySurface",
+            uniforms: {
+              u_normalMap: TIER2_NORMAL_4K,
+              u_useNormalMap: 0.0,
+              u_shadingStrength: 1.0,
+              u_sunDirWorld: sunDirWorld,
+            },
+            source: /* glsl */ `
+              uniform sampler2D u_normalMap;
+              uniform float u_useNormalMap;
+              uniform float u_shadingStrength;
+              uniform vec3 u_sunDirWorld;
+
+              czm_material czm_getMaterial(czm_materialInput materialInput) {
+                czm_material m = czm_getDefaultMaterial(materialInput);
+                vec3 nEC = normalize(materialInput.normalEC);
+                vec3 sunEC = normalize((czm_viewRotation * u_sunDirWorld));
+
+                vec3 shadedNormal = nEC;
+                if (u_useNormalMap > 0.5) {
+                  vec3 mapN = texture(u_normalMap, materialInput.st).xyz * 2.0 - 1.0;
+                  mapN.xy *= 1.35;
+                  shadedNormal = normalize(materialInput.tangentToEyeMatrix * normalize(mapN));
+                }
+
+                float ndl = max(dot(shadedNormal, sunEC), 0.0);
+                // Roughness 1 Lambertian with gentle earthshine floor so limb/far-side sites stay readable
+                float illum = mix(1.0, 0.22 + 0.92 * ndl, u_shadingStrength);
+
+                // Encode multiplicative shading via alphaBlend(materialColor, baseColor)
+                if (illum < 1.0) {
+                  m.diffuse = vec3(0.0);
+                  m.alpha = clamp(1.0 - illum, 0.0, 0.85);
+                } else {
+                  m.diffuse = vec3(1.0);
+                  m.alpha = clamp((illum - 1.0) * 0.45, 0.0, 0.25);
+                }
+                return m;
+              }
+            `,
+          },
+          translucent: true,
+        });
+        blankMoonGlobe.material = surfaceMaterial;
+
+        const updateBaseTier = (tier: BaseTerrainTier) => {
+          baseTierRef.current = tier;
+          surfaceMaterial.uniforms.u_useNormalMap = tier === "tier2_offline" ? 1.0 : 0.0;
+          surfaceMaterial.uniforms.u_shadingStrength = tier === "tier1_online" ? 0.25 : 1.0;
+          onBaseSourceRef.current?.(formatBaseProvenance(tier, false));
+        };
+        updateBaseTier("tier3_fallback");
+
+        // Mount Tier 2 (bundled NASA SVS CGI Moon Kit) immediately, then upgrade to Tier 1 (online WMTS) if reachable
+        const glCtx = (viewer.scene as unknown as { context?: { _gl?: WebGLRenderingContext } }).context?._gl;
+        const maxTexSize = glCtx ? Number(glCtx.getParameter(glCtx.MAX_TEXTURE_SIZE) || 4096) : 4096;
+        const preferredTier2Url = selectOfflineMoonAlbedoUrl(maxTexSize);
+
+        const mountTier2Offline = async (): Promise<boolean> => {
+          const candidates = [preferredTier2Url, TIER2_ALBEDO_2K];
+          for (const url of candidates) {
+            if (cancelled || viewer.isDestroyed()) return false;
+            try {
+              const provider = await Cesium.SingleTileImageryProvider.fromUrl(url, {
+                rectangle: Cesium.Rectangle.MAX_VALUE,
+                ellipsoid: Cesium.Ellipsoid.MOON,
+                credit: new Cesium.Credit("NASA's Scientific Visualization Studio (CGI Moon Kit)"),
+              });
+              if (cancelled || viewer.isDestroyed()) return false;
+              const layer = viewer.imageryLayers.addImageryProvider(provider, 0);
+              layer.minificationFilter = Cesium.TextureMinificationFilter.LINEAR;
+              layer.magnificationFilter = Cesium.TextureMagnificationFilter.LINEAR;
+              layer.brightness = 1.08;
+              layer.contrast = 1.04;
+              updateBaseTier("tier2_offline");
+              return true;
+            } catch {
+              // Try next smaller bundled texture or remain on Tier 3
+            }
+          }
+          return false;
+        };
+
+        const mountTier1Online = async (): Promise<void> => {
+          const reachable = await probeTier1Online(3000);
+          if (!reachable || cancelled || viewer.isDestroyed()) return;
+          try {
+            const geoScheme = new Cesium.GeographicTilingScheme({
+              ellipsoid: Cesium.Ellipsoid.MOON,
+              numberOfLevelZeroTilesX: 2,
+              numberOfLevelZeroTilesY: 1,
+            });
+            const wacLabels = Array.from({ length: TIER1_WAC_SPEC.maxLevel + 1 }, (_, i) => String(i));
+            const wacProvider = new Cesium.WebMapTileServiceImageryProvider({
+              url: TIER1_WAC_SPEC.urlTemplate,
+              layer: TIER1_WAC_SPEC.wmtsLayerId,
+              style: "default",
+              format: "image/png",
+              tileMatrixSetID: "default028mm",
+              tileMatrixLabels: wacLabels,
+              tilingScheme: geoScheme,
+              rectangle: Cesium.Rectangle.fromDegrees(...TIER1_WAC_SPEC.bounds),
+              maximumLevel: TIER1_WAC_SPEC.maxLevel,
+              ellipsoid: Cesium.Ellipsoid.MOON,
+              credit: new Cesium.Credit(`NASA Moon Trek (${TIER1_WAC_SPEC.instrument})`),
+            });
+
+            let wacErrors = 0;
+            let wacLayer: CesiumNS.ImageryLayer | null = null;
+            let shadeLayer: CesiumNS.ImageryLayer | null = null;
+
+            wacProvider.errorEvent.addEventListener(() => {
+              wacErrors += 1;
+              // Silently drop back to Tier 2 if online tiles fail repeatedly
+              if (wacErrors >= 4 && !viewer.isDestroyed()) {
+                if (wacLayer) viewer.imageryLayers.remove(wacLayer, true);
+                if (shadeLayer) viewer.imageryLayers.remove(shadeLayer, true);
+                wacLayer = null;
+                shadeLayer = null;
+                if (baseTierRef.current === "tier1_online") {
+                  updateBaseTier("tier2_offline");
+                }
+              }
+            });
+
+            const insertIdx = viewer.imageryLayers.length > 0 ? 1 : 0;
+            wacLayer = viewer.imageryLayers.addImageryProvider(wacProvider, insertIdx);
+            wacLayer.alpha = 1.0;
+            wacLayer.brightness = 1.15;
+            wacLayer.contrast = 1.06;
+            wacLayer.gamma = 1.02;
+
+            // Optional LOLA shaded relief from Exploration Mode's trekLayers.ts
+            if (TIER1_HILLSHADE_SPEC) {
+              const shadeLabels = Array.from({ length: TIER1_HILLSHADE_SPEC.maxLevel + 1 }, (_, i) => String(i));
+              const shadeProvider = new Cesium.WebMapTileServiceImageryProvider({
+                url: TIER1_HILLSHADE_SPEC.urlTemplate,
+                layer: TIER1_HILLSHADE_SPEC.wmtsLayerId,
+                style: "default",
+                format: "image/png",
+                tileMatrixSetID: "default028mm",
+                tileMatrixLabels: shadeLabels,
+                tilingScheme: geoScheme,
+                rectangle: Cesium.Rectangle.fromDegrees(...TIER1_HILLSHADE_SPEC.bounds),
+                maximumLevel: TIER1_HILLSHADE_SPEC.maxLevel,
+                ellipsoid: Cesium.Ellipsoid.MOON,
+                credit: new Cesium.Credit(`NASA Moon Trek (${TIER1_HILLSHADE_SPEC.instrument})`),
+              });
+              shadeProvider.errorEvent.addEventListener(() => {
+                // Silent ignore on optional relief layer
+              });
+              shadeLayer = viewer.imageryLayers.addImageryProvider(shadeProvider, insertIdx + 1);
+              shadeLayer.alpha = 0.22;
+            }
+
+            updateBaseTier("tier1_online");
+          } catch {
+            // Silently remain on Tier 2 / Tier 3
+          }
+        };
+
+        void mountTier2Offline().then(() => mountTier1Online());
 
         const ctrl = viewer.scene.screenSpaceCameraController;
         ctrl.enableRotate = true;

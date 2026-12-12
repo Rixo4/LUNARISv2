@@ -55,6 +55,7 @@ interface AtlasRegionSummary {
   estimated_orientation_deg: number | null;
   estimated_gsd_m_per_px: number | null;
   bounds_lonlat_deg: number[] | null;
+  footprint_polygon?: number[][] | null;
   center_lon_deg: number;
   center_lat_deg: number;
   preview_url: string | null;
@@ -135,6 +136,7 @@ export default function DiscoveryMoonPage() {
   });
 
   const [inspectedCoord, setInspectedCoord] = useState<{ lonDeg: number; latDeg: number } | null>(null);
+  const [baseSource, setBaseSource] = useState<string>("Offline relief (NASA SVS)");
   const [cameraCommand, setCameraCommand] = useState<{
     kind: "reset" | "zoom_in" | "zoom_out";
     seq: number;
@@ -177,7 +179,11 @@ export default function DiscoveryMoonPage() {
             centerLatDeg: item.center_lat_deg,
             footprintGeoJson: {
               type: "Polygon",
-              coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]],
+              coordinates: [
+                Array.isArray(item.footprint_polygon) && item.footprint_polygon.length >= 4
+                  ? item.footprint_polygon
+                  : [[w, s], [e, s], [e, n], [w, n], [w, s]],
+              ],
             },
             source: item.method === "geotiff_orthomosaic" ? "analysis_orthomosaic_layer" : "ai_localized",
             methodLabel: item.method,
@@ -372,6 +378,7 @@ export default function DiscoveryMoonPage() {
         cameraCommand={cameraCommand}
         flyToDiscovery={flyToDiscovery}
         onCameraChange={setCameraReadout}
+        onBaseSourceChange={setBaseSource}
         onInspectCoordinate={setInspectedCoord}
         onSelectDiscovery={(id) => {
           const rec = registeredDiscoveries.find((d) => d.id === id);
@@ -822,6 +829,9 @@ export default function DiscoveryMoonPage() {
             Picked: {formatLunarLonLat(inspectedCoord.lonDeg, inspectedCoord.latDeg)}
           </span>
         )}
+        <span className="text-[10px] text-[var(--text-muted)]" data-testid="discovery-base-source">
+          Base: {baseSource}
+        </span>
       </div>
     </div>
   );
