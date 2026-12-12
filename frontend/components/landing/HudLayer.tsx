@@ -287,9 +287,12 @@ export function HudLayer({
   );
 
   return (
-    <div className="font-mono-tech pointer-events-none absolute inset-0 select-none overflow-hidden uppercase tracking-[0.04em] text-[#C9C9C9]">
+    <div
+      style={{ fontVariantNumeric: "tabular-nums", fontFeatureSettings: '"zero"' }}
+      className="font-mono-tech pointer-events-none absolute inset-0 select-none overflow-hidden uppercase tracking-[0.04em] text-[#C9C9C9]"
+    >
       {/* === PERSISTENT HEADER (t=0..end, never re-animates) === */}
-      <header className="pointer-events-auto absolute top-0 right-[2.5%] left-[2.5%] z-30 flex h-[8.8%] items-center justify-between text-[clamp(10px,0.82vw,13px)] leading-[1.45]">
+      <header className="pointer-events-auto absolute top-0 right-[2.5%] left-[2.5%] z-30 flex h-[8.8%] items-center justify-between text-[clamp(11px,0.82vw,13px)] leading-[1.45]">
         {/* Left 2-line metadata block */}
         <div className="min-w-0">
           <div className="flex items-center gap-6 sm:gap-10">
@@ -326,7 +329,7 @@ export function HudLayer({
           >
             {INTRO_HEADER.skipLabel}
           </button>
-          <span aria-hidden="true" className="text-[#656565]">
+          <span aria-hidden="true" className="text-[#8A8A8A]">
             /
           </span>
           <button
@@ -373,7 +376,7 @@ export function HudLayer({
             />
 
             {/* Left Y-axis ticks: 9 .. -6 */}
-            <div className="absolute top-[2%] bottom-[5%] left-[0.8%] flex flex-col justify-between text-[clamp(9px,0.72vw,11px)] text-[#ADADAD]">
+            <div className="absolute top-[2%] bottom-[5%] left-[0.8%] flex flex-col justify-between text-[clamp(11px,0.72vw,11px)] text-[#ADADAD]">
               {SCENE1_Y_TICKS.map((tick) => (
                 <div key={tick} className="flex items-center gap-1.5 leading-none">
                   <span className="inline-block h-px w-1.5 bg-[#4F4F4F]" />
@@ -468,7 +471,7 @@ export function HudLayer({
             </svg>
 
             {/* Bottom-left plot caption right above divider */}
-            <div className="absolute bottom-[1.4%] left-[0.8%] flex items-center gap-6 text-[clamp(10px,0.78vw,12px)] text-[#ADADAD]">
+            <div className="absolute bottom-[1.4%] left-[0.8%] flex items-center gap-6 text-[clamp(11px,0.78vw,12px)] text-[#ADADAD]">
               <span>{SCENE1_CHART.axisLabelLeft}</span>
               <span>{SCENE1_CHART.axisLabelRight}</span>
             </div>
@@ -588,11 +591,16 @@ export function HudLayer({
             return (
               <div
                 key={rowNum}
-                className="flex flex-1 items-center justify-between border-b border-[#1A1A1A] px-3 text-[clamp(9px,0.78vw,12px)] leading-none last:border-b-0"
+                className="flex flex-1 items-center justify-between border-b border-[#1A1A1A] px-3 text-[clamp(11px,0.78vw,12px)] leading-none last:border-b-0"
               >
                 <div className="flex min-w-0 items-center gap-6">
-                  <span className="w-5 text-left tabular-nums text-[#656565]">{rowNum}</span>
-                  <span className="truncate text-[#C9C9C9]">{typedLabel}</span>
+                  <span className="w-5 text-left tabular-nums text-[#8A8A8A]">{rowNum}</span>
+                  <span className="truncate text-[#C9C9C9]">
+                    {typedLabel}
+                    {def && typedLabel.length > 0 && typedLabel.length < def.label.length && (
+                      <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#C9C9C9]" />
+                    )}
+                  </span>
                 </div>
 
                 {def && elapsed >= def.startOffset && (
@@ -605,7 +613,7 @@ export function HudLayer({
                             ? isBrightRed
                               ? "text-[#D8382A]"
                               : "text-[#4D2220]"
-                            : "text-[#656565]"
+                            : "text-[#8A8A8A]"
                         }
                       >
                         {statusText}
@@ -632,6 +640,9 @@ export function HudLayer({
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6">
           <p className="text-center text-[clamp(14px,1.45vw,21px)] tracking-[0.08em] text-[#D8D8D8]">
             {INTRO_TAGLINE.slice(0, hud.taglineChars)}
+            {hud.taglineChars < INTRO_TAGLINE.length && (
+              <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-1px] bg-[#D8D8D8]" />
+            )}
           </p>
         </div>
       )}
@@ -658,14 +669,23 @@ export function HudLayer({
             className="pointer-events-none absolute top-[9.4%] left-[2.5%] z-20 w-[min(34vw,470px)] max-sm:w-[90vw]"
           >
             <div className="h-px w-full bg-[#4F4F4F]" />
-            <div className="mt-4 text-[clamp(10px,0.85vw,13px)] text-[#D8D8D8]">
+            <div
+              style={{ textShadow: "0 0 10px rgba(255,255,255,0.22)" }}
+              className="mt-4 text-[clamp(11px,0.85vw,13px)] text-[#D8D8D8]"
+            >
               {HUD_LABELS.eventsHeading.slice(0, hud.hudLeftHeadingChars)}
+              {hud.hudLeftHeadingChars > 0 && hud.hudLeftHeadingChars < HUD_LABELS.eventsHeading.length && (
+                <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#D8D8D8]" />
+              )}
             </div>
 
             {hud.eventTextProgress > 0.01 && (
               <div className="mt-1.5">
-                <div className="min-h-[1.2em] text-[clamp(10px,0.8vw,12px)] text-[#656565]">
+                <div className="min-h-[1.2em] text-[clamp(11px,0.8vw,12px)] text-[#8A8A8A]">
                   {monthText}
+                  {monthText.length > 0 && monthText.length < activeEvent.monthYear.length && (
+                    <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#8A8A8A]" />
+                  )}
                 </div>
 
                 {/* Vertical stem line with dot + downward arrow */}
@@ -675,7 +695,7 @@ export function HudLayer({
                     style={{ opacity: hud.eventStemProgress > 0.05 ? 1 : 0 }}
                   />
                   <div
-                    className="w-px bg-[#656565]"
+                    className="w-px bg-[#8A8A8A]"
                     style={{
                       height: `${Math.round(hud.eventStemProgress * 92)}px`,
                     }}
@@ -686,11 +706,17 @@ export function HudLayer({
                 </div>
 
                 {/* Event Title + Description */}
-                <div className="mt-2 min-h-[1.3em] text-[clamp(10px,0.85vw,13px)] text-[#E2E2E2]">
+                <div className="mt-2 min-h-[1.3em] text-[clamp(11px,0.85vw,13px)] text-[#E2E2E2]">
                   {titleText}
+                  {titleText.length > 0 && titleText.length < activeEvent.title.length && (
+                    <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#E2E2E2]" />
+                  )}
                 </div>
-                <p className="mt-2 max-w-[28ch] text-[clamp(10px,0.8vw,12px)] leading-[1.45] text-[#B8B8B8]">
+                <p className="mt-2 max-w-[28ch] text-[clamp(11px,0.8vw,12px)] leading-[1.45] text-[#B8B8B8]">
                   {bodyText}
+                  {bodyText.length > 0 && bodyText.length < activeEvent.body.length && (
+                    <span aria-hidden="true" className="ml-0.5 inline-block h-[13px] w-[7px] align-[-2px] bg-[#B8B8B8]" />
+                  )}
                 </p>
               </div>
             )}
@@ -703,31 +729,34 @@ export function HudLayer({
               className="pointer-events-none absolute top-[9.4%] right-[2.5%] z-20 hidden w-[min(38vw,580px)] sm:block"
             >
               <div className="h-px w-full bg-[#4F4F4F]" />
-              <div className="mt-4 text-[clamp(10px,0.85vw,13px)] text-[#D8D8D8]">
+              <div
+                style={{ textShadow: "0 0 10px rgba(255,255,255,0.22)" }}
+                className="mt-4 text-[clamp(11px,0.85vw,13px)] text-[#D8D8D8]"
+              >
                 {HUD_LABELS.hazardHeading}
               </div>
 
-              <div className="mt-2.5 grid grid-cols-2 gap-x-8 gap-y-2 text-[clamp(10px,0.8vw,12px)]">
+              <div className="mt-2.5 grid grid-cols-2 gap-x-8 gap-y-2 text-[clamp(11px,0.8vw,12px)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#787878]">LOW:</span>
+                  <span className="text-[#8A8A8A]">LOW:</span>
                   <span className="tabular-nums text-[#D8D8D8]">
                     {formatHazardPct(telemetry.hazardPct.low)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#787878]">CAUTION:</span>
+                  <span className="text-[#8A8A8A]">CAUTION:</span>
                   <span className="tabular-nums text-[#D8D8D8]">
                     {formatHazardPct(telemetry.hazardPct.caution)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#787878]">HIGH:</span>
+                  <span className="text-[#8A8A8A]">HIGH:</span>
                   <span className="tabular-nums text-[#D8D8D8]">
                     {formatHazardPct(telemetry.hazardPct.high)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#787878]">UNKNOWN:</span>
+                  <span className="text-[#8A8A8A]">UNKNOWN:</span>
                   <span className="tabular-nums text-[#D8D8D8]">
                     {formatHazardPct(telemetry.hazardPct.unknown)}
                   </span>
@@ -826,7 +855,7 @@ export function HudLayer({
             >
               {/* Left: MAPPED BOULDERS counter (~2.5x body size) */}
               <div className="shrink-0">
-                <div className="text-[clamp(9px,0.75vw,12px)] text-[#787878]">
+                <div className="text-[clamp(11px,0.75vw,12px)] text-[#8A8A8A]">
                   {HUD_LABELS.bouldersHeading}
                 </div>
                 <div className="mt-1 text-[clamp(18px,2.1vw,32px)] leading-none font-normal tabular-nums tracking-[0.04em] text-[#E6E6E6]">
@@ -836,7 +865,7 @@ export function HudLayer({
 
               {/* Middle: TIME REFERENCE year */}
               <div className="shrink-0">
-                <div className="text-[clamp(9px,0.75vw,12px)] text-[#787878]">
+                <div className="text-[clamp(11px,0.75vw,12px)] text-[#8A8A8A]">
                   {HUD_LABELS.timeHeading}
                 </div>
                 <div className="mt-1 text-[clamp(18px,2.1vw,32px)] leading-none font-normal tabular-nums tracking-[0.04em] text-[#E6E6E6]">

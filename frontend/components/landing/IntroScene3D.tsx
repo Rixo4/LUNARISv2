@@ -35,6 +35,12 @@ export interface Scene3DState {
   moonUnroll: number;
   /** 0..1 opacity of the neutral-white lat/long graticule on the Moon */
   graticule: number;
+  /** Timeline time (seconds) for deterministic star twinkle (scrub-safe) */
+  timeSec: number;
+  /** Subtle background starfield opacity (0.08 scene 1, 0 scene 2, 0->1 over 12.4..14.4s) */
+  starsOpacity: number;
+  /** 0..1 clear-zone mask behind the centered tagline text */
+  taglineClear: number;
 }
 
 export const INITIAL_SCENE3D_STATE: Scene3DState = {
@@ -56,6 +62,9 @@ export const INITIAL_SCENE3D_STATE: Scene3DState = {
   rimIntensity: 0,
   moonUnroll: 0,
   graticule: 0,
+  timeSec: 0,
+  starsOpacity: 0.08,
+  taglineClear: 0,
 };
 
 interface SphereLabelAnchor {
@@ -167,6 +176,120 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.012);
     scene.add(ambient);
+
+    // --- Subtle Starfield Shell (drawn behind everything, deterministic seeded PRNG) ---
+    const starCount = window.innerWidth < 700 ? 1800 : 4000;
+    const starPos = new Float32Array(starCount * 3);
+    const starColor = new Float32Array(starCount * 3);
+    const starSize = new Float32Array(starCount);
+    const starAlpha = new Float32Array(starCount);
+    const starTwinkle = new Float32Array(starCount * 2); // [periodSec (0=none), phase]
+
+    let seed = 19690720;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    for (let i = 0; i < starCount; i++) {
+      // Uniform points on sphere shell R=42
+      const u = rand() * 2 - 1;
+      const phi = rand() * Math.PI * 2;
+      const rXY = Math.sqrt(Math.max(0, 1 - u * u));
+      const R = 42;
+      starPos[i * 3] = R * rXY * Math.cos(phi);
+      starPos[i * 3 + 1] = R * u;
+      starPos[i * 3 + 2] = R * rXY * Math.sin(phi);
+
+      // Mostly white with subtle blue/warm tints
+      const tint = rand();
+      let cr = 0.94;
+      let cg = 0.95;
+      let cb = 0.97;
+      if (tint < 0.18) {
+        cr = 0.82; cg = 0.89; cb = 1.0; // hint of blue
+      } else if (tint < 0.32) {
+        cr = 1.0; cg = 0.92; cb = 0.84; // hint of warm
+      }
+      starColor[i * 3] = cr;
+      starColor[i * 3 + 1] = cg;
+      starColor[i * 3 + 2] = cb;
+
+      // Mostly faint with a few brighter
+      const bright = rand() < 0.06;
+      starSize[i] = bright ? 2.1 + rand() * 1.4 : 0.9 + rand() * 1.1;
+      starAlpha[i] = bright ? 0.65 + rand() * 0.3 : 0.16 + rand() * 0.36;
+
+      // ~30% slow twinkle (periods 3-9s)
+      starTwinkle[i * 2] = rand() < 0.3 ? 3 + rand() * 6 : 0;
+      starTwinkle[i * 2 + 1] = rand() * Math.PI * 2;
+    }
+
+    const starGeo = trackGeo(new THREE.BufferGeometry());
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute("aColor", new THREE.BufferAttribute(starColor, 3));
+    starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
+    starGeo.setAttribute("aAlpha", new THREE.BufferAttribute(starAlpha, 1));
+    starGeo.setAttribute("aTwinkle", new THREE.BufferAttribute(starTwinkle, 2));
+
+    const starMat = trackMat(
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0.08 },
+          uDpr: { value: renderer.getPixelRatio() },
+          uResolution: { value: new THREE.Vector2(1536, 1096) },
+          uTaglineClear: { value: 0 },
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aAlpha;
+          attribute vec2 aTwinkle;
+          uniform float uTime;
+          uniform float uDpr;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            vColor = aColor;
+            vAlpha = aAlpha;
+            float tw = aTwinkle.x > 0.0
+              ? 1.0 + 0.15 * sin((uTime / aTwinkle.x) * 6.2831853 + aTwinkle.y)
+              : 1.0;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mvPos;
+            gl_PointSize = aSize * tw * uDpr;
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          uniform vec2 uResolution;
+          uniform float uTaglineClear;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.05, d);
+            float clearMask = 1.0;
+            if (uTaglineClear > 0.01) {
+              vec2 delta = abs(gl_FragCoord.xy - uResolution * 0.5);
+              float inBand = (1.0 - smoothstep(42.0, 66.0, delta.y)) * (1.0 - smoothstep(260.0, 340.0, delta.x));
+              clearMask = 1.0 - inBand * uTaglineClear;
+            }
+            gl_FragColor = vec4(vColor, vAlpha * soft * uOpacity * clearMask);
+          }
+        `,
+      })
+    );
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.renderOrder = -10;
+    starPoints.frustumCulled = false;
+    scene.add(starPoints);
 
     // --- Moon Group ---
     const moonGroup = new THREE.Group();
@@ -503,6 +626,17 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
       const moonEdgeX = (moonEdgeProj.x * 0.5 + 0.5) * cw;
       const moonRadPx = Math.abs(moonEdgeX - moonScreenX);
 
+      // Update Starfield
+      const showStars = s.starsOpacity > 0.002;
+      starPoints.visible = showStars;
+      if (showStars) {
+        starMat.uniforms.uTime.value = s.timeSec;
+        starMat.uniforms.uOpacity.value = s.starsOpacity;
+        starMat.uniforms.uDpr.value = dpr;
+        starMat.uniforms.uResolution.value.set(cw * dpr, ch * dpr);
+        starMat.uniforms.uTaglineClear.value = s.taglineClear;
+      }
+
       // Update Moon
       const showMoon = s.moonOpacity > 0.005;
       moonGroup.visible = showMoon;
@@ -588,6 +722,14 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
 
   return (
     <div ref={containerRef} className="pointer-events-none absolute inset-0 overflow-hidden bg-black">
+      {/* Very light vignette over the 3D canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.45) 100%)",
+        }}
+      />
       <div className="pointer-events-none absolute inset-0">
         {SPHERE_LABELS.map((lbl, idx) => (
           <span
@@ -595,8 +737,14 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
             ref={(el) => {
               labelElsRef.current[idx] = el;
             }}
-            style={{ opacity: 0, willChange: "transform, opacity", transition: "opacity 200ms ease" }}
-            className="font-mono-tech absolute top-0 left-0 select-none text-[clamp(10px,0.8vw,12px)] tracking-[0.04em] text-[#C9C9C9]"
+            style={{
+              opacity: 0,
+              willChange: "transform, opacity",
+              transition: "opacity 200ms ease",
+              fontVariantNumeric: "tabular-nums",
+              fontFeatureSettings: '"zero"',
+            }}
+            className="font-mono-tech absolute top-0 left-0 select-none text-[clamp(11px,0.8vw,12px)] tracking-[0.04em] text-[#C9C9C9]"
           >
             {lbl.text}
           </span>

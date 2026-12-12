@@ -223,6 +223,8 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
 
     const syncHud = (force = false) => {
       const nowT = clockProxy.t;
+      s.timeSec = nowT;
+      s.taglineClear = nowT >= 10.6 && nowT < 14.35 ? 1 : 0;
       // ~30fps React HUD updates keep main thread ultra-light while 3D runs at 60fps
       if (!force && Math.abs(nowT - lastHudUpdate) < 0.032) return;
       lastHudUpdate = nowT;
@@ -252,14 +254,16 @@ export function useIntroTimeline({ seekTime, playing = true }: UseIntroTimelineO
     tl.to(s, { moonUnroll: 1, duration: 2.0, ease: "power2.inOut" }, 0.7);
     tl.to(s, { graticule: 0.5, duration: 0.5, ease: "none" }, 2.7);
     tl.to(s, { graticule: 0, duration: 0.6, ease: "none" }, 3.4);
-    // Fade out Scene 1 at 4.0 - 4.55s
-    tl.to(s, { wireOpacity: 0, moonOpacity: 0, duration: 0.55, ease: "power1.in" }, 4.0);
+    // Fade out Scene 1 at 4.0 - 4.55s (stars drop to 0 during Scene 2 task log)
+    tl.to(s, { wireOpacity: 0, moonOpacity: 0, starsOpacity: 0, duration: 0.55, ease: "power1.in" }, 4.0);
 
     // --- SCENE 2: Task log (4.8 - 10.5s) ---
     tl.addLabel("scene2", 4.8);
 
     // --- SCENE 3: Tagline (10.6 - 14.3s) ---
     tl.addLabel("scene3", 10.6);
+    // Subtle stars fade up behind tagline 12.4 - 14.4s and hold through HUD scenes
+    tl.to(s, { starsOpacity: 1, duration: 2.0, ease: "power1.inOut" }, 12.4);
 
     // --- SCENE 4: Limb fly-in (13.0 - 17.4s) ---
     tl.addLabel("scene4", 13.0);
