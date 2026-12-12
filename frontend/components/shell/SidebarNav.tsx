@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, Moon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { PRIMARY_NAV_ITEMS } from "@/components/shell/navConfig";
 import { useHealthQuery } from "@/hooks/useLunarisQueries";
@@ -11,6 +11,7 @@ import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { sidebarCompact, toggleSidebarCompact, experienceLevel } = useWorkspaceStore();
   const health = useHealthQuery();
   const [moonExpanded, setMoonExpanded] = useState(true);
@@ -36,7 +37,19 @@ export function SidebarNav() {
             sidebarCompact ? "justify-center" : "justify-between px-1"
           )}
         >
-          <Link href="/" className="flex items-center gap-2 focus-visible:outline-none">
+          <Link
+            href="/?intro=1"
+            onClick={(e) => {
+              // Logo click replays the cinematic intro from t=0.
+              e.preventDefault();
+              if (pathname === "/") {
+                window.dispatchEvent(new Event("lunaris:intro:replay"));
+              } else {
+                router.push("/?intro=1");
+              }
+            }}
+            className="flex items-center gap-2 focus-visible:outline-none"
+          >
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[#58A6FF]">
               <Moon className="h-[13px] w-[13px]" />
             </div>

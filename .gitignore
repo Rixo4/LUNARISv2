@@ -34,6 +34,7 @@ backend/runtime_data/
 frontend/node_modules/
 frontend/.next/
 frontend/public/cesium/
+frontend/public/landing/moon/raw/
 frontend/test-results/
 frontend/playwright-report/
 frontend/*.tsbuildinfo
