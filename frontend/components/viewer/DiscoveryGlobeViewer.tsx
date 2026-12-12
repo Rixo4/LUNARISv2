@@ -30,6 +30,7 @@ import {
   type BaseTerrainTier,
 } from "@/lib/lunar/discoveryTerrain";
 import { discoveryContextPatchManager } from "@/lib/lunar/discoveryContextPatch";
+import type { PlacementTier } from "@/lib/lunar/discoveryPlacement";
 
 export interface DiscoveryBoulderItem {
   boulder_id: string;
@@ -87,6 +88,7 @@ export interface DiscoveryGlobeViewerProps {
   selectedDiscoveryId: string | null;
   currentDiscoveryId: string | null;
   currentImageOnly: boolean;
+  placementById?: Record<string, PlacementTier>;
   blendingMode?: "seamless" | "original";
   showFootprints?: boolean;
   intelligence: DiscoveryIntelligencePayload | null;
@@ -179,6 +181,7 @@ export default function DiscoveryGlobeViewer({
   selectedDiscoveryId,
   currentDiscoveryId,
   currentImageOnly,
+  placementById,
   blendingMode = "seamless",
   showFootprints = false,
   intelligence,
@@ -878,7 +881,13 @@ export default function DiscoveryGlobeViewer({
       const isCurrent = rec.id === currentDiscoveryId;
       const isSelected = rec.id === (selectedDiscoveryId ?? currentDiscoveryId);
       const isHovered = rec.id === hoveredDiscoveryId;
-      const highlightCss = isCurrent ? "#22d3ee" : "#f59e0b";
+      const placementTier: PlacementTier = placementById?.[rec.id] ?? "registered";
+      const isNonRegistered = placementTier !== "registered";
+      const highlightCss = isNonRegistered
+        ? "#e2e8f0"
+        : isCurrent
+          ? "#22d3ee"
+          : "#f59e0b";
       const { corners } = resolveFootprintCorners(rec.registration);
 
       if (isSelected) {
@@ -901,7 +910,9 @@ export default function DiscoveryGlobeViewer({
       }
 
       const showBorder = (showFootprints && outlineAltAlpha > 0.01) || isHovered;
-      const baseAlpha = (isHovered || isSelected ? 0.92 : 0.68) * (isHovered ? 1.0 : outlineAltAlpha);
+      const tierAlphaMul = isNonRegistered ? 0.72 : 1.0;
+      const baseAlpha =
+        (isHovered || isSelected ? 0.92 : 0.68) * tierAlphaMul * (isHovered ? 1.0 : outlineAltAlpha);
       const outlineWidth = 1.0 + thinSmooth * (isSelected || isHovered ? 1.1 : 0.6);
       const polyHeights = [
         corners[0][0], corners[0][1], 24,
@@ -976,6 +987,7 @@ export default function DiscoveryGlobeViewer({
     hoveredDiscoveryId,
     currentDiscoveryId,
     currentImageOnly,
+    placementById,
     showFootprints,
     cameraAltM,
   ]);
@@ -1540,8 +1552,29 @@ export default function DiscoveryGlobeViewer({
     if (currentImageOnly && rec.id !== currentDiscoveryId) return null;
     return rec;
   })();
-  const beaconIsCurrent = activeBeaconRecord?.id === currentDiscoveryId;
-  const beaconColor = beaconIsCurrent ? "#22d3ee" : "#f59e0b";
+  const beaconPlacement: PlacementTier = activeBeaconRecord
+    ? (placementById?.[activeBeaconRecord.id] ?? "registered")
+    : "registered";
+  const beaconIsNonRegistered = beaconPlacement !== "registered";
+  const beaconIsCurrent = !beaconIsNonRegistered && activeBeaconRecord?.id === currentDiscoveryId;
+  const beaconColor = beaconIsNonRegistered
+    ? "#cbd5e1"
+    : beaconIsCurrent
+      ? "#22d3ee"
+      : "#f59e0b";
+  const beaconCoordText = activeBeaconRecord
+    ? beaconPlacement === "illustrative"
+      ? "Location not indexed"
+      : beaconPlacement === "approximate"
+        ? `~${formatLunarLonLat(
+            activeBeaconRecord.registration.centerLonDeg,
+            activeBeaconRecord.registration.centerLatDeg
+          )}`
+        : formatLunarLonLat(
+            activeBeaconRecord.registration.centerLonDeg,
+            activeBeaconRecord.registration.centerLatDeg
+          )
+    : "";
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#05070c]">
@@ -1600,16 +1633,11 @@ export default function DiscoveryGlobeViewer({
               top: -22,
               borderColor: `${beaconColor}66`,
               backgroundColor: "rgba(5, 7, 12, 0.78)",
-              color: beaconIsCurrent ? "#a5f3fc" : "#fde68a",
+              color: beaconIsNonRegistered ? "#e2e8f0" : beaconIsCurrent ? "#a5f3fc" : "#fde68a",
             }}
           >
             <div className="font-semibold">{activeBeaconRecord.datasetName}</div>
-            <div className="text-[9px] text-[var(--text-secondary)]">
-              {formatLunarLonLat(
-                activeBeaconRecord.registration.centerLonDeg,
-                activeBeaconRecord.registration.centerLatDeg
-              )}
-            </div>
+            <div className="text-[9px] text-[var(--text-secondary)]">{beaconCoordText}</div>
           </div>
         </div>
       )}
