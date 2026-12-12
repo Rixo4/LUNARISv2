@@ -1,0 +1,46 @@
+{
+  "stage": "04E+04F",
+  "codename": "LUNARIS SHIELD + LUNARIS CORE READY",
+  "branch": "feature/stage04-core",
+  "stage04e_commit_sha": "3650ca5",
+  "status": "COMPLETE_FOR_LOCAL_OFFLINE",
+  "handover_ready_for_stage05": true,
+  "g1_detector_passed": false,
+  "g2_scientific_release_passed": false,
+  "fallback_model_id": "lunaris-v3-exp-c-yolo26s-seg",
+  "regression_suite": {
+    "command": ".venv-ml\\Scripts\\python.exe -m pytest tests/ -v",
+    "passed": 136,
+    "failed": 0,
+    "skipped": 1,
+    "skipped_case": "tests/test_training_pipeline.py::TrainingPipelineTests::test_11_exp_c_checkpoint_reuse_and_skipped_stage1"
+  },
+  "live_benchmark": {
+    "health_ms": 4.73,
+    "ready_cold_refresh_ms": 1155.52,
+    "ready_warm_min_ms": 2.52,
+    "ready_warm_median_ms": 2.58,
+    "apollo17_research_exec_ms": 9496.77,
+    "post_restart_cached_recalc_ms": 2074.49,
+    "warm_hazard_recalc_ms": 76.99,
+    "tile_miss_ms": 70.22,
+    "tile_hit_ms": 20.47,
+    "apollo17_fresh_quick_scan_ms": 13295.02,
+    "apollo17_fresh_quick_scan_detections": 124,
+    "export_zip_bytes": 4771444,
+    "export_zip_sha256_verified": true,
+    "server_working_set_mib": 692.17
+  },
+  "frozen_contracts": {
+    "openapi_json": "docs/stage04/openapi.json",
+    "typescript_types": "docs/stage04/types.ts",
+    "paths_count": 52,
+    "schemas_count": 33
+  },
+  "unverified_external_dependencies": [
+    "Live Docker / docker-compose build & execution (Docker Engine not installed on Windows host)",
+    "Live Redis + RQ standalone worker daemon (redis-server not installed on Windows host)",
+    "Live PostgreSQL/PostGIS & Supabase cloud JWT/RLS execution (psql/credentials absent on Windows host)",
+    "Live Cloudflare R2 bucket upload/presigned redirect (mocked via boto3 unit tests only)"
+  ]
+}

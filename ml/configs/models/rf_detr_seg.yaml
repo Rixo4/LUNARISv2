@@ -1,0 +1,16 @@
+# Model configuration: RF-DETR-Seg Architecture Comparison (E11)
+model_id: rf-detr-seg
+weights: rf-detr-seg-preview.pth
+family: rf_detr_seg
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 672
+max_det_target: 1000
+optional_package: rfdetr
+architecture_notes:
+  - Transformer-based real-time instance segmentation comparator (Roboflow RF-DETR-Seg).
+  - Evaluate query-count capacity (num_queries >= 300/1000) on dense lunar tiles (max 709 instances/tile).
+  - Requires separate optional rfdetr dependency in Colab GPU training environment.
+license: Apache-2.0 (verify exact checkpoint license prior to redistribution)

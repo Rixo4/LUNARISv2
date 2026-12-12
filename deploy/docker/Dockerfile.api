@@ -1,0 +1,35 @@
+# LUNARIS V3.1 Stage 04F API Container Blueprint (Cloud / Linux Deployment)
+# NOTE: Not executed on the Windows development laptop (Docker Engine not installed on host).
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LUNARIS_HOST=0.0.0.0 \
+    LUNARIS_PORT=8000
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgdal-dev gdal-bin libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-geo.txt /app/
+RUN pip install --no-cache-dir \
+    fastapi uvicorn[standard] pydantic pydantic-settings httpx python-multipart \
+    sqlalchemy psycopg[binary] boto3 PyJWT redis rq pillow numpy scipy shapely rasterio pyproj \
+    ultralytics
+
+COPY backend /app/backend
+COPY science /app/science
+COPY ml /app/ml
+
+# Non-root runtime user
+RUN useradd --create-home --shell /bin/bash lunaris && chown -R lunaris:lunaris /app
+USER lunaris
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+

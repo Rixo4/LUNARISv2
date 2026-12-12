@@ -1,0 +1,45 @@
+{
+  "generated_utc": "2026-12-06T11:37:00Z",
+  "final_status": "G0_BLOCKED_REVIEW_APPROVAL_FAILURE",
+  "readiness_status": "BLOCKED",
+  "ready_for_stage_02b": false,
+  "training_locked": true,
+  "v1_to_v2_remediation": {
+    "tile": "boulder2024/train/images/M104827900_0637_image.png",
+    "v1_preserved": true,
+    "v1_disk_sha256_crlf": "95deeaa7f49432c7c65f4e9ba82df401ff72001e2ffd248d2855fdc3f6e0c1f0",
+    "v2_disk_sha256_lf": "91c345d5c2bc9258668a05986044bece288aaaf74bf3ee29be4d558aa6ded8b2",
+    "geometry_identical": true,
+    "v2_review_status": "pending_independent_review"
+  },
+  "recalculated_review_counts": {
+    "total_queued": 192,
+    "approved": 191,
+    "correction_requested": 1,
+    "unresolved": 0,
+    "rejected": 0,
+    "pending": 0,
+    "evaluation_approved": 97,
+    "evaluation_total": 98
+  },
+  "no_change_adjudication_status": "BLOCKED (0/58 tiles have recorded no_change_adjudication)",
+  "reviewer_identity_status": "UNVERIFIED_HISTORICAL_IDENTITIES (auth implemented in ml/review_app/auth.py; 0 authenticated approvals recorded yet)",
+  "original_source_verification": {
+    "extracted_files_verified": 4976,
+    "checksum_mismatches": 0,
+    "original_sources_modified": false
+  },
+  "geographic_leakage_free": true,
+  "automated_tests": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0
+  },
+  "g0_checks_passed": 10,
+  "g0_checks_failed": 2,
+  "failed_checks": [
+    "7_evaluation_labels_human_approved",
+    "10_approved_yolo_datasets_exported"
+  ]
+}

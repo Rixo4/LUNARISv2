@@ -1,0 +1,18 @@
+# Model configuration: YOLO26m-seg (E08 Higher-Capacity Challenger)
+model_id: yolo26m-seg
+weights: yolo26m-seg.pt
+family: yolo26
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+supported_imgsz: [512, 640, 1024]
+default_mask_ratio: 2
+supported_mask_ratios: [1, 2, 4]
+max_det_target: 1000
+architecture_notes:
+  - Higher-capacity YOLO26 medium segmentation challenger (~20-25M param tier).
+  - Requires GPU VRAM >= 16 GB (Colab T4/L4/A100) especially at imgsz=1024 or mask_ratio=1.
+  - Benchmark strictly against E01 (yolo26s-seg) on shared_evaluation_v1 val before test evaluation.
+license: AGPL-3.0 (Ultralytics open-source path per TECHNICAL_LOCK.md)

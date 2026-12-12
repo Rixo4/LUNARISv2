@@ -1,0 +1,17 @@
+.venv/
+.venv-ml/
+.venv-geo/
+.venv-train/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+backend/runtime_data/
+scientific_data/downloads/
+scientific_data/extracted/
+scientific_data/prepared/
+*.zip
+

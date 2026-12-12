@@ -1,0 +1,58 @@
+{
+  "generated_utc": "2026-12-07T15:31:02.333386+00:00",
+  "recomputed_lunar_tile_provenance": {
+    "independently_reviewed_manual": 98,
+    "published_manual": 553,
+    "model_assisted": 4016,
+    "unknown_or_unresolved": 10,
+    "quarantined": 1
+  },
+  "recomputed_by_split_provenance": {
+    "val": {
+      "independently_reviewed_manual": 44
+    },
+    "train": {
+      "published_manual": 553,
+      "model_assisted": 4016,
+      "unknown_or_unresolved": 10,
+      "quarantined": 1
+    },
+    "test": {
+      "independently_reviewed_manual": 54
+    }
+  },
+  "matches_experiment_manifest": true,
+  "shared_evaluation_approved": true,
+  "evaluation_tiles_approved": 98,
+  "evaluation_tiles_total": 98,
+  "shared_evaluation_fingerprint": "9285211dbf30e3620b5e2aa7594d8bbf77f8e48c8859381720d17e01d063b407",
+  "evaluation_fingerprint_matches_all_datasets": true,
+  "prepared_datasets": {
+    "shared_evaluation_v1": {
+      "exists": true,
+      "data_yaml_exists": true,
+      "manifest_csv_exists": true,
+      "approval_records_exists": true
+    },
+    "lunar_manual_v1": {
+      "exists": true,
+      "data_yaml_exists": true,
+      "manifest_csv_exists": true,
+      "approval_records_exists": true
+    },
+    "lunar_mixed_v1": {
+      "exists": true,
+      "data_yaml_exists": true,
+      "manifest_csv_exists": true,
+      "approval_records_exists": true
+    },
+    "lunar_finetune_v1": {
+      "exists": true,
+      "data_yaml_exists": true,
+      "manifest_csv_exists": true,
+      "approval_records_exists": true
+    }
+  },
+  "status": "PASSED",
+  "reason": "All 98/98 evaluation tiles approved, all 4 prepared datasets verified, and evaluation fingerprint matches."
+}

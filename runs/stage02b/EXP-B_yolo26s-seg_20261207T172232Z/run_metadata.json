@@ -1,0 +1,9 @@
+{
+  "created_utc": "2026-12-07T17:22:32.969686+00:00",
+  "experiment_id": "EXP-B",
+  "model_version": "yolo26s-seg",
+  "dataset_fingerprint": "80ad793bc406f1c24744e709f3b152475f5cf07dee7241518951a846f276e120",
+  "evaluation_fingerprint": "9285211dbf30e3620b5e2aa7594d8bbf77f8e48c8859381720d17e01d063b407",
+  "seed": 42,
+  "checkpoint_dir": "C:\\Users\\Admin\\Desktop\\Lunaris\\runs\\stage02b\\EXP-B_yolo26s-seg_20261207T172232Z\\checkpoints"
+}

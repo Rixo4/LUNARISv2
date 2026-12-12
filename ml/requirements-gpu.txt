@@ -1,0 +1,22 @@
+# LUNARIS V3.1 Standalone CUDA GPU Workstation Requirements (Linux/Windows CUDA 12.x)
+# Install PyTorch CUDA wheel first if needed:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# Do NOT use ml/requirements-lock.txt (Windows CPU-only build) on GPU hosts.
+
+torch>=2.6.0
+torchvision>=0.21.0
+ultralytics>=8.4.0,<9.0.0
+sahi>=0.14.0,<0.16.0
+opencv-python-headless>=4.10.0
+numpy>=2.0.0
+scipy>=1.14.0
+shapely>=2.0.0,<3.0.0
+pillow>=11.0.0
+pandas>=2.2.0
+pyyaml>=6.0.0
+matplotlib>=3.9.0
+scikit-learn>=1.5.0
+scikit-image>=0.24.0
+tensorboard>=2.18.0
+pytest>=8.0.0
+psutil>=6.0.0

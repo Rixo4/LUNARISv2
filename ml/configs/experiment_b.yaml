@@ -1,0 +1,24 @@
+# LUNARIS Stage 02A — Experiment B Configuration (Mixed-provenance)
+experiment_id: EXP-B
+name: lunar_mixed_provenance
+description: Train on approved manual + approved mixed-provenance cold-spot training data; evaluate on shared_evaluation_v1.
+status: CONFIG_ONLY_BLOCKED_PENDING_G0
+
+model_candidate: yolo26s-seg
+comparison_candidate: yolo11s-seg
+dataset_version: v1
+dataset_yaml: ml/configs/dataset_mixed.yaml
+shared_evaluation_dataset: shared_evaluation_v1
+evaluation_fingerprint_file: docs/stage02a/evaluation_fingerprint.json
+
+imgsz: 512
+tile_size: 512
+batch: null
+optimizer: null
+lr0: null
+epochs: 100
+patience: 20
+seed: 42
+hardware_requirements:
+  recommended_device: cuda
+  min_vram_gb: 8

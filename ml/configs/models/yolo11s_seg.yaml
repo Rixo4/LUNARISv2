@@ -1,0 +1,18 @@
+# Model configuration: YOLO11s-seg (Established V3.1 Comparator)
+model_id: yolo11s-seg
+weights: yolo11s-seg.pt
+family: yolo11
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+supported_imgsz: [512, 640, 1024]
+default_mask_ratio: 2
+supported_mask_ratios: [1, 2, 4]
+max_det_target: 1000
+architecture_notes:
+  - Established comparator per docs/TECHNICAL_LOCK.md section 3.
+  - Uses standard C3k2 + C2PSA + NMS Segment head; max_det directly controls NMS top-k.
+  - Compare on identical shared_evaluation_v1 val/test splits and compute budget against YOLO26s-seg.
+license: AGPL-3.0 (Ultralytics open-source path per TECHNICAL_LOCK.md)

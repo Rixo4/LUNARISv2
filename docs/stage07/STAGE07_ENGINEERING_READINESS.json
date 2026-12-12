@@ -1,0 +1,44 @@
+{
+  "stage": "07",
+  "title": "LUNARIS V3.1 Stage 07 Engineering & Validation Handover Manifest",
+  "status": "HANDOVER_READY",
+  "execution_authorized": false,
+  "workspace": "C:\\FILES\\LUNARIS",
+  "branch": "feature/stage06-navigator",
+  "latest_engineering_commits": {
+    "stage06_audit": "a5dc27e",
+    "stage06f_reconstruct": "513ee07",
+    "stage06g_mission_ready": "891c9bb"
+  },
+  "preserved_artifacts_and_workspaces": {
+    "do_not_delete_sync_dir": "C:\\FILES\\LUNARIS_SYNC",
+    "backup_zips_preserved": true,
+    "ml_venv": ".venv-ml",
+    "geo_venv": ".venv-geo",
+    "fallback_detector": "EXP-C (yolo26s-seg)"
+  },
+  "verified_offline_baseline": {
+    "python_tests": "219 passed, 1 skipped (220 collected)",
+    "frontend_vitest": "24 passed (5 files)",
+    "openapi_paths": 68,
+    "openapi_schemas": 47,
+    "chrome_e2e_stage06fg_passed": true,
+    "offline_zero_external_requests": true
+  },
+  "blocking_gates_for_stage07": [
+    "G1: RTX 5070 experiments (E01/E05/E02/E04/E08) + 25-tile eval adjudication + independent eval",
+    "G2: Single-acquisition LROC solar geometry & validated completeness for photometry/residual population",
+    "G3: Live cloud verification (PostgreSQL/PostGIS IAU_2015:30100, Supabase JWT fail-closed, R2 storage, Redis/RQ)",
+    "G4: Upstream G1 clearance + validated boulder heights for optional 3D underbody clearance",
+    "G5: Paired baseline vs LUNARIS Exact evaluation on independent held-out reviewed lunar terrain",
+    "G6: Real multi-illumination single-orbit strips + calibrated stereo pair & Linux ASP/ISIS/SPICE worker",
+    "G7: Full G1-G6 gate closure + finals staging & offline acceptance sign-off"
+  ],
+  "handover_documents": [
+    "docs/stage07/FINAL_INTEGRATION_HANDOVER.md",
+    "docs/stage07/SCIENTIFIC_VALIDATION_BACKLOG.md",
+    "docs/stage07/CLOUD_DEPLOYMENT_CHECKLIST.md",
+    "docs/stage07/OFFLINE_FINALS_ACCEPTANCE.md",
+    "docs/stage07/STAGE07_ENGINEERING_READINESS.json"
+  ]
+}

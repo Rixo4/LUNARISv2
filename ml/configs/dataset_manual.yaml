@@ -1,0 +1,17 @@
+# LUNARIS Stage 02A — Dataset Configuration: EXP-A (Manual-only)
+# Status: CONFIG ONLY — Training blocked until G0 passes and scientific_data/prepared/ is exported.
+dataset_id: lunar_manual_v1
+dataset_version: v1
+dataset_type: manual_only_training
+split_version: v2
+shared_evaluation_dataset: shared_evaluation_v1
+approval_required: true
+
+path: scientific_data/prepared/lunar_manual_v1
+train: train/images
+val: ../shared_evaluation_v1/val/images
+test: ../shared_evaluation_v1/test/images
+
+nc: 1
+names:
+  0: boulder

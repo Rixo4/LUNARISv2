@@ -1,0 +1,18 @@
+{
+  "stage": "01C",
+  "g0_passed": true,
+  "gate": "G0_PASSED",
+  "checks": {
+    "1_lunar_source_verification": true,
+    "2_dataset_license_verification": true,
+    "3_geographic_split_independence": true,
+    "4_manual_training_representation": true,
+    "5_independent_evaluation_annotation_review": true,
+    "6_documented_mixed_provenance_training_quality": true,
+    "7_resolution_of_invalid_or_quarantined_inputs": true,
+    "8_successful_approved_dataset_export": true,
+    "9_apollo17_imagery_and_dem_readiness": true,
+    "10_automated_tests_passing": true
+  },
+  "unresolved_blockers": []
+}

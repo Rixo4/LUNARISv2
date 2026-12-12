@@ -1,0 +1,2882 @@
+[
+  {
+    "tile_id": "a17_s6_w320_x0_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x0_y0.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.192755466666668,
+      30.769558895238095,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x160_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x160_y0.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76618984761905,
+      20.192755466666668,
+      30.772927942857145,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x320_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x320_y0.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.769558895238095,
+      20.192755466666668,
+      30.77629699047619,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x480_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x480_y0.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.772927942857145,
+      20.192755466666668,
+      30.77966603809524,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x520_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x520_y0.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.773770204761906,
+      20.192755466666668,
+      30.7805083,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x0_y160",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x0_y160.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1895896,
+      30.769558895238095,
+      20.195921333333335
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x160_y160",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x160_y160.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76618984761905,
+      20.1895896,
+      30.772927942857145,
+      20.195921333333335
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x320_y160",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x320_y160.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.769558895238095,
+      20.1895896,
+      30.77629699047619,
+      20.195921333333335
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x480_y160",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x480_y160.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.772927942857145,
+      20.1895896,
+      30.77966603809524,
+      20.195921333333335
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x520_y160",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x520_y160.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.773770204761906,
+      20.1895896,
+      30.7805083,
+      20.195921333333335
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x0_y320",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x0_y320.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.18642373333333,
+      30.769558895238095,
+      20.192755466666668
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x160_y320",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x160_y320.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76618984761905,
+      20.18642373333333,
+      30.772927942857145,
+      20.192755466666668
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x320_y320",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x320_y320.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.769558895238095,
+      20.18642373333333,
+      30.77629699047619,
+      20.192755466666668
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x480_y320",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x480_y320.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.772927942857145,
+      20.18642373333333,
+      30.77966603809524,
+      20.192755466666668
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x520_y320",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x520_y320.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.773770204761906,
+      20.18642373333333,
+      30.7805083,
+      20.192755466666668
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x0_y480",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x0_y480.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.183257866666665,
+      30.769558895238095,
+      20.1895896
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x160_y480",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x160_y480.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76618984761905,
+      20.183257866666665,
+      30.772927942857145,
+      20.1895896
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x320_y480",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x320_y480.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.769558895238095,
+      20.183257866666665,
+      30.77629699047619,
+      20.1895896
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x480_y480",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x480_y480.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.772927942857145,
+      20.183257866666665,
+      30.77966603809524,
+      20.1895896
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x520_y480",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x520_y480.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.773770204761906,
+      20.183257866666665,
+      30.7805083,
+      20.1895896
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x0_y520",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x0_y520.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1824664,
+      30.769558895238095,
+      20.188798133333332
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x160_y520",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x160_y520.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76618984761905,
+      20.1824664,
+      30.772927942857145,
+      20.188798133333332
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x320_y520",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x320_y520.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.769558895238095,
+      20.1824664,
+      30.77629699047619,
+      20.188798133333332
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x480_y520",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x480_y520.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.772927942857145,
+      20.1824664,
+      30.77966603809524,
+      20.188798133333332
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w320_x520_y520",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w320_x520_y520.png",
+    "width_px": 320,
+    "height_px": 320,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.773770204761906,
+      20.1824664,
+      30.7805083,
+      20.188798133333332
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x0_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x0_y0.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1895896,
+      30.772927942857145,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x180_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x180_y0.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76661097857143,
+      20.1895896,
+      30.776718121428573,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x360_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x360_y0.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.1895896,
+      30.7805083,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x0_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x0_y180.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.186028,
+      30.772927942857145,
+      20.1955256
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x180_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x180_y180.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76661097857143,
+      20.186028,
+      30.776718121428573,
+      20.1955256
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x360_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x360_y180.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.186028,
+      30.7805083,
+      20.1955256
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x0_y360",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x0_y360.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1824664,
+      30.772927942857145,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x180_y360",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x180_y360.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76661097857143,
+      20.1824664,
+      30.776718121428573,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s6_w480_x360_y360",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s6_w480_x360_y360.png",
+    "width_px": 480,
+    "height_px": 480,
+    "resolution_m_per_px": 0.6,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.1824664,
+      30.7805083,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x0_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x0_y0.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1895896,
+      30.772927942857145,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x100_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x100_y0.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76703210952381,
+      20.1895896,
+      30.77713925238095,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x180_y0",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x180_y0.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.1895896,
+      30.7805083,
+      20.1990872
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x0_y100",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x0_y100.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.185632266666666,
+      30.772927942857145,
+      20.19512986666667
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x100_y100",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x100_y100.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76703210952381,
+      20.185632266666666,
+      30.77713925238095,
+      20.19512986666667
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x180_y100",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x180_y100.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.185632266666666,
+      30.7805083,
+      20.19512986666667
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x0_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x0_y180.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.7628208,
+      20.1824664,
+      30.772927942857145,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x100_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x100_y180.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.76703210952381,
+      20.1824664,
+      30.77713925238095,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "a17_s12_w240_x180_y180",
+    "region_id": "apollo17_taurus_littrow",
+    "region_name": "Apollo 17 \u2014 Taurus\u2013Littrow",
+    "image_rel_path": "tile_images/a17_s12_w240_x180_y180.png",
+    "width_px": 240,
+    "height_px": 240,
+    "resolution_m_per_px": 1.2,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      30.770401157142857,
+      20.1824664,
+      30.7805083,
+      20.191964
+    ],
+    "source": "NASA LROC NAC (Local Apollo 17)",
+    "zoom_level": null
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_1453_4178",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_1453_4178.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.603515625,
+      26.103515625,
+      3.6474609375,
+      26.1474609375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_1453_4179",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_1453_4179.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.6474609375,
+      26.103515625,
+      3.69140625,
+      26.1474609375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_1454_4178",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_1454_4178.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.675,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.603515625,
+      26.0595703125,
+      3.6474609375,
+      26.103515625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_1454_4179",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_1454_4179.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.675,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.6474609375,
+      26.0595703125,
+      3.69140625,
+      26.103515625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_ov_0_128",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.603515625,
+      26.08154296875,
+      3.6474609375,
+      26.12548828125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_ov_128_128",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.62548828125,
+      26.08154296875,
+      3.66943359375,
+      26.12548828125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_ov_256_128",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.6474609375,
+      26.08154296875,
+      3.69140625,
+      26.12548828125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_ov_128_0",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.674,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.62548828125,
+      26.103515625,
+      3.66943359375,
+      26.1474609375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z12_ov_128_256",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.675,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.62548828125,
+      26.0595703125,
+      3.66943359375,
+      26.103515625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo15_hadley_z13_2906_8357",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z13_2906_8357.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.337,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.62548828125,
+      26.12548828125,
+      3.6474609375,
+      26.1474609375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo15_hadley_z13_2906_8358",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z13_2906_8358.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.337,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.6474609375,
+      26.12548828125,
+      3.66943359375,
+      26.1474609375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo15_hadley_z13_2907_8357",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z13_2907_8357.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.337,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.62548828125,
+      26.103515625,
+      3.6474609375,
+      26.12548828125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo15_hadley_z13_2907_8358",
+    "region_id": "apollo15_hadley",
+    "region_name": "Apollo 15 \u2014 Hadley\u2013Apennine",
+    "image_rel_path": "tile_images/apollo15_hadley_z13_2907_8358.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.337,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      3.6474609375,
+      26.103515625,
+      3.66943359375,
+      26.12548828125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_2252_4448",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_2252_4448.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.46875,
+      -9.0087890625,
+      15.5126953125,
+      -8.96484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_2252_4449",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_2252_4449.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.5126953125,
+      -9.0087890625,
+      15.556640625,
+      -8.96484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_2253_4448",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_2253_4448.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.46875,
+      -9.052734375,
+      15.5126953125,
+      -9.0087890625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_2253_4449",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_2253_4449.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.5126953125,
+      -9.052734375,
+      15.556640625,
+      -9.0087890625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_ov_0_128",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.46875,
+      -9.03076171875,
+      15.5126953125,
+      -8.98681640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_ov_128_128",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.49072265625,
+      -9.03076171875,
+      15.53466796875,
+      -8.98681640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_ov_256_128",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.5126953125,
+      -9.03076171875,
+      15.556640625,
+      -8.98681640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_ov_128_0",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.49072265625,
+      -9.0087890625,
+      15.53466796875,
+      -8.96484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z12_ov_128_256",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.141,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.49072265625,
+      -9.052734375,
+      15.53466796875,
+      -9.0087890625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo16_descartes_z13_4504_8897",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z13_4504_8897.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.571,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.49072265625,
+      -8.98681640625,
+      15.5126953125,
+      -8.96484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo16_descartes_z13_4504_8898",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z13_4504_8898.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.571,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.5126953125,
+      -8.98681640625,
+      15.53466796875,
+      -8.96484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo16_descartes_z13_4505_8897",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z13_4505_8897.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.571,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.49072265625,
+      -9.0087890625,
+      15.5126953125,
+      -8.98681640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo16_descartes_z13_4505_8898",
+    "region_id": "apollo16_descartes",
+    "region_name": "Apollo 16 \u2014 Descartes Highlands",
+    "image_rel_path": "tile_images/apollo16_descartes_z13_4505_8898.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.571,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      15.5126953125,
+      -9.0087890625,
+      15.53466796875,
+      -8.98681640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_2032_4630",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_2032_4630.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.466796875,
+      0.6591796875,
+      23.5107421875,
+      0.703125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_2032_4631",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_2032_4631.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.5107421875,
+      0.6591796875,
+      23.5546875,
+      0.703125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_2033_4630",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_2033_4630.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.466796875,
+      0.615234375,
+      23.5107421875,
+      0.6591796875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_2033_4631",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_2033_4631.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.5107421875,
+      0.615234375,
+      23.5546875,
+      0.6591796875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_ov_0_128",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.466796875,
+      0.63720703125,
+      23.5107421875,
+      0.68115234375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_ov_128_128",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.48876953125,
+      0.63720703125,
+      23.53271484375,
+      0.68115234375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_ov_256_128",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.5107421875,
+      0.63720703125,
+      23.5546875,
+      0.68115234375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_ov_128_0",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.48876953125,
+      0.6591796875,
+      23.53271484375,
+      0.703125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z12_ov_128_256",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.205,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.48876953125,
+      0.615234375,
+      23.53271484375,
+      0.6591796875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "apollo11_tranquility_z13_4065_9260",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z13_4065_9260.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.602,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.466796875,
+      0.6591796875,
+      23.48876953125,
+      0.68115234375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo11_tranquility_z13_4065_9261",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z13_4065_9261.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.602,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.48876953125,
+      0.6591796875,
+      23.5107421875,
+      0.68115234375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo11_tranquility_z13_4066_9260",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z13_4066_9260.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.603,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.466796875,
+      0.63720703125,
+      23.48876953125,
+      0.6591796875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "apollo11_tranquility_z13_4066_9261",
+    "region_id": "apollo11_tranquility",
+    "region_name": "Apollo 11 \u2014 Mare Tranquillitatis",
+    "image_rel_path": "tile_images/apollo11_tranquility_z13_4066_9261.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.603,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      23.48876953125,
+      0.63720703125,
+      23.5107421875,
+      0.6591796875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "tycho_crater_z12_3033_3837",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_3033_3837.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.788,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.3818359375,
+      -43.330078125,
+      -11.337890625,
+      -43.2861328125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_3033_3838",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_3033_3838.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.788,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.337890625,
+      -43.330078125,
+      -11.2939453125,
+      -43.2861328125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_3034_3837",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_3034_3837.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.785,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.3818359375,
+      -43.3740234375,
+      -11.337890625,
+      -43.330078125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_3034_3838",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_3034_3838.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.785,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.337890625,
+      -43.3740234375,
+      -11.2939453125,
+      -43.330078125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_ov_0_128",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.786,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.3818359375,
+      -43.35205078125,
+      -11.337890625,
+      -43.30810546875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_ov_128_128",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.786,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.35986328125,
+      -43.35205078125,
+      -11.31591796875,
+      -43.30810546875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_ov_256_128",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.786,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.337890625,
+      -43.35205078125,
+      -11.2939453125,
+      -43.30810546875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_ov_128_0",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.788,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.35986328125,
+      -43.330078125,
+      -11.31591796875,
+      -43.2861328125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z12_ov_128_256",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 3.785,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.35986328125,
+      -43.3740234375,
+      -11.31591796875,
+      -43.330078125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "tycho_crater_z13_6067_7674",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z13_6067_7674.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 1.894,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.3818359375,
+      -43.330078125,
+      -11.35986328125,
+      -43.30810546875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "tycho_crater_z13_6067_7675",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z13_6067_7675.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 1.894,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.35986328125,
+      -43.330078125,
+      -11.337890625,
+      -43.30810546875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "tycho_crater_z13_6068_7674",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z13_6068_7674.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 1.893,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.3818359375,
+      -43.35205078125,
+      -11.35986328125,
+      -43.330078125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "tycho_crater_z13_6068_7675",
+    "region_id": "tycho_crater",
+    "region_name": "Tycho Crater \u2014 Central Peak",
+    "image_rel_path": "tile_images/tycho_crater_z13_6068_7675.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 1.893,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -11.35986328125,
+      -43.35205078125,
+      -11.337890625,
+      -43.330078125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_1486_2986",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_1486_2986.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.73,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.779296875,
+      24.6533203125,
+      -48.7353515625,
+      24.697265625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_1486_2987",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_1486_2987.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.73,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.7353515625,
+      24.6533203125,
+      -48.69140625,
+      24.697265625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_1487_2986",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_1487_2986.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.732,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.779296875,
+      24.609375,
+      -48.7353515625,
+      24.6533203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_1487_2987",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_1487_2987.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.732,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.7353515625,
+      24.609375,
+      -48.69140625,
+      24.6533203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_ov_0_128",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.731,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.779296875,
+      24.63134765625,
+      -48.7353515625,
+      24.67529296875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_ov_128_128",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.731,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.75732421875,
+      24.63134765625,
+      -48.71337890625,
+      24.67529296875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_ov_256_128",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.731,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.7353515625,
+      24.63134765625,
+      -48.69140625,
+      24.67529296875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_ov_128_0",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.73,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.75732421875,
+      24.6533203125,
+      -48.71337890625,
+      24.697265625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z12_ov_128_256",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.732,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.75732421875,
+      24.609375,
+      -48.71337890625,
+      24.6533203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aristarchus_plateau_z13_2972_5973",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z13_2972_5973.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.365,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.75732421875,
+      24.67529296875,
+      -48.7353515625,
+      24.697265625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aristarchus_plateau_z13_2972_5974",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z13_2972_5974.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.365,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.7353515625,
+      24.67529296875,
+      -48.71337890625,
+      24.697265625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aristarchus_plateau_z13_2973_5973",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z13_2973_5973.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.365,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.75732421875,
+      24.6533203125,
+      -48.7353515625,
+      24.67529296875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aristarchus_plateau_z13_2973_5974",
+    "region_id": "aristarchus_plateau",
+    "region_name": "Aristarchus Plateau",
+    "image_rel_path": "tile_images/aristarchus_plateau_z13_2973_5974.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.365,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -48.7353515625,
+      24.6533203125,
+      -48.71337890625,
+      24.67529296875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_2334_4043",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_2334_4043.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.3291015625,
+      -12.6123046875,
+      -2.28515625,
+      -12.568359375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_2334_4044",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_2334_4044.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.28515625,
+      -12.6123046875,
+      -2.2412109375,
+      -12.568359375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_2335_4043",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_2335_4043.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.079,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.3291015625,
+      -12.65625,
+      -2.28515625,
+      -12.6123046875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_2335_4044",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_2335_4044.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.079,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.28515625,
+      -12.65625,
+      -2.2412109375,
+      -12.6123046875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_ov_0_128",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.3291015625,
+      -12.63427734375,
+      -2.28515625,
+      -12.59033203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_ov_128_128",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.30712890625,
+      -12.63427734375,
+      -2.26318359375,
+      -12.59033203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_ov_256_128",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.28515625,
+      -12.63427734375,
+      -2.2412109375,
+      -12.59033203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_ov_128_0",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.08,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.30712890625,
+      -12.6123046875,
+      -2.26318359375,
+      -12.568359375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z12_ov_128_256",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.079,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.30712890625,
+      -12.65625,
+      -2.26318359375,
+      -12.6123046875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "alphonsus_crater_z13_4669_8087",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z13_4669_8087.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.54,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.30712890625,
+      -12.6123046875,
+      -2.28515625,
+      -12.59033203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "alphonsus_crater_z13_4669_8088",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z13_4669_8088.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.54,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.28515625,
+      -12.6123046875,
+      -2.26318359375,
+      -12.59033203125
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "alphonsus_crater_z13_4670_8087",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z13_4670_8087.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.54,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.30712890625,
+      -12.63427734375,
+      -2.28515625,
+      -12.6123046875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "alphonsus_crater_z13_4670_8088",
+    "region_id": "alphonsus_crater",
+    "region_name": "Alphonsus Crater",
+    "image_rel_path": "tile_images/alphonsus_crater_z13_4670_8088.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.54,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -2.28515625,
+      -12.63427734375,
+      -2.26318359375,
+      -12.6123046875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aitken_crater_z12_2429_8043",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_2429_8043.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.4521484375,
+      -16.787109375,
+      173.49609375,
+      -16.7431640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_2429_8044",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_2429_8044.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.49609375,
+      -16.787109375,
+      173.5400390625,
+      -16.7431640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_2430_8043",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_2430_8043.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.983,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.4521484375,
+      -16.8310546875,
+      173.49609375,
+      -16.787109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_2430_8044",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_2430_8044.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.983,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.49609375,
+      -16.8310546875,
+      173.5400390625,
+      -16.787109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_ov_0_128",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.4521484375,
+      -16.80908203125,
+      173.49609375,
+      -16.76513671875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_ov_128_128",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.47412109375,
+      -16.80908203125,
+      173.51806640625,
+      -16.76513671875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_ov_256_128",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.49609375,
+      -16.80908203125,
+      173.5400390625,
+      -16.76513671875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_ov_128_0",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.984,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.47412109375,
+      -16.787109375,
+      173.51806640625,
+      -16.7431640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z12_ov_128_256",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.983,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.47412109375,
+      -16.8310546875,
+      173.51806640625,
+      -16.787109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "aitken_crater_z13_4859_16086",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z13_4859_16086.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.492,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.4521484375,
+      -16.787109375,
+      173.47412109375,
+      -16.76513671875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aitken_crater_z13_4859_16087",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z13_4859_16087.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.492,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.47412109375,
+      -16.787109375,
+      173.49609375,
+      -16.76513671875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aitken_crater_z13_4860_16086",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z13_4860_16086.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.492,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.4521484375,
+      -16.80908203125,
+      173.47412109375,
+      -16.787109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "aitken_crater_z13_4860_16087",
+    "region_id": "aitken_crater",
+    "region_name": "Aitken Crater",
+    "image_rel_path": "tile_images/aitken_crater_z13_4860_16087.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.492,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      173.47412109375,
+      -16.80908203125,
+      173.49609375,
+      -16.787109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "hortensius_domes_z12_1875_3464",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_1875_3464.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7734375,
+      7.55859375,
+      -27.7294921875,
+      7.6025390625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_1875_3465",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_1875_3465.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7294921875,
+      7.55859375,
+      -27.685546875,
+      7.6025390625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_1876_3464",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_1876_3464.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7734375,
+      7.5146484375,
+      -27.7294921875,
+      7.55859375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_1876_3465",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_1876_3465.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7294921875,
+      7.5146484375,
+      -27.685546875,
+      7.55859375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_ov_0_128",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7734375,
+      7.53662109375,
+      -27.7294921875,
+      7.58056640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_ov_128_128",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.75146484375,
+      7.53662109375,
+      -27.70751953125,
+      7.58056640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_ov_256_128",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7294921875,
+      7.53662109375,
+      -27.685546875,
+      7.58056640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_ov_128_0",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.75146484375,
+      7.55859375,
+      -27.70751953125,
+      7.6025390625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z12_ov_128_256",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 5.16,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.75146484375,
+      7.5146484375,
+      -27.70751953125,
+      7.55859375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "hortensius_domes_z13_3751_6928",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z13_3751_6928.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.58,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7734375,
+      7.55859375,
+      -27.75146484375,
+      7.58056640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "hortensius_domes_z13_3751_6929",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z13_3751_6929.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.58,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.75146484375,
+      7.55859375,
+      -27.7294921875,
+      7.58056640625
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "hortensius_domes_z13_3752_6928",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z13_3752_6928.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.58,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.7734375,
+      7.53662109375,
+      -27.75146484375,
+      7.55859375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "hortensius_domes_z13_3752_6929",
+    "region_id": "hortensius_domes",
+    "region_name": "Hortensius Domes",
+    "image_rel_path": "tile_images/hortensius_domes_z13_3752_6929.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.58,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -27.75146484375,
+      7.53662109375,
+      -27.7294921875,
+      7.55859375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_1224_3186",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_1224_3186.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.201,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.990234375,
+      36.1669921875,
+      -39.9462890625,
+      36.2109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_1224_3187",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_1224_3187.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.201,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.9462890625,
+      36.1669921875,
+      -39.90234375,
+      36.2109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_1225_3186",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_1225_3186.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.203,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.990234375,
+      36.123046875,
+      -39.9462890625,
+      36.1669921875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_1225_3187",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_1225_3187.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.203,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.9462890625,
+      36.123046875,
+      -39.90234375,
+      36.1669921875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_ov_0_128",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_ov_0_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.202,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.990234375,
+      36.14501953125,
+      -39.9462890625,
+      36.18896484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_ov_128_128",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_ov_128_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.202,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.96826171875,
+      36.14501953125,
+      -39.92431640625,
+      36.18896484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_ov_256_128",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_ov_256_128.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.202,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.9462890625,
+      36.14501953125,
+      -39.90234375,
+      36.18896484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_ov_128_0",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_ov_128_0.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.201,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.96826171875,
+      36.1669921875,
+      -39.92431640625,
+      36.2109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z12_ov_128_256",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z12_ov_128_256.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 4.203,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.96826171875,
+      36.123046875,
+      -39.92431640625,
+      36.1669921875
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 12
+  },
+  {
+    "tile_id": "gruithuisen_domes_z13_2448_6372",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z13_2448_6372.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.1,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.990234375,
+      36.18896484375,
+      -39.96826171875,
+      36.2109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "gruithuisen_domes_z13_2448_6373",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z13_2448_6373.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.1,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.96826171875,
+      36.18896484375,
+      -39.9462890625,
+      36.2109375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "gruithuisen_domes_z13_2449_6372",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z13_2449_6372.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.101,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.990234375,
+      36.1669921875,
+      -39.96826171875,
+      36.18896484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  },
+  {
+    "tile_id": "gruithuisen_domes_z13_2449_6373",
+    "region_id": "gruithuisen_domes",
+    "region_name": "Gruithuisen Domes",
+    "image_rel_path": "tile_images/gruithuisen_domes_z13_2449_6373.png",
+    "width_px": 256,
+    "height_px": 256,
+    "resolution_m_per_px": 2.101,
+    "orientation_deg": 0.0,
+    "bounds_lonlat_deg": [
+      -39.96826171875,
+      36.1669921875,
+      -39.9462890625,
+      36.18896484375
+    ],
+    "source": "NASA Moon Trek / LRO LROC NAC (50 cm/px source)",
+    "zoom_level": 13
+  }
+]

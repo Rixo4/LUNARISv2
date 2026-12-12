@@ -1,0 +1,39 @@
+{
+  "stage": "04A+04B",
+  "codename": "LUNARIS CORE",
+  "branch": "feature/stage04-core",
+  "based_on_stage03g_commit": "67ae6fd533728985349673cab673f4c7fac04869",
+  "status": "STAGE04A_AND_04B_COMPLETE",
+  "stage04c_frontend_integration": "NOT_STARTED",
+  "scientific_gates": {
+    "G1_detector_optimization": "NOT_PASSED",
+    "G2_stage03_scientific_acceptance": "NOT_PASSED",
+    "fallback_checkpoint": "lunaris-v3-exp-c-yolo26s-seg",
+    "fallback_checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645"
+  },
+  "environment": {
+    "python_exe": ".venv-ml (Python 3.11.15)",
+    "geo_bridge_exe": ".venv-geo (rasterio 1.5.2, pyproj 3.8.0)",
+    "fastapi": "0.166.0",
+    "uvicorn": "0.56.0",
+    "pydantic": "2.14.4",
+    "pydantic_settings": "2.16.4",
+    "httpx": "0.29.0",
+    "python_multipart": "0.0.34",
+    "redis": "5.3.1",
+    "rq": "2.12.0",
+    "pip_check_passed": true
+  },
+  "api_surface": {
+    "openapi_path": "docs/stage04/openapi.json",
+    "endpoint_paths_count": 40,
+    "component_schemas_count": 33,
+    "queue_backend_verified_live": "local",
+    "redis_rq_status": "adapter_and_serialization_unit_tested_only_no_host_redis_server"
+  },
+  "verification": {
+    "stage04_suite": "tests/test_stage04_backend.py (7 passed, 0 failed)",
+    "full_regression_suite": "pytest tests/ -v -> 123 passed, 1 skipped (pre-existing external checkpoint skip), 0 failed",
+    "live_apollo17_e2e_report": "docs/stage04/stage04_apollo17_benchmark_results.json"
+  }
+}

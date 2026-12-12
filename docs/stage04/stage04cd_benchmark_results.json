@@ -1,0 +1,143 @@
+{
+  "host": "http://127.0.0.1:8000",
+  "stream_checks": {
+    "cog_conversions": {
+      "orthomosaic": {
+        "duration_ms": 1357.98,
+        "size_bytes": 960272,
+        "overviews": [
+          2,
+          4
+        ],
+        "overview_resampling": "average",
+        "exact_numeric_match": true,
+        "crs_preserved": true,
+        "artifact_id": "art_daa32487ec42f2b5"
+      },
+      "hazard_classification": {
+        "duration_ms": 1044.13,
+        "size_bytes": 7985,
+        "overviews": [
+          2
+        ],
+        "overview_resampling": "nearest",
+        "exact_numeric_match": true,
+        "crs_preserved": true,
+        "artifact_id": "art_bc4ee81e61e2e679"
+      },
+      "dem_elevation": {
+        "duration_ms": 1343.12,
+        "size_bytes": 734484,
+        "overviews": [
+          2
+        ],
+        "overview_resampling": "average",
+        "exact_numeric_match": true,
+        "crs_preserved": true,
+        "artifact_id": "art_35e88b2791fc3526"
+      }
+    },
+    "apollo17_analysis_id": "an_d46a5cfb7dfe",
+    "total_layers": 19,
+    "post_restart_orthomosaic_tile_cache": "HIT"
+  },
+  "benchmarks": {
+    "layer_registry_19_layers": {
+      "cold_ms": 18.89,
+      "warm_mean_ms": 17.55,
+      "warm_median_ms": 16.51,
+      "warm_p95_ms": 20.58,
+      "samples": 10
+    },
+    "tile_orthomosaic_256px": {
+      "cold_ms": 180.93,
+      "warm_mean_ms": 11.07,
+      "warm_median_ms": 9.46,
+      "warm_p95_ms": 13.57,
+      "samples": 10
+    },
+    "tile_hazard_256px": {
+      "cold_ms": 22.36,
+      "warm_mean_ms": 11.15,
+      "warm_median_ms": 9.7,
+      "warm_p95_ms": 10.77,
+      "samples": 10
+    },
+    "preview_density_256px": {
+      "cold_ms": 47.75,
+      "warm_mean_ms": 8.38,
+      "warm_median_ms": 6.5,
+      "warm_p95_ms": 8.56,
+      "samples": 10
+    },
+    "point_inspection": {
+      "cold_ms": 5.41,
+      "warm_mean_ms": 4.35,
+      "warm_median_ms": 4.25,
+      "warm_p95_ms": 4.81,
+      "samples": 10
+    },
+    "boulders_spatial_full_237": {
+      "cold_ms": 50.44,
+      "warm_mean_ms": 61.5,
+      "warm_median_ms": 52.69,
+      "warm_p95_ms": 68.81,
+      "samples": 10
+    },
+    "boulders_spatial_simplified_237": {
+      "cold_ms": 63.25,
+      "warm_mean_ms": 79.22,
+      "warm_median_ms": 66.96,
+      "warm_p95_ms": 134.5,
+      "samples": 10
+    },
+    "terrain_metadata": {
+      "cold_ms": 6.27,
+      "warm_mean_ms": 5.33,
+      "warm_median_ms": 4.83,
+      "warm_p95_ms": 6.24,
+      "samples": 10
+    },
+    "terrain_grid_stride2": {
+      "cold_ms": 18.89,
+      "warm_mean_ms": 19.0,
+      "warm_median_ms": 18.87,
+      "warm_p95_ms": 19.67,
+      "samples": 5
+    },
+    "hazard_threshold_refresh_ms": 132.41,
+    "export_zip_full_download_ms": 83.5,
+    "export_zip_size_bytes": 4771442,
+    "sqlite_vault_upsert_237_boulders_ms": 5.93,
+    "sqlite_vault_shapely_bbox_mean_ms": 14.58
+  },
+  "storage_usage": {
+    "sqlite_db_bytes": 4096,
+    "total_artifact_store_bytes": 16074984,
+    "derived_cog_bytes": 1702741,
+    "cached_tile_bytes": 117242
+  },
+  "concurrency": {
+    "parallel_requests": 8,
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "wall_ms": 141.24
+  },
+  "process_memory_mib": {
+    "measured_pids": [
+      1680,
+      5660
+    ],
+    "working_set_mib": 256.62,
+    "peak_working_set_mib": 317.3,
+    "private_commit_mib": 994.48
+  }
+}

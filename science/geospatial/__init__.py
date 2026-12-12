@@ -1,0 +1,96 @@
+"""Stage 03A — Lunar Geospatial, CRS, Affine Transform, Validation & Registration."""
+from __future__ import annotations
+
+from science.geospatial.coordinates import (
+    AffineTransform2D,
+    CoordinateRoundTripReport,
+    compute_local_scale_factors,
+    fit_affine_from_gcps,
+    pixel_to_lonlat,
+    pixel_to_projected,
+    projected_to_pixel,
+    verify_coordinate_roundtrip,
+)
+from science.geospatial.crs import (
+    EarthCRSRejectedError,
+    LunarCRSDefinition,
+    LunarEquirectangularProjection,
+    LunarLocalAEQD,
+    LunarPolarStereographicProjection,
+    angular_distance_deg,
+    bearing_deg,
+    build_apollo17_lunar_crs,
+    lunar_geodesic_distance_m,
+    normalize_lon_east_180,
+    normalize_lon_east_360,
+    parse_lunar_crs_wkt,
+    unwrap_antimeridian_ring,
+    validate_lunar_crs,
+)
+from science.geospatial.metadata import (
+    parse_pds3_lbl,
+    parse_world_file,
+    summarize_product_metadata,
+)
+from science.geospatial.raster import (
+    IngestionTier,
+    RasterProduct,
+    UnsupportedRawPlanetaryProductError,
+    inspect_raster_product,
+    load_raster_product,
+)
+from science.geospatial.registration import (
+    CrossLayerRegistrationReport,
+    MultiLayerRegistrationResult,
+    compute_dem_slope_deg,
+    register_terrain_layers,
+    sample_layers_at_points,
+    verify_cross_layer_alignment,
+)
+from science.geospatial.validation import (
+    RasterValidationReport,
+    validate_apollo17_bundle,
+    validate_raster_product,
+)
+
+__all__ = [
+    "AffineTransform2D",
+    "CoordinateRoundTripReport",
+    "CrossLayerRegistrationReport",
+    "EarthCRSRejectedError",
+    "IngestionTier",
+    "LunarCRSDefinition",
+    "LunarEquirectangularProjection",
+    "LunarLocalAEQD",
+    "LunarPolarStereographicProjection",
+    "MultiLayerRegistrationResult",
+    "RasterProduct",
+    "RasterValidationReport",
+    "UnsupportedRawPlanetaryProductError",
+    "angular_distance_deg",
+    "bearing_deg",
+    "build_apollo17_lunar_crs",
+    "compute_dem_slope_deg",
+    "compute_local_scale_factors",
+    "fit_affine_from_gcps",
+    "inspect_raster_product",
+    "load_raster_product",
+    "lunar_geodesic_distance_m",
+    "normalize_lon_east_180",
+    "normalize_lon_east_360",
+    "parse_lunar_crs_wkt",
+    "parse_pds3_lbl",
+    "parse_world_file",
+    "pixel_to_lonlat",
+    "pixel_to_projected",
+    "projected_to_pixel",
+    "register_terrain_layers",
+    "sample_layers_at_points",
+    "summarize_product_metadata",
+    "unwrap_antimeridian_ring",
+    "validate_apollo17_bundle",
+    "validate_lunar_crs",
+    "validate_raster_product",
+    "verify_coordinate_roundtrip",
+    "verify_cross_layer_alignment",
+]

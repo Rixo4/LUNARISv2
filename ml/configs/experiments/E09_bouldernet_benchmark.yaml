@@ -1,0 +1,31 @@
+experiment_id: E09
+name: bouldernet_updated_yolo_benchmark
+description: >
+  Updated YOLO-based BOULDERING2024 benchmark (yolov8s-seg.pt per Zenodo 14250874
+  / YOLOv8-BeyondEarth) trained on EXP-A and evaluated on shared_evaluation_v1.
+  Distinct from the original 2023 Mask R-CNN BoulderNet (Zenodo 8171052).
+stage: scientific_benchmark
+priority: scientific_benchmark
+dataset_track: manual_only
+requires_g0: true
+framework: ultralytics
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/bouldernet_maskrcnn.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: google_colab_gpu
+training:
+  task: segment
+  model: yolov8s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: auto
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

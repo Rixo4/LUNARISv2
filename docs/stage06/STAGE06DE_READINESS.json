@@ -1,0 +1,117 @@
+{
+  "stage": "06D-06E",
+  "name": "LUNARIS SIMULATION + LUNARIS COMPARE (+ Stage 06ABC Audit)",
+  "branch": "feature/stage06-navigator",
+  "status": "IMPLEMENTED_AND_VERIFIED_OFFLINE",
+  "commits": {
+    "stage06abc_docs_baseline": "487cb80",
+    "stage06abc_audit_fixes": "a99f46f",
+    "stage06d_simulation_engine": "31bff1e",
+    "stage06e_compare_api_frontend": "24f67b8"
+  },
+  "scientific_gates": {
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "g3_passed": false,
+    "g4_passed": false,
+    "g5_passed": false,
+    "g6_passed": false,
+    "g7_passed": false
+  },
+  "safety_and_flight_disclosures": {
+    "is_flight_certified": false,
+    "is_traversability_guaranteed": false,
+    "individual_boulder_heights_available": false,
+    "monte_carlo_touchdown_risk_implemented": true,
+    "sobol_qmc_implemented": true,
+    "paired_scenario_comparison_implemented": true,
+    "independent_held_out_terrain_evaluated": false,
+    "empirical_gnc_dispersion_telemetry_used": false,
+    "ai_inference_reexecuted_during_simulation": false
+  },
+  "verification_results": {
+    "python_full_suite": {
+      "directories": [
+        "tests/",
+        "science/tests/",
+        "backend/tests/"
+      ],
+      "collected": 216,
+      "passed": 215,
+      "failed": 0,
+      "skipped": 1,
+      "skipped_test": "tests/test_training_pipeline.py::TrainingPipelineTests::test_11_exp_c_checkpoint_reuse_and_skipped_stage1",
+      "runtime_s": 753.14
+    },
+    "stage06de_simulation_science_tests_passed": 4,
+    "stage06de_mission_api_tests_passed": 1,
+    "stage06_mission_science_tests_passed": 13,
+    "stage06_mission_api_tests_passed": 2,
+    "frontend_checks": {
+      "vitest_files": 5,
+      "vitest_passed": 23,
+      "tsc_errors": 0,
+      "eslint_errors": 0,
+      "eslint_warnings": 0,
+      "next_production_build": "PASS"
+    },
+    "browser_acceptance": {
+      "e2e_stage06de_simulation_chrome": {
+        "browser": "chrome 158.0.8127.108",
+        "exit_code": 0,
+        "used_js_heap_mib": 37.9,
+        "strict_ms": 4289,
+        "mc_10k_ms": 34521,
+        "sobol_8k_ms": 55337,
+        "paired_baseline_ms": 3559,
+        "multi_scenario_ms": 6326,
+        "post_terminal_job_poll_count": 0,
+        "zero_external_requests_offline": true,
+        "console_errors": 0,
+        "failed_http_responses": 0
+      },
+      "e2e_stage05g_acceptance": {
+        "chrome_and_edge": "PASS",
+        "exit_code": 0,
+        "http_429_count": 0,
+        "post_terminal_job_poll_count": 0
+      },
+      "e2e_stage06_navigator": {
+        "exit_code": 0,
+        "export_zip_bytes": 4772943,
+        "export_sha256_matched": true
+      }
+    }
+  },
+  "openapi_contract": {
+    "path": "docs/stage04/openapi.json",
+    "typescript_path": "docs/stage04/types.ts",
+    "paths_count": 63,
+    "schemas_count": 45
+  },
+  "apollo17_benchmark_summary": {
+    "mc10k_sample_ms": 1.989,
+    "sobol_8192x4_sample_ms": 10.357,
+    "exact_touchdown_10k_ms": 1480.572,
+    "exact_touchdown_checks_per_sec": 6754.1,
+    "strict_abstention_ms": 0.863,
+    "mc_screening_1k_ms": 2391.777,
+    "mc_two_stage_10k_with_sensitivity_ms": 30716.915,
+    "mc_two_stage_warm_cache_ms": 0.321,
+    "cache_speedup_factor": 95691.3,
+    "sobol_two_stage_8kx4_ms": 32783.345,
+    "paired_baselines_ms": 3231.553,
+    "multi_scenario_5_ms": 10962.73,
+    "baseline_b_false_acceptances": 2756,
+    "baseline_b_p_h_or_u": 0.798,
+    "lunaris_exact_false_acceptances": 0,
+    "lunaris_exact_p_h_or_u": 0.0,
+    "paired_delta_p_h_or_u_vs_baseline_b": -0.798,
+    "tracemalloc_peak_mib": 13.1
+  },
+  "remaining_for_stage06f_and_stage07": [
+    "Stage 06F multi-illumination & stereo geometry extensions (if authorized)",
+    "Independent held-out terrain evaluation for G1-G6 formal scientific gate clearance",
+    "End-to-end Docker Compose, live Supabase/R2/PostGIS verification, and Stage 07 deployment"
+  ]
+}

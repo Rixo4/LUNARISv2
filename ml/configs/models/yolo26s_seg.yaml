@@ -1,0 +1,19 @@
+# Model configuration: YOLO26s-seg (Primary V3.1 Candidate)
+model_id: yolo26s-seg
+weights: yolo26s-seg.pt
+family: yolo26
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+supported_imgsz: [512, 640, 1024]
+default_mask_ratio: 2
+supported_mask_ratios: [1, 2, 4]
+max_det_target: 1000
+architecture_notes:
+  - Primary V3.1 candidate per docs/TECHNICAL_LOCK.md section 3.
+  - Dataset max instances per tile is 709 (p95=148, median=13); max_det=1000 required for dense boulder fields.
+  - Verify Ultralytics Segment26 / end2end top-k capacity empirically (see ml/training/preflight.py and dense-instance tests).
+  - Never assume max_det=1000 alone bypasses internal anchor/top-k caps or mask memory bottlenecks.
+license: AGPL-3.0 (Ultralytics open-source path per TECHNICAL_LOCK.md)

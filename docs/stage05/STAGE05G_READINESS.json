@@ -1,0 +1,105 @@
+{
+  "stage": "05G",
+  "codename": "LUNARIS IMMERSION",
+  "status": "ENGINEERING_COMPLETE_OFFLINE_ACCEPTANCE_PASSED",
+  "active_branch": "feature/stage05-command",
+  "base_commit_before_05defg": "b273b36",
+  "consolidated_engineering_commit": "7dc38a1",
+  "base_backend_commit": "e68a8c0",
+  "toolchain": {
+    "node": "v24.14.0",
+    "npm": "11.9.0",
+    "nextjs": "15.5.29",
+    "react": "19.0.0",
+    "cesium": "^1.126.0",
+    "vitest": "3.2.7",
+    "playwright": "^1.50.1",
+    "chrome_headless": "158.0.8127.108",
+    "msedge_headless": "158.0.4370.61"
+  },
+  "browser_agent_fallback_note": "Antigravity native Browser Subagent returned ENOENT on Chrome DevToolsActivePort after workstation restart (user Chrome not running with remote debugging). Reproducible headless Playwright regression + live visual inspection of 20 screenshots completed against running production stack.",
+  "reliability_fixes_verified": {
+    "terminal_job_polling_stopped": true,
+    "post_terminal_job_poll_count_4500ms": 0,
+    "post_export_analysis_execution_state_preserved": true,
+    "post_export_terrain_3d_enabled": true,
+    "local_demo_rate_limit_requests_per_min": 1200,
+    "production_default_rate_limit_requests_per_min_unchanged": 300,
+    "http_429_count": 0
+  },
+  "checks": {
+    "python_full_regression": {
+      "command": ".venv-ml\\Scripts\\python.exe -m pytest -q",
+      "passed": 195,
+      "failed": 0,
+      "skipped": 1,
+      "duration_s": 715.49
+    },
+    "backend_stage04_regression": {
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/run_backend_tests.ps1",
+      "passed": 20,
+      "failed": 0,
+      "duration_s": 132.79
+    },
+    "vitest_unit": {
+      "command": "npm run test:unit",
+      "files_passed": 4,
+      "tests_passed": 19,
+      "tests_failed": 0,
+      "duration_s": 16.46
+    },
+    "typescript_typecheck": {
+      "command": "npm run typecheck",
+      "errors": 0
+    },
+    "eslint": {
+      "command": "npm run lint",
+      "errors": 0,
+      "warnings": 0
+    },
+    "nextjs_production_build": {
+      "command": "npm run build",
+      "status": "passed",
+      "routes": {
+        "/": { "size": "3 kB", "first_load_js": "140 kB" },
+        "/workspace": { "size": "190 kB", "first_load_js": "326 kB" },
+        "/icon.svg": { "size": "0 B", "first_load_js": "0 B" },
+        "shared_js": "103 kB"
+      }
+    },
+    "playwright_chrome_acceptance": {
+      "script": "frontend/tests/e2e_stage05g_acceptance.mjs",
+      "workflows_passed": ["A", "B", "C", "D", "E"],
+      "terrain3d_webgl_rendered": true,
+      "export_zip_verified": true,
+      "guided_demo_16_steps_verified": true,
+      "console_errors": 0,
+      "failed_http_responses": 0,
+      "external_network_requests": 0,
+      "simulated_outage_expected_errors": 2,
+      "memory_mib": { "usedJSHeapMiB": 62.5, "totalJSHeapMiB": 82.1 }
+    },
+    "playwright_msedge_smoke": {
+      "browser": "msedge",
+      "terrain_mode": "webgl",
+      "passed": true,
+      "console_errors": 0,
+      "failed_http_responses": 0
+    }
+  },
+  "scientific_gates": {
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "g3_passed": false,
+    "g4_passed": false,
+    "fallback_model_id": "lunaris-v3-exp-c-yolo26s-seg",
+    "height_m_status": "UNAVAILABLE_SOLAR_GEOMETRY_MISSING",
+    "cloud_deploy_verified_live": false
+  },
+  "remaining_work_for_certification": [
+    "Stage 02 GPU training E01/E05 + 25-tile third-reviewer adjudication for G1 passage",
+    "External solar photometry metadata acquisition for Apollo 17 height estimation",
+    "Stage 06 Advanced Landing & Mission Intelligence (F01-F13 landing pose optimization, Sobol P(H)/P(U), A* routing)",
+    "Stage 07 End-to-End Integration, Docker Compose cloud verification, and G2-G7 gates"
+  ]
+}

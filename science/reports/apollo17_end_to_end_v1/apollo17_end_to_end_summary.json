@@ -1,0 +1,295 @@
+{
+  "region_id": "apollo17_taurus_littrow_504m",
+  "ai_inference_runs_executed": 0,
+  "execution_modes": {
+    "essential_state": "COMPLETED_WITH_LIMITATIONS",
+    "scientific_state": "COMPLETED_WITH_LIMITATIONS",
+    "research_state": "COMPLETED_WITH_LIMITATIONS"
+  },
+  "capabilities_research": {
+    "execution_mode": "research",
+    "entries": {
+      "geospatial_registration": {
+        "capability_id": "geospatial_registration",
+        "status": "AVAILABLE",
+        "executed": true,
+        "reason": "Georeferenced Lunar CRS (`IAU_2015:30100`) verified.",
+        "limitations": []
+      },
+      "ai_perception": {
+        "capability_id": "ai_perception",
+        "status": "AVAILABLE_WITH_LIMITATIONS",
+        "executed": true,
+        "reason": "Fallback checkpoint active; Stage 02 Gate G1 has NOT passed.",
+        "limitations": [
+          "Confidence score uncalibrated or profile/checkpoint mismatch."
+        ]
+      },
+      "physical_measurements": {
+        "capability_id": "physical_measurements",
+        "status": "AVAILABLE_WITH_LIMITATIONS",
+        "executed": true,
+        "reason": "2D planar polygon geometry & AEQD diameters computed; boulder heights remain null without verified shadow/stereo inversion.",
+        "limitations": [
+          "DEM resolution is coarser than orthomosaic boulder footprints; height_m remains null."
+        ]
+      },
+      "dynamic_hazards": {
+        "capability_id": "dynamic_hazards",
+        "status": "AVAILABLE_WITH_LIMITATIONS",
+        "executed": true,
+        "reason": "Dynamic 4-class hazard classification active with conservative detectability safeguards.",
+        "limitations": [
+          "G1 pending &/or terrain/detectability limits hold non-HIGH areas in UNKNOWN cleanly."
+        ]
+      },
+      "uncertainty_intelligence": {
+        "capability_id": "uncertainty_intelligence",
+        "status": "AVAILABLE_WITH_LIMITATIONS",
+        "executed": true,
+        "reason": "Visibility proxy, empirical detectability registry, measurement bounds, and interval propagation active.",
+        "limitations": [
+          "Empirical detectability below target or G1 pending; interval propagation only (no failure probability)."
+        ]
+      },
+      "shadow_photometry": {
+        "capability_id": "shadow_photometry",
+        "status": "MISSING_REQUIRED_DATA",
+        "executed": true,
+        "reason": "SOLAR_GEOMETRY_UNAVAILABLE: single-acquisition illumination angles missing or blended multi-orbit mosaic detected; boulder heights preserved null.",
+        "limitations": [
+          "Candidate dark components may still be flagged, but physical height inversion abstained honestly."
+        ]
+      },
+      "population_modeling": {
+        "capability_id": "population_modeling",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "executed": true,
+        "reason": "Population modeling status='DESCRIPTIVE_ONLY'; observed SFDs reliable, unresolved extrapolations unvalidated.",
+        "limitations": [
+          "Detection completeness unestablished & zero co-located <0.3 m/px external validation."
+        ]
+      },
+      "human_verification": {
+        "capability_id": "human_verification",
+        "status": "AVAILABLE_WITH_LIMITATIONS",
+        "executed": true,
+        "reason": "Append-only manual review revisions active (immutable baseline AI preserved; reviewer confirmation != ground truth).",
+        "limitations": []
+      },
+      "scientific_export": {
+        "capability_id": "scientific_export",
+        "status": "AVAILABLE",
+        "executed": true,
+        "reason": "Strict JSON manifest, SHA-256 verified export packaging & ZIP archiving ready.",
+        "limitations": []
+      }
+    }
+  },
+  "evidence_dashboard": {
+    "analysis_id": "apollo17_research",
+    "execution_mode": "research",
+    "source_evidence": {
+      "imagery_source": "orthomosaic.tif",
+      "source_sha256": "0cb4a4ce8ad3fc9deda0bdcee0a672d711834d878737aed92e51bae711cddaf3",
+      "crs_id": "IAU_2015:30100",
+      "native_resolution_m_per_px": 0.6,
+      "observed_area_m2": 253706.748,
+      "terrain_dem_available": true,
+      "coverage_mask_available": true,
+      "acquisition_metadata": {
+        "product_id": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM"
+      }
+    },
+    "ai_evidence": {
+      "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+      "checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+      "inference_profile": "regional_scan",
+      "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+      "scientifically_optimized": false,
+      "calibration_status": "PROFILE_MISMATCH",
+      "detectability_supported": false
+    },
+    "physical_evidence": {
+      "mapped_boulder_count": 237,
+      "baseline_ai_count": 237,
+      "equivalent_diameter_summary_m": {
+        "count": 237,
+        "min": 1.5868,
+        "p10": 2.3439,
+        "q25": 2.9879,
+        "median": 3.7368,
+        "mean": 4.2252,
+        "q75": 4.712,
+        "p90": 6.7932,
+        "max": 13.4645,
+        "std": 1.8976
+      },
+      "feret_max_summary_m": {
+        "count": 237,
+        "min": 2.1616,
+        "p10": 2.9987,
+        "q25": 3.8401,
+        "median": 5.0881,
+        "mean": 5.4699,
+        "q75": 5.9975,
+        "p90": 8.5234,
+        "max": 17.7244,
+        "std": 2.3495
+      },
+      "mapped_polygon_area_sum_m2": 3990.4129,
+      "unioned_occupied_rock_area_m2": 3989.3341,
+      "boulder_heights_available_count": 0,
+      "measurement_limitations": [
+        "Boulder heights remain null without verified single-acquisition solar geometry or stereo.",
+        "Equivalent circular and Feret max diameters reported separately without merging."
+      ]
+    },
+    "hazard_evidence": {
+      "hazard_class_areas": {
+        "total_grid_area_m2": 253706.748,
+        "observed_area_m2": 253706.748,
+        "LOW_MAPPED_HAZARD": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "CAUTION": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "HIGH_MAPPED_HAZARD": {
+          "cell_count": 31308,
+          "area_m2": 31269.403,
+          "pct_of_grid": 12.325,
+          "pct_of_observed": 12.325
+        },
+        "UNKNOWN": {
+          "cell_count": 222708,
+          "area_m2": 222437.345,
+          "pct_of_grid": 87.675,
+          "pct_of_observed": 87.675
+        }
+      },
+      "density_summary": {
+        "window_width_m": 10.0,
+        "window_height_m": 10.0,
+        "window_cells": [
+          10,
+          10
+        ],
+        "nominal_window_area_m2": 100.0,
+        "min_valid_coverage_fraction": 0.8,
+        "accepted_boulders_in_observed_area": 237,
+        "sufficient_coverage_cells": 247009,
+        "insufficient_coverage_cells": 7007,
+        "density_per_100m2_min": 0.0,
+        "density_per_100m2_median": 0.0,
+        "density_per_100m2_mean": 0.093615,
+        "density_per_100m2_p95": 1.001217,
+        "density_per_100m2_max": 3.003694
+      },
+      "clearance_summary": {
+        "obstacle_buffer_m": 0.0,
+        "proven_obstacle_free_terrain": false,
+        "median_available_clearance_m": 12.0,
+        "max_available_clearance_m": 51.4781,
+        "validation_vs_exact": {
+          "sample_count": 250,
+          "mae_m": 0.2407,
+          "rmse_m": 0.2916,
+          "p95_abs_error_m": 0.5288,
+          "max_abs_error_m": 0.7062,
+          "theoretical_half_diag_m": 0.7071
+        }
+      },
+      "unknown_reason_counts": {
+        "MODEL_VALIDATION_PENDING": 254016,
+        "SHADOW_SUSPECTED": 14610,
+        "LOW_LOCAL_CONTRAST": 38,
+        "HEIGHT_ESTIMATE_UNAVAILABLE": 254016,
+        "MEASUREMENT_THRESHOLD_OVERLAP": 5250,
+        "CALIBRATION_NOT_APPLICABLE": 254016,
+        "INSUFFICIENT_EVALUATION_SAMPLES": 254016
+      }
+    },
+    "advanced_scientific_evidence": {
+      "photometry_status": "SOLAR_GEOMETRY_UNAVAILABLE",
+      "valid_conditional_height_count": 0,
+      "population_validation_status": "DESCRIPTIVE_ONLY",
+      "population_completeness_status": "COMPLETENESS_UNESTABLISHED",
+      "population_distribution_fit": "exponential",
+      "experimental_unresolved_density_per_m2": null
+    },
+    "mission_evidence": {
+      "mission_id": "scenario_c_large_lander",
+      "overall_compatibility_status": "INSUFFICIENT_EVIDENCE",
+      "unsupported_requirements": [
+        "MODEL_VALIDATION_PENDING: Gate G1 has not passed (`EXP-C` fallback active).",
+        "DETECTION_RECALL_INSUFFICIENT: Empirical recall=None (95% CI (None, None)) below target 0.90 or empty size band.",
+        "CALIBRATION_NOT_APPLICABLE: Calibrator exists for 373073d0b41b, but NOT for profile/method 'regional_scan' (overlapping_tiled_native); retaining uncalibrated raw score."
+      ],
+      "missing_evidence": [
+        "boulder_height_m",
+        "confidence_calibration",
+        "empirical_detectability_target"
+      ]
+    },
+    "gate_statuses": {
+      "g1_detector_optimization_passed": false,
+      "g2_stage03_scientific_acceptance_passed": false,
+      "certified_landing_safety_score": null,
+      "human_verified_not_independent_ground_truth": true
+    },
+    "combined_accuracy_or_safety_pct": null,
+    "scientific_disclaimer": "Outputs reflect mapped evidence, physical geometry, and conditional statistical diagnostics; no combined safety score or unvalidated landing certification is reported."
+  },
+  "mission_compatibility_switches": {
+    "small_rover_0p3m": "UNSUPPORTED",
+    "large_lander_4p0m": "INSUFFICIENT_EVIDENCE"
+  },
+  "inspection_samples": {
+    "boulder_id": "orthomosaic_b0001",
+    "boulder_eq_diam_m": 8.273,
+    "boulder_height_m": null,
+    "cell_100_100_reason_codes": [
+      "MODEL_VALIDATION_PENDING",
+      "HEIGHT_ESTIMATE_UNAVAILABLE",
+      "CALIBRATION_NOT_APPLICABLE",
+      "INSUFFICIENT_EVALUATION_SAMPLES"
+    ]
+  },
+  "human_verification_demo": {
+    "demo_revision_id": "rev_0001_def420cb",
+    "demo_active_count": 237,
+    "restored_count": 237,
+    "baseline_immutable_intact": true,
+    "invariant_errors": [],
+    "total_revisions_recorded": 3
+  },
+  "export_verification": {
+    "bundle_dir": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_end_to_end_v1\\export_bundle\\LUNARIS_ANALYSIS",
+    "zip_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_end_to_end_v1\\export_bundle\\LUNARIS_ANALYSIS.zip",
+    "artifact_count": 24,
+    "all_sha256_checksums_verified": true,
+    "verified_checksum_entries": 23
+  },
+  "benchmarks_host": {
+    "engine_init_ms": 18.815,
+    "essential_cold_ms": 9265.527,
+    "scientific_cold_ms": 9313.912,
+    "scientific_warm_cache_ms": 6762.277,
+    "research_ms": 13865.776,
+    "threshold_recalculation_ms": 115.382,
+    "mission_compatibility_switch_ms": 133.653,
+    "boulder_inspect_ms": 1.868,
+    "cell_inspect_ms": 0.302,
+    "revision_recalculation_ms": 10811.339,
+    "revision_restore_ms": 10937.07,
+    "export_bundle_ms": 17190.79,
+    "python_tracemalloc_peak_mb": 269.443
+  }
+}

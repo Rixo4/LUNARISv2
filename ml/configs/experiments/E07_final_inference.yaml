@@ -1,0 +1,40 @@
+experiment_id: E07
+name: final_candidate_sahi_calibration
+description: >
+  Validation-gated final inference & calibration suite (U03 + U07 + U09):
+  benchmarks standard YOLO, overlapping native-res tiling, SAHI, and adaptive
+  multi-scale inference on shared val/test and Apollo 17 (504x504 m, 0.6 m/px),
+  with optional validation confidence calibration before single-use test gate.
+stage: inference_and_calibration
+requires_g0: true
+dataset_key: shared_evaluation_v1
+data_yaml: scientific_data/prepared/shared_evaluation_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: google_colab_gpu
+training:
+  task: segment
+  model: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: auto
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false
+inference_benchmark:
+  methods:
+    - standard_yolo
+    - overlapping_tiled_native
+    - sahi
+    - adaptive_multiscale
+  tile_sizes: [512, 640]
+  overlap_ratio: 0.25
+  calibration_split: val
+  final_eval_split: test
+  demo_region: scientific_data/sample_regions/apollo17

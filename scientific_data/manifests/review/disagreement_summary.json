@@ -1,0 +1,310 @@
+{
+  "total_queued_tiles": 192,
+  "local_track_counts": {
+    "approved": 153,
+    "rejected": 39
+  },
+  "github_track_counts": {
+    "approved": 192
+  },
+  "total_conflict_or_version_diff_tiles": 40,
+  "decision_disagreements_count": 39,
+  "label_version_only_diff_count": 1,
+  "high_priority_eval_conflicts": 25,
+  "by_queue_split_kind": {
+    "coldspot_empty_10|train|decision_disagreement": 7,
+    "coldspot_stratified|train|decision_disagreement": 8,
+    "evaluation_val_test|test|decision_disagreement": 15,
+    "evaluation_val_test|val|decision_disagreement": 9,
+    "evaluation_val_test|val|label_version_difference": 1
+  },
+  "local_rejection_flags": {},
+  "unanimous_identical_eval_val_count": 34,
+  "unanimous_identical_eval_test_count": 39,
+  "val_conflict_regions": {
+    "moon_crater0488": 5,
+    "moon_crater0031": 3,
+    "moon_crater0559": 2
+  },
+  "test_conflict_regions": {
+    "moon_fresh3": 10,
+    "moon_crater0472": 5
+  },
+  "sample_eval_conflicts": [
+    {
+      "queue_id": "EVAL-0026",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0926_image.png",
+      "instances": "85",
+      "dark_shadow_frac": "0.0025",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0033",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0936_image.png",
+      "instances": "163",
+      "dark_shadow_frac": "0.0862",
+      "local_comments": "still there are many missing detection",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0035",
+      "proposed_split": "test",
+      "region_group": "moon_crater0472",
+      "image": "boulder2024/train/images/M1113133069_1415_image.png",
+      "instances": "59",
+      "dark_shadow_frac": "0.605",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0041",
+      "proposed_split": "test",
+      "region_group": "moon_crater0472",
+      "image": "boulder2024/train/images/M1113133069_1419_image.png",
+      "instances": "40",
+      "dark_shadow_frac": "0.0015",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0042",
+      "proposed_split": "test",
+      "region_group": "moon_crater0472",
+      "image": "boulder2024/train/images/M1113133069_1408_image.png",
+      "instances": "39",
+      "dark_shadow_frac": "0.6932",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0047",
+      "proposed_split": "test",
+      "region_group": "moon_crater0472",
+      "image": "boulder2024/validation/images/M1113133069_1412_image.png",
+      "instances": "20",
+      "dark_shadow_frac": "0.4384",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0050",
+      "proposed_split": "test",
+      "region_group": "moon_crater0472",
+      "image": "boulder2024/test/images/M1113133069_1407_image.png",
+      "instances": "11",
+      "dark_shadow_frac": "0.5151",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0078",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0923_image.png",
+      "instances": "12",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0083",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/test/images/NAC_DTM_FRESH3_M143954642_60CM_0935_image.png",
+      "instances": "53",
+      "dark_shadow_frac": "0.0048",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0091",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0917_image.png",
+      "instances": "9",
+      "dark_shadow_frac": "0.0002",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0093",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0916_image.png",
+      "instances": "2",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0094",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0921_image.png",
+      "instances": "2",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0095",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/validation/images/NAC_DTM_FRESH3_M143954642_60CM_0919_image.png",
+      "instances": "2",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0096",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0914_image.png",
+      "instances": "1",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0097",
+      "proposed_split": "test",
+      "region_group": "moon_fresh3",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0915_image.png",
+      "instances": "1",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0001",
+      "proposed_split": "val",
+      "region_group": "moon_crater0488",
+      "image": "boulder2024/train/images/M104827900_0637_image.png",
+      "instances": "221",
+      "dark_shadow_frac": "0.3162",
+      "local_comments": "",
+      "github_comments": "[v2 LF-normalized from v1; pending independent 2nd-reviewer approval]",
+      "github_polygon_corrected": "True"
+    },
+    {
+      "queue_id": "EVAL-0029",
+      "proposed_split": "val",
+      "region_group": "moon_crater0488",
+      "image": "boulder2024/train/images/M104827900_0176_image.png",
+      "instances": "76",
+      "dark_shadow_frac": "0.0151",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0030",
+      "proposed_split": "val",
+      "region_group": "moon_crater0031",
+      "image": "boulder2024/train/images/M1116885123_1669_image.png",
+      "instances": "72",
+      "dark_shadow_frac": "0.6639",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0036",
+      "proposed_split": "val",
+      "region_group": "moon_crater0488",
+      "image": "boulder2024/train/images/M104827900_0290_image.png",
+      "instances": "54",
+      "dark_shadow_frac": "0.0047",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0040",
+      "proposed_split": "val",
+      "region_group": "moon_crater0488",
+      "image": "boulder2024/validation/images/M104827900_0980_image.png",
+      "instances": "44",
+      "dark_shadow_frac": "0.0072",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0044",
+      "proposed_split": "val",
+      "region_group": "moon_crater0031",
+      "image": "boulder2024/train/images/M1116885123_1668_image.png",
+      "instances": "27",
+      "dark_shadow_frac": "0.5704",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0049",
+      "proposed_split": "val",
+      "region_group": "moon_crater0488",
+      "image": "boulder2024/train/images/M104827900_0175_image.png",
+      "instances": "17",
+      "dark_shadow_frac": "0.0104",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0080",
+      "proposed_split": "val",
+      "region_group": "moon_crater0031",
+      "image": "boulder2024/train/images/M1116885123_1670_image.png",
+      "instances": "4",
+      "dark_shadow_frac": "0.0",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0085",
+      "proposed_split": "val",
+      "region_group": "moon_crater0559",
+      "image": "boulder2024/train/images/M186654867_1684_image.png",
+      "instances": "3",
+      "dark_shadow_frac": "0.0061",
+      "local_comments": "",
+      "github_comments": "",
+      "github_polygon_corrected": "False"
+    },
+    {
+      "queue_id": "EVAL-0087",
+      "proposed_split": "val",
+      "region_group": "moon_crater0559",
+      "image": "boulder2024/train/images/M186654867_1683_image.png",
+      "instances": "2",
+      "dark_shadow_frac": "0.005",
+      "local_comments": "",
+      "github_comments": "all crators not covered",
+      "github_polygon_corrected": "False"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.1",
+  "generated_utc": "2026-12-08T16:55:00Z",
+  "project": "LUNARIS V3.1 Finals Edition",
+  "team": "CYBERPUNK",
+  "problem_statement": "SW-1 Lunar Boulder Hazard Mapper",
+  "workspace": {
+    "active_repo_path": "C:/FILES/LUNARIS",
+    "active_branch": "integration/stage02-sync",
+    "remote_url": "https://github.com/SHRIHARI1509/Lunaris.git",
+    "remote_main_commit": "88a6ebb801b134ee080ec68f58b94f62d8dcf3d4",
+    "common_ancestor_commit": "c0790bf192cb5906adf21a5730fe38324a96df05",
+    "backup_local_branch": "backup/local-idxy-stage02",
+    "backup_local_commit": "63cf6c6",
+    "preserved_sync_dir_until_authorized": "C:/FILES/LUNARIS_SYNC"
+  },
+  "gates": {
+    "g0_data": "PASSED (both tracks recorded separately; 25 eval conflicts queued in disagreement_queue.csv)",
+    "g1_perception": "NOT_PASSED (yolo11s-seg comparator E05 missing; EXP-C <90% recall @ >=70% precision; E01/E02/E04 GPU runs pending)"
+  },
+  "seven_stage_status": {
+    "stage_01_scientific_data_engineering": "COMPLETE_AND_VERIFIED",
+    "stage_02_ai_training_and_advanced_perception": "FUNCTIONALLY_COMPLETE_VALIDATION_AND_GPU_OPT_PENDING",
+    "stage_03_geospatial_hazard_and_uncertainty_intelligence": "READY_FOR_PARALLEL_DEV",
+    "stage_04_backend_apis_and_infrastructure": "SCAFFOLD_ONLY",
+    "stage_05_frontend_and_interactive_lunar_mission_control": "NOT_STARTED",
+    "stage_06_advanced_landing_and_mission_intelligence": "NOT_STARTED",
+    "stage_07_integration_scientific_validation_and_deployment": "NOT_STARTED"
+  },
+  "restored_prepared_datasets": {
+    "location": "C:/FILES/LUNARIS/scientific_data/prepared",
+    "preserved_idxy_copy": "C:/FILES/LUNARIS/scientific_data/prepared_local_idxy",
+    "lunar_manual_v1_manifest_sha256": "e20a5cc714c8c1296c09eaaddc0a8d548dcc1984f5f1d6fbc70365a33a58df50",
+    "lunar_mixed_v1_manifest_sha256": "80ad793bc406f1c24744e709f3b152475f5cf07dee7241518951a846f276e120",
+    "shared_evaluation_v1_fingerprint_sha256": "9285211dbf30e3620b5e2aa7594d8bbf77f8e48c8859381720d17e01d063b407",
+    "matches_exp_a_b_c_metadata": true
+  },
+  "fallback_model": {
+    "registered_name": "lunaris-v3-exp-c-yolo26s-seg",
+    "checkpoint_path": "runs/stage02b/EXP-C_yolo26s-seg_20261208T133624Z/stage2_manual/weights/best.pt",
+    "checkpoint_sha256": "373073D0B41B710206278D541D7EDC17D552C3FDAF4989C537058FA4EA9FF645",
+    "historical_test_metrics_54_tiles": {
+      "box_mAP50": 0.59298,
+      "box_mAP50_95": 0.21648,
+      "mask_mAP50": 0.28664,
+      "mask_mAP50_95": 0.07110
+    },
+    "val_benchmark_44_tiles_vector_polygons": {
+      "standard_yolo": {"box_AP50": 0.6091, "mask_AP50": 0.5153, "best_box_f1": 0.6268, "conf": 0.20, "cpu_mean_ms": 331.1, "isotonic_box_ece": 0.02036},
+      "overlapping_tiled_256": {"box_AP50": 0.5759, "mask_AP50": 0.4468, "best_box_f1": 0.5978, "conf": 0.25, "cpu_mean_ms": 899.99, "dup_rate": 0.4961},
+      "sahi_256": {"box_AP50": 0.4720, "mask_AP50": 0.4438, "best_box_f1": 0.5331, "conf": 0.25, "cpu_mean_ms": 1116.40, "dup_rate": 0.1062},
+      "adaptive_multiscale": {"box_AP50": 0.6337, "mask_AP50": 0.5505, "best_box_f1": 0.6313, "conf": 0.35, "cpu_mean_ms": 2093.59, "isotonic_box_ece": 0.00827}
+    },
+    "apollo17_inference_profiles": {
+      "apollo17_nearest_bouldering2024_km": 629.33,
+      "quick_scan": {"detections": 124, "dup_rate": 0.0, "scientifically_optimized": false},
+      "regional_scan": {"detections": 237, "dup_rate": 0.3542, "latency_ms": 890.39, "scientifically_optimized": false},
+      "precision_scan": {"detections": 211, "dup_rate": 0.372, "latency_ms": 3559.73, "scientifically_optimized": false}
+    }
+  },
+  "annotation_disagreements": {
+    "disputed_eval_queue_url": "http://127.0.0.1:8765/?queue=disagreement_eval",
+    "high_priority_eval_tiles": 25,
+    "reconciled_storage": "scientific_data/manifests/tracks/reconciled_v2"
+  }
+}

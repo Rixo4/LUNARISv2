@@ -1,0 +1,2049 @@
+{
+  "M1104988970RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1358",
+    "raster_files": [
+      "M1104988970RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",143.02],PARAMETER[\"Standard_Parallel_1\",-24.39],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 143.02,
+      "standard_parallel_1": -24.39,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 35,
+    "mapped_area_km2": 5.895293,
+    "tile_width_m": 410.4107,
+    "tile_height_m": 410.4107,
+    "projected_tile_gsd_m_per_px": 0.8208,
+    "projected_bbox_m": [
+      -1130.271,
+      -740921.807,
+      1332.193,
+      -738048.932
+    ],
+    "lonlat_bbox": {
+      "west_lon": 142.979074,
+      "south_lat": -24.434035,
+      "east_lon": 143.068238,
+      "north_lat": -24.339294
+    }
+  },
+  "M157540427RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1578",
+    "raster_files": [
+      "M157540427RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",7.79],PARAMETER[\"Standard_Parallel_1\",0.47],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 7.79,
+      "standard_parallel_1": 0.47,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 110,
+    "mapped_area_km2": 4.001015,
+    "tile_width_m": 190.7167,
+    "tile_height_m": 190.7167,
+    "projected_tile_gsd_m_per_px": 0.3814,
+    "projected_bbox_m": [
+      -646.53,
+      12861.935,
+      1069.921,
+      15531.969
+    ],
+    "lonlat_bbox": {
+      "west_lon": 7.768678,
+      "south_lat": 0.424159,
+      "east_lon": 7.825285,
+      "north_lat": 0.512211
+    }
+  },
+  "M1272761144LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1607",
+    "raster_files": [
+      "M1272761144LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-134.1],PARAMETER[\"Standard_Parallel_1\",4.6],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -134.1,
+      "standard_parallel_1": 4.6,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 38,
+    "mapped_area_km2": 7.948144,
+    "tile_width_m": 457.342,
+    "tile_height_m": 457.342,
+    "projected_tile_gsd_m_per_px": 0.9147,
+    "projected_bbox_m": [
+      10879085.383,
+      137676.399,
+      10881829.435,
+      141335.135
+    ],
+    "lonlat_bbox": {
+      "west_lon": 225.828614,
+      "south_lat": 4.540277,
+      "east_lon": 225.919399,
+      "north_lat": 4.660934
+    }
+  },
+  "M1374871580LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1609",
+    "raster_files": [
+      "M1374871580LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-118.46],PARAMETER[\"Standard_Parallel_1\",7.14],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -118.46,
+      "standard_parallel_1": 7.14,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 20,
+    "mapped_area_km2": 4.252382,
+    "tile_width_m": 461.1064,
+    "tile_height_m": 461.1064,
+    "projected_tile_gsd_m_per_px": 0.9222,
+    "projected_bbox_m": [
+      10830527.046,
+      214966.863,
+      10832371.471,
+      217733.501
+    ],
+    "lonlat_bbox": {
+      "west_lon": 241.499226,
+      "south_lat": 7.089153,
+      "east_lon": 241.560527,
+      "north_lat": 7.180391
+    }
+  },
+  "M168957617": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1610",
+    "raster_files": [
+      "M168957617.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-114.85],PARAMETER[\"Standard_Parallel_1\",0.49],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -114.85,
+      "standard_parallel_1": 0.49,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 89,
+    "mapped_area_km2": 3.161899,
+    "tile_width_m": 188.4859,
+    "tile_height_m": 188.486,
+    "projected_tile_gsd_m_per_px": 0.377,
+    "projected_bbox_m": [
+      10915128.8,
+      14042.763,
+      10917202.145,
+      15927.622
+    ],
+    "lonlat_bbox": {
+      "west_lon": 245.121039,
+      "south_lat": 0.463101,
+      "east_lon": 245.189416,
+      "north_lat": 0.525259
+    }
+  },
+  "M112135697LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1616",
+    "raster_files": [
+      "M112135697LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-82.25],PARAMETER[\"Standard_Parallel_1\",5.15],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -82.25,
+      "standard_parallel_1": 5.15,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 62,
+    "mapped_area_km2": 3.898234,
+    "tile_width_m": 250.7484,
+    "tile_height_m": 250.7484,
+    "projected_tile_gsd_m_per_px": 0.5015,
+    "projected_bbox_m": [
+      10871093.193,
+      155224.266,
+      10873349.928,
+      157230.252
+    ],
+    "lonlat_bbox": {
+      "west_lon": 277.708788,
+      "south_lat": 5.118968,
+      "east_lon": 277.783512,
+      "north_lat": 5.185121
+    }
+  },
+  "M171027369LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1623",
+    "raster_files": [
+      "M171027369LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-71.04],PARAMETER[\"Standard_Parallel_1\",5.23],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -71.04,
+      "standard_parallel_1": 5.23,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 61,
+    "mapped_area_km2": 3.057565,
+    "tile_width_m": 223.8839,
+    "tile_height_m": 223.8839,
+    "projected_tile_gsd_m_per_px": 0.4478,
+    "projected_bbox_m": [
+      10870761.75,
+      157312.486,
+      10872328.937,
+      159775.209
+    ],
+    "lonlat_bbox": {
+      "west_lon": 288.953466,
+      "south_lat": 5.187833,
+      "east_lon": 289.005365,
+      "north_lat": 5.269049
+    }
+  },
+  "M159358731LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1643",
+    "raster_files": [
+      "M159358731LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",90.77],PARAMETER[\"Standard_Parallel_1\",-5.39],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 90.77,
+      "standard_parallel_1": -5.39,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 81,
+    "mapped_area_km2": 5.816791,
+    "tile_width_m": 267.9781,
+    "tile_height_m": 267.9781,
+    "projected_tile_gsd_m_per_px": 0.536,
+    "projected_bbox_m": [
+      -1878.526,
+      -165360.146,
+      265.298,
+      -161608.453
+    ],
+    "lonlat_bbox": {
+      "west_lon": 90.707775,
+      "south_lat": -5.453228,
+      "east_lon": 90.778788,
+      "north_lat": -5.329505
+    }
+  },
+  "M123852771": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1646",
+    "raster_files": [
+      "M123852771.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",109.91],PARAMETER[\"Standard_Parallel_1\",-6.73],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 109.91,
+      "standard_parallel_1": -6.73,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 200,
+    "mapped_area_km2": 13.366814,
+    "tile_width_m": 258.5229,
+    "tile_height_m": 258.5229,
+    "projected_tile_gsd_m_per_px": 0.517,
+    "projected_bbox_m": [
+      -2033.042,
+      -206146.335,
+      2103.323,
+      -202009.969
+    ],
+    "lonlat_bbox": {
+      "west_lon": 109.842489,
+      "south_lat": -6.79827,
+      "east_lon": 109.979844,
+      "north_lat": -6.661862
+    }
+  },
+  "M176643067LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1648",
+    "raster_files": [
+      "M176643067LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",151.68],PARAMETER[\"Standard_Parallel_1\",-4.08],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 151.68,
+      "standard_parallel_1": -4.08,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 146,
+    "mapped_area_km2": 5.107007,
+    "tile_width_m": 187.0281,
+    "tile_height_m": 187.0281,
+    "projected_tile_gsd_m_per_px": 0.3741,
+    "projected_bbox_m": [
+      -2401.066,
+      -123834.282,
+      -343.758,
+      -120841.833
+    ],
+    "lonlat_bbox": {
+      "west_lon": 151.600617,
+      "south_lat": -4.083793,
+      "east_lon": 151.668635,
+      "north_lat": -3.985108
+    }
+  },
+  "M166731977LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1663",
+    "raster_files": [
+      "M166731977LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-135.37],PARAMETER[\"Standard_Parallel_1\",-5.88],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -135.37,
+      "standard_parallel_1": -5.88,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 67,
+    "mapped_area_km2": 4.797528,
+    "tile_width_m": 267.5909,
+    "tile_height_m": 267.5909,
+    "projected_tile_gsd_m_per_px": 0.5352,
+    "projected_bbox_m": [
+      10858212.82,
+      -179716.193,
+      10860353.547,
+      -177040.284
+    ],
+    "lonlat_bbox": {
+      "west_lon": 224.604865,
+      "south_lat": -5.92666,
+      "east_lon": 224.675835,
+      "north_lat": -5.838414
+    }
+  },
+  "M1224337289LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1669",
+    "raster_files": [
+      "M1224337289LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-102.34],PARAMETER[\"Standard_Parallel_1\",-9.31],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -102.34,
+      "standard_parallel_1": -9.31,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 33,
+    "mapped_area_km2": 4.965252,
+    "tile_width_m": 387.8945,
+    "tile_height_m": 387.8945,
+    "projected_tile_gsd_m_per_px": 0.7758,
+    "projected_bbox_m": [
+      10771652.317,
+      -283560.222,
+      10773979.684,
+      -280844.96
+    ],
+    "lonlat_bbox": {
+      "west_lon": 257.628004,
+      "south_lat": -9.351217,
+      "east_lon": 257.705781,
+      "north_lat": -9.261673
+    }
+  },
+  "M150850264RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1678",
+    "raster_files": [
+      "M150850264RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-50.47],PARAMETER[\"Standard_Parallel_1\",-0.27],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -50.47,
+      "standard_parallel_1": -0.27,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 94,
+    "mapped_area_km2": 4.57903,
+    "tile_width_m": 220.7104,
+    "tile_height_m": 220.7104,
+    "projected_tile_gsd_m_per_px": 0.4414,
+    "projected_bbox_m": [
+      10914926.423,
+      -9475.98,
+      10917133.527,
+      -6606.745
+    ],
+    "lonlat_bbox": {
+      "west_lon": 309.485198,
+      "south_lat": -0.312498,
+      "east_lon": 309.557985,
+      "north_lat": -0.217876
+    }
+  },
+  "M110797848": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1701",
+    "raster_files": [
+      "M110797848.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",121.3],PARAMETER[\"Standard_Parallel_1\",18.68],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 121.3,
+      "standard_parallel_1": 18.68,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 474,
+    "mapped_area_km2": 39.83996,
+    "tile_width_m": 289.9147,
+    "tile_height_m": 289.9147,
+    "projected_tile_gsd_m_per_px": 0.5798,
+    "projected_bbox_m": [
+      -1386.63,
+      562825.233,
+      4411.664,
+      570652.931
+    ],
+    "lonlat_bbox": {
+      "west_lon": 121.251729,
+      "south_lat": 18.560786,
+      "east_lon": 121.453577,
+      "north_lat": 18.818927
+    }
+  },
+  "M1312166305RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1704",
+    "raster_files": [
+      "M1312166305RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",130.73],PARAMETER[\"Standard_Parallel_1\",13.8],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 130.73,
+      "standard_parallel_1": 13.8,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 17,
+    "mapped_area_km2": 3.159773,
+    "tile_width_m": 431.1253,
+    "tile_height_m": 431.1253,
+    "projected_tile_gsd_m_per_px": 0.8623,
+    "projected_bbox_m": [
+      -1275.269,
+      417080.948,
+      18.107,
+      419667.699
+    ],
+    "lonlat_bbox": {
+      "west_lon": 130.686694,
+      "south_lat": 13.754448,
+      "east_lon": 130.730615,
+      "north_lat": 13.839754
+    }
+  },
+  "M143594908LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1707",
+    "raster_files": [
+      "M143594908LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",157.37],PARAMETER[\"Standard_Parallel_1\",17.23],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 157.37,
+      "standard_parallel_1": 17.23,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 66,
+    "mapped_area_km2": 4.792578,
+    "tile_width_m": 269.4714,
+    "tile_height_m": 269.4714,
+    "projected_tile_gsd_m_per_px": 0.5389,
+    "projected_bbox_m": [
+      -1298.852,
+      521359.718,
+      856.919,
+      523784.961
+    ],
+    "lonlat_bbox": {
+      "west_lon": 157.325154,
+      "south_lat": 17.193341,
+      "east_lon": 157.399587,
+      "north_lat": 17.273321
+    }
+  },
+  "M128230980RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1712",
+    "raster_files": [
+      "M128230980RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",161.25],PARAMETER[\"Standard_Parallel_1\",16.26],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 161.25,
+      "standard_parallel_1": 16.26,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 83,
+    "mapped_area_km2": 6.676868,
+    "tile_width_m": 283.6268,
+    "tile_height_m": 283.6268,
+    "projected_tile_gsd_m_per_px": 0.5673,
+    "projected_bbox_m": [
+      -1233.21,
+      491706.281,
+      1603.059,
+      494542.549
+    ],
+    "lonlat_bbox": {
+      "west_lon": 161.207637,
+      "south_lat": 16.215434,
+      "east_lon": 161.305068,
+      "north_lat": 16.308968
+    }
+  },
+  "M1148193008RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1719",
+    "raster_files": [
+      "M1148193008RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-158.09],PARAMETER[\"Standard_Parallel_1\",11.63],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -158.09,
+      "standard_parallel_1": 11.63,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 25,
+    "mapped_area_km2": 9.40962,
+    "tile_width_m": 613.5021,
+    "tile_height_m": 613.5021,
+    "projected_tile_gsd_m_per_px": 1.227,
+    "projected_bbox_m": [
+      10690796.161,
+      350626.245,
+      10693863.671,
+      354307.258
+    ],
+    "lonlat_bbox": {
+      "west_lon": 201.859687,
+      "south_lat": 11.562912,
+      "east_lon": 201.962968,
+      "north_lat": 11.684304
+    }
+  },
+  "M153910794RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1720",
+    "raster_files": [
+      "M153910794RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-157.29],PARAMETER[\"Standard_Parallel_1\",18.3],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -157.29,
+      "standard_parallel_1": 18.3,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 103,
+    "mapped_area_km2": 6.359222,
+    "tile_width_m": 248.4754,
+    "tile_height_m": 248.4754,
+    "projected_tile_gsd_m_per_px": 0.497,
+    "projected_bbox_m": [
+      10363064.536,
+      553427.24,
+      10365549.29,
+      556408.945
+    ],
+    "lonlat_bbox": {
+      "west_lon": 202.666596,
+      "south_lat": 18.250861,
+      "east_lon": 202.752903,
+      "north_lat": 18.349191
+    }
+  },
+  "M112563492RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1722",
+    "raster_files": [
+      "M112563492RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-148.19],PARAMETER[\"Standard_Parallel_1\",12.59],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -148.19,
+      "standard_parallel_1": 12.59,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 27,
+    "mapped_area_km2": 2.182146,
+    "tile_width_m": 284.289,
+    "tile_height_m": 284.289,
+    "projected_tile_gsd_m_per_px": 0.5686,
+    "projected_bbox_m": [
+      10653713.771,
+      381028.566,
+      10654850.927,
+      383018.589
+    ],
+    "lonlat_bbox": {
+      "west_lon": 211.803058,
+      "south_lat": 12.565517,
+      "east_lon": 211.841483,
+      "north_lat": 12.631143
+    }
+  },
+  "M123140924": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1723",
+    "raster_files": [
+      "M123140924.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-141.46],PARAMETER[\"Standard_Parallel_1\",15.61],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -141.46,
+      "standard_parallel_1": 15.61,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 83,
+    "mapped_area_km2": 4.495018,
+    "tile_width_m": 232.7162,
+    "tile_height_m": 232.7162,
+    "projected_tile_gsd_m_per_px": 0.4654,
+    "projected_bbox_m": [
+      10512928.051,
+      472123.26,
+      10515022.497,
+      474683.139
+    ],
+    "lonlat_bbox": {
+      "west_lon": 218.511471,
+      "south_lat": 15.569627,
+      "east_lon": 218.583186,
+      "north_lat": 15.654047
+    }
+  },
+  "M1254332694LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1759",
+    "raster_files": [
+      "M1254332694LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-14.1],PARAMETER[\"Standard_Parallel_1\",13.75],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -14.1,
+      "standard_parallel_1": 13.75,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 22,
+    "mapped_area_km2": 4.316912,
+    "tile_width_m": 442.971,
+    "tile_height_m": 442.971,
+    "projected_tile_gsd_m_per_px": 0.8859,
+    "projected_bbox_m": [
+      10602452.153,
+      415683.056,
+      10604667.007,
+      417897.91
+    ],
+    "lonlat_bbox": {
+      "west_lon": 345.862233,
+      "south_lat": 13.708349,
+      "east_lon": 345.937429,
+      "north_lat": 13.78139
+    }
+  },
+  "M143819421LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1781",
+    "raster_files": [
+      "M143819421LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",122.97],PARAMETER[\"Standard_Parallel_1\",-19.28],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 122.97,
+      "standard_parallel_1": -19.28,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 41,
+    "mapped_area_km2": 3.927222,
+    "tile_width_m": 309.493,
+    "tile_height_m": 309.493,
+    "projected_tile_gsd_m_per_px": 0.619,
+    "projected_bbox_m": [
+      -994.71,
+      -585607.764,
+      1171.74,
+      -583441.313
+    ],
+    "lonlat_bbox": {
+      "west_lon": 122.935248,
+      "south_lat": -19.312106,
+      "east_lon": 123.010937,
+      "north_lat": -19.240661
+    }
+  },
+  "M121267110": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1784",
+    "raster_files": [
+      "M121267110.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",144.41],PARAMETER[\"Standard_Parallel_1\",-17.68],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 144.41,
+      "standard_parallel_1": -17.68,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 463,
+    "mapped_area_km2": 29.300435,
+    "tile_width_m": 251.5629,
+    "tile_height_m": 251.5629,
+    "projected_tile_gsd_m_per_px": 0.5031,
+    "projected_bbox_m": [
+      -4686.731,
+      -540792.701,
+      -410.163,
+      -531736.437
+    ],
+    "lonlat_bbox": {
+      "west_lon": 144.247779,
+      "south_lat": -17.8342,
+      "east_lon": 144.395803,
+      "north_lat": -17.535544
+    }
+  },
+  "M1180981884LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1796",
+    "raster_files": [
+      "M1180981884LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-132.65],PARAMETER[\"Standard_Parallel_1\",-17.7],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -132.65,
+      "standard_parallel_1": -17.7,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 20,
+    "mapped_area_km2": 3.703618,
+    "tile_width_m": 430.3265,
+    "tile_height_m": 430.3265,
+    "projected_tile_gsd_m_per_px": 0.8607,
+    "projected_bbox_m": [
+      10398588.436,
+      -537999.392,
+      10400309.742,
+      -535417.433
+    ],
+    "lonlat_bbox": {
+      "west_lon": 227.31361,
+      "south_lat": -17.742083,
+      "east_lon": 227.373196,
+      "north_lat": -17.656935
+    }
+  },
+  "M1228072113": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1873",
+    "raster_files": [
+      "M1228072113.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",47.12],PARAMETER[\"Standard_Parallel_1\",-21.09],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 47.12,
+      "standard_parallel_1": -21.09,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 30,
+    "mapped_area_km2": 3.08388,
+    "tile_width_m": 320.6181,
+    "tile_height_m": 320.6181,
+    "projected_tile_gsd_m_per_px": 0.6412,
+    "projected_bbox_m": [
+      -911.14,
+      -640441.283,
+      1012.569,
+      -638517.574
+    ],
+    "lonlat_bbox": {
+      "west_lon": 47.087795,
+      "south_lat": -21.1204,
+      "east_lon": 47.15579,
+      "north_lat": -21.05696
+    }
+  },
+  "M123784480": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1880",
+    "raster_files": [
+      "M123784480.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",120.12],PARAMETER[\"Standard_Parallel_1\",-29.73],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 120.12,
+      "standard_parallel_1": -29.73,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 119,
+    "mapped_area_km2": 8.817622,
+    "tile_width_m": 272.2089,
+    "tile_height_m": 272.2089,
+    "projected_tile_gsd_m_per_px": 0.5444,
+    "projected_bbox_m": [
+      -1759.911,
+      -903301.445,
+      1778.804,
+      -900034.939
+    ],
+    "lonlat_bbox": {
+      "west_lon": 120.053164,
+      "south_lat": -29.788972,
+      "east_lon": 120.187553,
+      "north_lat": -29.68125
+    }
+  },
+  "M125033800": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1896",
+    "raster_files": [
+      "M125033800.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-70.92],PARAMETER[\"Standard_Parallel_1\",-20.62],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -70.92,
+      "standard_parallel_1": -20.62,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 319,
+    "mapped_area_km2": 16.115959,
+    "tile_width_m": 224.7671,
+    "tile_height_m": 224.7671,
+    "projected_tile_gsd_m_per_px": 0.4495,
+    "projected_bbox_m": [
+      10214745.13,
+      -627703.191,
+      10219015.705,
+      -622983.082
+    ],
+    "lonlat_bbox": {
+      "west_lon": 288.998268,
+      "south_lat": -20.700324,
+      "east_lon": 289.148742,
+      "north_lat": -20.544665
+    }
+  },
+  "M127090695RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1907",
+    "raster_files": [
+      "M127090695RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-24.16],PARAMETER[\"Standard_Parallel_1\",4.8],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -24.16,
+      "standard_parallel_1": 4.8,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 43,
+    "mapped_area_km2": 1.864117,
+    "tile_width_m": 208.2104,
+    "tile_height_m": 208.2104,
+    "projected_tile_gsd_m_per_px": 0.4164,
+    "projected_bbox_m": [
+      10878126.426,
+      144502.165,
+      10879167.478,
+      146792.48
+    ],
+    "lonlat_bbox": {
+      "west_lon": 335.840187,
+      "south_lat": 4.765376,
+      "east_lon": 335.874639,
+      "north_lat": 4.840906
+    }
+  },
+  "M1341379336LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1912",
+    "raster_files": [
+      "M1341379336LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-25.43],PARAMETER[\"Standard_Parallel_1\",11.57],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -25.43,
+      "standard_parallel_1": 11.57,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 33,
+    "mapped_area_km2": 6.33994,
+    "tile_width_m": 438.3143,
+    "tile_height_m": 438.3143,
+    "projected_tile_gsd_m_per_px": 0.8766,
+    "projected_bbox_m": [
+      10693138.532,
+      349577.544,
+      10695768.417,
+      352207.429
+    ],
+    "lonlat_bbox": {
+      "west_lon": 334.52117,
+      "south_lat": 11.528328,
+      "east_lon": 334.609697,
+      "north_lat": 11.615057
+    }
+  },
+  "M121627645": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1927",
+    "raster_files": [
+      "M121627645.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",89.82],PARAMETER[\"Standard_Parallel_1\",32.32],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 89.82,
+      "standard_parallel_1": 32.32,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 74,
+    "mapped_area_km2": 5.206323,
+    "tile_width_m": 265.2465,
+    "tile_height_m": 265.2465,
+    "projected_tile_gsd_m_per_px": 0.5305,
+    "projected_bbox_m": [
+      -1103.374,
+      978577.768,
+      1283.845,
+      981230.233
+    ],
+    "lonlat_bbox": {
+      "west_lon": 89.776942,
+      "south_lat": 32.271426,
+      "east_lon": 89.8701,
+      "north_lat": 32.358899
+    }
+  },
+  "M143458859": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1934",
+    "raster_files": [
+      "M143458859.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",177.53],PARAMETER[\"Standard_Parallel_1\",38.41],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 177.53,
+      "standard_parallel_1": 38.41,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 56,
+    "mapped_area_km2": 4.178492,
+    "tile_width_m": 273.1592,
+    "tile_height_m": 273.1592,
+    "projected_tile_gsd_m_per_px": 0.5463,
+    "projected_bbox_m": [
+      -1199.434,
+      1163525.447,
+      985.839,
+      1165710.72
+    ],
+    "lonlat_bbox": {
+      "west_lon": 177.479521,
+      "south_lat": 38.37061,
+      "east_lon": 177.57149,
+      "north_lat": 38.442675
+    }
+  },
+  "M140765593": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1940",
+    "raster_files": [
+      "M140765593.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-131.71],PARAMETER[\"Standard_Parallel_1\",34.21],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -131.71,
+      "standard_parallel_1": 34.21,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 50,
+    "mapped_area_km2": 4.611552,
+    "tile_width_m": 303.6957,
+    "tile_height_m": 303.6957,
+    "projected_tile_gsd_m_per_px": 0.6074,
+    "projected_bbox_m": [
+      9026367.283,
+      1036114.031,
+      9028796.849,
+      1038543.596
+    ],
+    "lonlat_bbox": {
+      "west_lon": 228.237795,
+      "south_lat": 34.168851,
+      "east_lon": 228.33468,
+      "north_lat": 34.248973
+    }
+  },
+  "M189700161": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater1989",
+    "raster_files": [
+      "M189700161.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",136.8],PARAMETER[\"Standard_Parallel_1\",-42.16],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 136.8,
+      "standard_parallel_1": -42.16,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 112,
+    "mapped_area_km2": 11.501494,
+    "tile_width_m": 320.4558,
+    "tile_height_m": 320.4558,
+    "projected_tile_gsd_m_per_px": 0.6409,
+    "projected_bbox_m": [
+      -2081.021,
+      -1280170.283,
+      1764.448,
+      -1276324.814
+    ],
+    "lonlat_bbox": {
+      "west_lon": 136.707419,
+      "south_lat": -42.21731,
+      "east_lon": 136.878497,
+      "north_lat": -42.090494
+    }
+  },
+  "M1344387281": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2004",
+    "raster_files": [
+      "M1344387281.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-126.01],PARAMETER[\"Standard_Parallel_1\",5.82],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -126.01,
+      "standard_parallel_1": 5.82,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 44,
+    "mapped_area_km2": 13.501871,
+    "tile_width_m": 553.9501,
+    "tile_height_m": 553.9501,
+    "projected_tile_gsd_m_per_px": 1.1079,
+    "projected_bbox_m": [
+      10858318.24,
+      174551.608,
+      10862195.891,
+      178429.259
+    ],
+    "lonlat_bbox": {
+      "west_lon": 233.929739,
+      "south_lat": 5.756343,
+      "east_lon": 234.058278,
+      "north_lat": 5.88422
+    }
+  },
+  "M152424055": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2055",
+    "raster_files": [
+      "M152424055.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",69.15],PARAMETER[\"Standard_Parallel_1\",-18.93],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 69.15,
+      "standard_parallel_1": -18.93,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 226,
+    "mapped_area_km2": 11.600842,
+    "tile_width_m": 226.5638,
+    "tile_height_m": 226.5638,
+    "projected_tile_gsd_m_per_px": 0.4531,
+    "projected_bbox_m": [
+      -2354.018,
+      -576122.717,
+      1044.44,
+      -571818.005
+    ],
+    "lonlat_bbox": {
+      "west_lon": 69.067931,
+      "south_lat": -18.999309,
+      "east_lon": 69.186413,
+      "north_lat": -18.857349
+    }
+  },
+  "M121118602": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2056",
+    "raster_files": [
+      "M121118602.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",166.64],PARAMETER[\"Standard_Parallel_1\",19.38],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 166.64,
+      "standard_parallel_1": 19.38,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 482,
+    "mapped_area_km2": 33.188216,
+    "tile_width_m": 262.4028,
+    "tile_height_m": 262.4028,
+    "projected_tile_gsd_m_per_px": 0.5248,
+    "projected_bbox_m": [
+      -4123.031,
+      583814.344,
+      1387.427,
+      591424.025
+    ],
+    "lonlat_bbox": {
+      "west_lon": 166.495864,
+      "south_lat": 19.252963,
+      "east_lon": 166.688503,
+      "north_lat": 19.503914
+    }
+  },
+  "M169080251RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2096",
+    "raster_files": [
+      "M169080251RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-133.33],PARAMETER[\"Standard_Parallel_1\",-26.73],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -133.33,
+      "standard_parallel_1": -26.73,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 64,
+    "mapped_area_km2": 2.747182,
+    "tile_width_m": 207.1828,
+    "tile_height_m": 207.1828,
+    "projected_tile_gsd_m_per_px": 0.4144,
+    "projected_bbox_m": [
+      9748670.676,
+      -811633.765,
+      9750120.955,
+      -809354.754
+    ],
+    "lonlat_bbox": {
+      "west_lon": 226.626996,
+      "south_lat": -26.765966,
+      "east_lon": 226.680545,
+      "north_lat": -26.690809
+    }
+  },
+  "M168808669LE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2134",
+    "raster_files": [
+      "M168808669LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-91.57],PARAMETER[\"Standard_Parallel_1\",-18.17],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -91.57,
+      "standard_parallel_1": -18.17,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 97,
+    "mapped_area_km2": 3.20505,
+    "tile_width_m": 181.7739,
+    "tile_height_m": 181.7739,
+    "projected_tile_gsd_m_per_px": 0.3635,
+    "projected_bbox_m": [
+      10371627.756,
+      -552005.154,
+      10373263.721,
+      -549642.093
+    ],
+    "lonlat_bbox": {
+      "west_lon": 268.414839,
+      "south_lat": -18.203963,
+      "east_lon": 268.471621,
+      "north_lat": -18.126034
+    }
+  },
+  "M1318344441RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2137",
+    "raster_files": [
+      "M1318344441RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-94.63],PARAMETER[\"Standard_Parallel_1\",-2.81],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -94.63,
+      "standard_parallel_1": -2.81,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 34,
+    "mapped_area_km2": 5.97206,
+    "tile_width_m": 419.1048,
+    "tile_height_m": 419.1048,
+    "projected_tile_gsd_m_per_px": 0.8382,
+    "projected_bbox_m": [
+      10901974.382,
+      -86868.689,
+      10904489.011,
+      -83934.956
+    ],
+    "lonlat_bbox": {
+      "west_lon": 265.326884,
+      "south_lat": -2.864746,
+      "east_lon": 265.409911,
+      "north_lat": -2.767997
+    }
+  },
+  "M129099109": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2232",
+    "raster_files": [
+      "M129099109.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",28.82],PARAMETER[\"Standard_Parallel_1\",-10.44],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 28.82,
+      "standard_parallel_1": -10.44,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 156,
+    "mapped_area_km2": 6.592004,
+    "tile_width_m": 205.5637,
+    "tile_height_m": 205.5637,
+    "projected_tile_gsd_m_per_px": 0.4111,
+    "projected_bbox_m": [
+      -1448.28,
+      -318028.787,
+      1429.612,
+      -315150.895
+    ],
+    "lonlat_bbox": {
+      "west_lon": 28.771435,
+      "south_lat": -10.487917,
+      "east_lon": 28.867939,
+      "north_lat": -10.39301
+    }
+  },
+  "M1316882498RE": {
+    "raw_category": "coldspots",
+    "raw_site": "cpcrater2273",
+    "raster_files": [
+      "M1316882498RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",128.57],PARAMETER[\"Standard_Parallel_1\",6.4],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 128.57,
+      "standard_parallel_1": 6.4,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 27,
+    "mapped_area_km2": 5.044389,
+    "tile_width_m": 432.2374,
+    "tile_height_m": 432.2374,
+    "projected_tile_gsd_m_per_px": 0.8645,
+    "projected_bbox_m": [
+      -920.666,
+      192687.995,
+      1240.521,
+      195281.42
+    ],
+    "lonlat_bbox": {
+      "west_lon": 128.539448,
+      "south_lat": 6.354443,
+      "east_lon": 128.611166,
+      "north_lat": 6.439968
+    }
+  },
+  "courtright-reservoir-sept2022-morning": {
+    "raw_category": "earth",
+    "raw_site": "courtright_reservoir_morning",
+    "raster_files": [
+      "courtright-reservoir-sept2022-morning.tif"
+    ],
+    "crs_wkt": "PROJCS[\"WGS_1984_UTM_Zone_11N\",GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",500000.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-117.0],PARAMETER[\"Scale_Factor\",0.9996],PARAMETER[\"Latitude_Of_Origin\",0.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_WGS_1984",
+      "projection": "Transverse_Mercator",
+      "central_meridian": -117.0,
+      "standard_parallel_1": null,
+      "radius_m": 6378137.0
+    },
+    "mapped_tile_polygons": 180,
+    "mapped_area_km2": 0.03042,
+    "tile_width_m": 13.0,
+    "tile_height_m": 13.0,
+    "projected_tile_gsd_m_per_px": 0.026,
+    "projected_bbox_m": [
+      325860.942,
+      4107207.191,
+      326003.942,
+      4107571.191
+    ],
+    "lonlat_bbox": null
+  },
+  "southdeadman": {
+    "raw_category": "earth",
+    "raw_site": "southdeadman",
+    "raster_files": [
+      "southdeadman.tif"
+    ],
+    "crs_wkt": "PROJCS[\"WGS_1984_UTM_Zone_11N\",GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",500000.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-117.0],PARAMETER[\"Scale_Factor\",0.9996],PARAMETER[\"Latitude_Of_Origin\",0.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_WGS_1984",
+      "projection": "Transverse_Mercator",
+      "central_meridian": -117.0,
+      "standard_parallel_1": null,
+      "radius_m": 6378137.0
+    },
+    "mapped_tile_polygons": 3,
+    "mapped_area_km2": 0.000865,
+    "tile_width_m": 16.979,
+    "tile_height_m": 16.979,
+    "projected_tile_gsd_m_per_px": 0.034,
+    "projected_bbox_m": [
+      321991.857,
+      4176169.629,
+      322008.836,
+      4176220.567
+    ],
+    "lonlat_bbox": null
+  },
+  "stonegarden": {
+    "raw_category": "earth",
+    "raw_site": "stonegarden",
+    "raster_files": [
+      "stonegarden.tif"
+    ],
+    "crs_wkt": "PROJCS[\"WGS_1984_UTM_Zone_45N\",GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",500000.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",87.0],PARAMETER[\"Scale_Factor\",0.9996],PARAMETER[\"Latitude_Of_Origin\",0.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_WGS_1984",
+      "projection": "Transverse_Mercator",
+      "central_meridian": 87.0,
+      "standard_parallel_1": null,
+      "radius_m": 6378137.0
+    },
+    "mapped_tile_polygons": 65,
+    "mapped_area_km2": 0.064929,
+    "tile_width_m": 31.6055,
+    "tile_height_m": 31.6055,
+    "projected_tile_gsd_m_per_px": 0.0632,
+    "projected_bbox_m": [
+      473020.472,
+      5590664.541,
+      474221.483,
+      5593477.435
+    ],
+    "lonlat_bbox": null
+  },
+  "ESP_017355_2260_RED": {
+    "raw_category": "mars",
+    "raw_site": "ESP_017355_2260",
+    "raster_files": [
+      "ESP_017355_2260_RED.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MARS\",GEOGCS[\"GCS_MARS\",DATUM[\"D_MARS\",SPHEROID[\"MARS_localRadius\",3386150.7470034,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",180.0],PARAMETER[\"Standard_Parallel_1\",45.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MARS",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 180.0,
+      "standard_parallel_1": 45.0,
+      "radius_m": 3386150.7470034
+    },
+    "mapped_tile_polygons": 20,
+    "mapped_area_km2": 1.25,
+    "tile_width_m": 250.0,
+    "tile_height_m": 250.0,
+    "projected_tile_gsd_m_per_px": 0.5,
+    "projected_bbox_m": [
+      -6837633.5,
+      2687723.0,
+      -6830383.5,
+      2726973.0
+    ],
+    "lonlat_bbox": null
+  },
+  "ESP_025650_2165_RED": {
+    "raw_category": "mars",
+    "raw_site": "ESP_025650_2165",
+    "raster_files": [
+      "ESP_025650_2165_RED.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MARS\",GEOGCS[\"GCS_MARS\",DATUM[\"D_MARS\",SPHEROID[\"MARS_localRadius\",3389574.3490888,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",180.0],PARAMETER[\"Standard_Parallel_1\",35.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MARS",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 180.0,
+      "standard_parallel_1": 35.0,
+      "radius_m": 3389574.3490888
+    },
+    "mapped_tile_polygons": 10,
+    "mapped_area_km2": 0.15625,
+    "tile_width_m": 125.0,
+    "tile_height_m": 125.0,
+    "projected_tile_gsd_m_per_px": 0.25,
+    "projected_bbox_m": [
+      8262118.75,
+      2139132.25,
+      8269368.75,
+      2159757.25
+    ],
+    "lonlat_bbox": null
+  },
+  "ESP_028537_2270_RED": {
+    "raw_category": "mars",
+    "raw_site": "ESP_028537_2270",
+    "raster_files": [
+      "ESP_028537_2270_RED.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MARS\",GEOGCS[\"GCS_MARS\",DATUM[\"D_MARS\",SPHEROID[\"MARS_localRadius\",3386150.7470034,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",180.0],PARAMETER[\"Standard_Parallel_1\",45.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MARS",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 180.0,
+      "standard_parallel_1": 45.0,
+      "radius_m": 3386150.7470034
+    },
+    "mapped_tile_polygons": 10,
+    "mapped_area_km2": 0.15625,
+    "tile_width_m": 125.0,
+    "tile_height_m": 125.0,
+    "projected_tile_gsd_m_per_px": 0.25,
+    "projected_bbox_m": [
+      -6735636.25,
+      2742045.0,
+      -6730136.25,
+      2753920.0
+    ],
+    "lonlat_bbox": null
+  },
+  "ESP_037018_2170_RED_MRDR": {
+    "raw_category": "mars",
+    "raw_site": "ESP_037018_2170",
+    "raster_files": [
+      "ESP_037018_2170_RED_MRDR.tif"
+    ],
+    "crs_wkt": "PROJCS[\"Sinusoidal_Mars\",GEOGCS[\"GCS_Mars\",DATUM[\"D_Mars\",SPHEROID[\"Mars\",3396190.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Sinusoidal\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-45.2795186205],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_Mars",
+      "projection": "Sinusoidal",
+      "central_meridian": -45.2795186205,
+      "standard_parallel_1": null,
+      "radius_m": 3396190.0
+    },
+    "mapped_tile_polygons": 10,
+    "mapped_area_km2": 0.885611,
+    "tile_width_m": 297.5921,
+    "tile_height_m": 297.5921,
+    "projected_tile_gsd_m_per_px": 0.5952,
+    "projected_bbox_m": [
+      -2198.015,
+      2155494.869,
+      3753.827,
+      2171267.252
+    ],
+    "lonlat_bbox": null
+  },
+  "M139694087LE": {
+    "raw_category": "moon",
+    "raw_site": "censorinus",
+    "raster_files": [
+      "M139694087LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",32.65],PARAMETER[\"Standard_Parallel_1\",-0.45],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 32.65,
+      "standard_parallel_1": -0.45,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 338,
+    "mapped_area_km2": 19.759964,
+    "tile_width_m": 241.788,
+    "tile_height_m": 241.788,
+    "projected_tile_gsd_m_per_px": 0.4836,
+    "projected_bbox_m": [
+      -1227.316,
+      -28509.705,
+      1432.352,
+      -704.087
+    ],
+    "lonlat_bbox": {
+      "west_lon": 32.609524,
+      "south_lat": -0.94019,
+      "east_lon": 32.697237,
+      "north_lat": -0.023219
+    }
+  },
+  "M174285569LE": {
+    "raw_category": "moon",
+    "raw_site": "cpcrater1648",
+    "raster_files": [
+      "M174285569LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",151.68],PARAMETER[\"Standard_Parallel_1\",-4.08],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 151.68,
+      "standard_parallel_1": -4.08,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 35,
+    "mapped_area_km2": 2.555553,
+    "tile_width_m": 270.2144,
+    "tile_height_m": 270.2144,
+    "projected_tile_gsd_m_per_px": 0.5404,
+    "projected_bbox_m": [
+      -1543.464,
+      -125251.386,
+      1158.679,
+      -123630.099
+    ],
+    "lonlat_bbox": {
+      "west_lon": 151.62897,
+      "south_lat": -4.130526,
+      "east_lon": 151.718308,
+      "north_lat": -4.077059
+    }
+  },
+  "M169764515RE": {
+    "raw_category": "moon",
+    "raw_site": "cpcrater1701",
+    "raster_files": [
+      "M169764515RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",121.3],PARAMETER[\"Standard_Parallel_1\",18.68],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 121.3,
+      "standard_parallel_1": 18.68,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 18,
+    "mapped_area_km2": 0.609649,
+    "tile_width_m": 184.0363,
+    "tile_height_m": 184.0363,
+    "projected_tile_gsd_m_per_px": 0.3681,
+    "projected_bbox_m": [
+      -885.951,
+      564920.534,
+      218.267,
+      565656.679
+    ],
+    "lonlat_bbox": {
+      "west_lon": 121.269159,
+      "south_lat": 18.629885,
+      "east_lon": 121.307598,
+      "north_lat": 18.654162
+    }
+  },
+  "M123784480LE": {
+    "raw_category": "moon",
+    "raw_site": "cpcrater1880",
+    "raster_files": [
+      "M123784480LE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",120.12],PARAMETER[\"Standard_Parallel_1\",-29.73],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 120.12,
+      "standard_parallel_1": -29.73,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 16,
+    "mapped_area_km2": 1.188171,
+    "tile_width_m": 272.5081,
+    "tile_height_m": 272.5081,
+    "projected_tile_gsd_m_per_px": 0.545,
+    "projected_bbox_m": [
+      -941.788,
+      -901737.541,
+      693.261,
+      -900647.509
+    ],
+    "lonlat_bbox": {
+      "west_lon": 120.084234,
+      "south_lat": -29.737398,
+      "east_lon": 120.146328,
+      "north_lat": -29.701451
+    }
+  },
+  "M1116885123": {
+    "raw_category": "moon",
+    "raw_site": "crater0031",
+    "raster_files": [
+      "M1116885123.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-50.9],PARAMETER[\"Standard_Parallel_1\",52.8],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -50.9,
+      "standard_parallel_1": 52.8,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 10,
+    "mapped_area_km2": 6.052096,
+    "tile_width_m": 777.9522,
+    "tile_height_m": 777.9522,
+    "projected_tile_gsd_m_per_px": 1.5559,
+    "projected_bbox_m": [
+      6594325.322,
+      1600718.841,
+      6603660.748,
+      1605386.554
+    ],
+    "lonlat_bbox": {
+      "west_lon": 308.787775,
+      "south_lat": 52.788324,
+      "east_lon": 309.296976,
+      "north_lat": 52.942255
+    }
+  },
+  "M1097858669": {
+    "raw_category": "moon",
+    "raw_site": "crater0247",
+    "raster_files": [
+      "M1097858669.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",152.7],PARAMETER[\"Standard_Parallel_1\",8.3],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 152.7,
+      "standard_parallel_1": 8.3,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 6,
+    "mapped_area_km2": 2.121769,
+    "tile_width_m": 594.6665,
+    "tile_height_m": 594.6665,
+    "projected_tile_gsd_m_per_px": 1.1893,
+    "projected_bbox_m": [
+      -354.161,
+      247632.049,
+      240.506,
+      251200.047
+    ],
+    "lonlat_bbox": {
+      "west_lon": 152.688197,
+      "south_lat": 8.166382,
+      "east_lon": 152.708015,
+      "north_lat": 8.284047
+    }
+  },
+  "M190294287": {
+    "raw_category": "moon",
+    "raw_site": "crater0335",
+    "raster_files": [
+      "M190294287.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",47.0],PARAMETER[\"Standard_Parallel_1\",-2.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 47.0,
+      "standard_parallel_1": -2.0,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 17,
+    "mapped_area_km2": 4.420296,
+    "tile_width_m": 509.919,
+    "tile_height_m": 509.919,
+    "projected_tile_gsd_m_per_px": 1.0198,
+    "projected_bbox_m": [
+      -1409.736,
+      -61996.73,
+      -899.817,
+      -52818.187
+    ],
+    "lonlat_bbox": {
+      "west_lon": 46.953482,
+      "south_lat": -2.044521,
+      "east_lon": 46.970308,
+      "north_lat": -1.741832
+    }
+  },
+  "M1098366480": {
+    "raw_category": "moon",
+    "raw_site": "crater0354",
+    "raster_files": [
+      "M1098366480.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",73.6],PARAMETER[\"Standard_Parallel_1\",-16.1],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 73.6,
+      "standard_parallel_1": -16.1,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 15,
+    "mapped_area_km2": 3.41369,
+    "tile_width_m": 477.0528,
+    "tile_height_m": 477.0528,
+    "projected_tile_gsd_m_per_px": 0.9541,
+    "projected_bbox_m": [
+      -1634.68,
+      -495467.636,
+      -1157.627,
+      -488311.844
+    ],
+    "lonlat_bbox": {
+      "west_lon": 73.543891,
+      "south_lat": -16.339475,
+      "east_lon": 73.560265,
+      "north_lat": -16.103492
+    }
+  },
+  "M1221383405": {
+    "raw_category": "moon",
+    "raw_site": "crater0394",
+    "raster_files": [
+      "M1221383405.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-10.48],PARAMETER[\"Standard_Parallel_1\",-14.59],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -10.48,
+      "standard_parallel_1": -14.59,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 97,
+    "mapped_area_km2": 9.747266,
+    "tile_width_m": 316.9973,
+    "tile_height_m": 316.9973,
+    "projected_tile_gsd_m_per_px": 0.634,
+    "projected_bbox_m": [
+      10562144.679,
+      -443623.347,
+      10566582.641,
+      -440136.377
+    ],
+    "lonlat_bbox": {
+      "west_lon": 349.443608,
+      "south_lat": -14.62976,
+      "east_lon": 349.594839,
+      "north_lat": -14.514767
+    }
+  },
+  "M1113133069": {
+    "raw_category": "moon",
+    "raw_site": "crater0472",
+    "raster_files": [
+      "M1113133069.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",158.1],PARAMETER[\"Standard_Parallel_1\",-31.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 158.1,
+      "standard_parallel_1": -31.0,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 16,
+    "mapped_area_km2": 2.122258,
+    "tile_width_m": 364.1993,
+    "tile_height_m": 364.1993,
+    "projected_tile_gsd_m_per_px": 0.7284,
+    "projected_bbox_m": [
+      -337.156,
+      -940211.269,
+      27.044,
+      -934019.881
+    ],
+    "lonlat_bbox": {
+      "west_lon": 158.087029,
+      "south_lat": -31.00618,
+      "east_lon": 158.10104,
+      "north_lat": -30.802001
+    }
+  },
+  "M104827900": {
+    "raw_category": "moon",
+    "raw_site": "crater0488",
+    "raster_files": [
+      "M104827900.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-47.66],PARAMETER[\"Standard_Parallel_1\",-26.6],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -47.66,
+      "standard_parallel_1": -26.6,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 16,
+    "mapped_area_km2": 2.212927,
+    "tile_width_m": 371.8977,
+    "tile_height_m": 371.8977,
+    "projected_tile_gsd_m_per_px": 0.7438,
+    "projected_bbox_m": [
+      9759514.759,
+      -808397.14,
+      9762489.941,
+      -804306.265
+    ],
+    "lonlat_bbox": {
+      "west_lon": 312.287036,
+      "south_lat": -26.659229,
+      "east_lon": 312.396766,
+      "north_lat": -26.52432
+    }
+  },
+  "M186654867": {
+    "raw_category": "moon",
+    "raw_site": "crater0559",
+    "raster_files": [
+      "M186654867.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-120.6],PARAMETER[\"Standard_Parallel_1\",-53.2],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -120.6,
+      "standard_parallel_1": -53.2,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 18,
+    "mapped_area_km2": 1.735318,
+    "tile_width_m": 310.4941,
+    "tile_height_m": 310.4941,
+    "projected_tile_gsd_m_per_px": 0.621,
+    "projected_bbox_m": [
+      6538914.508,
+      -1613942.977,
+      6539225.002,
+      -1606801.613
+    ],
+    "lonlat_bbox": {
+      "west_lon": 239.385114,
+      "south_lat": -53.224428,
+      "east_lon": 239.402208,
+      "north_lat": -52.988921
+    }
+  },
+  "M1288478295": {
+    "raw_category": "moon",
+    "raw_site": "crater2000",
+    "raster_files": [
+      "M1288478295.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",161.4],PARAMETER[\"Standard_Parallel_1\",-34.6],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 161.4,
+      "standard_parallel_1": -34.6,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 8,
+    "mapped_area_km2": 1.087629,
+    "tile_width_m": 368.719,
+    "tile_height_m": 368.719,
+    "projected_tile_gsd_m_per_px": 0.7374,
+    "projected_bbox_m": [
+      -391.174,
+      -1049113.293,
+      -22.455,
+      -1046163.541
+    ],
+    "lonlat_bbox": {
+      "west_lon": 161.384328,
+      "south_lat": -34.597539,
+      "east_lon": 161.3991,
+      "north_lat": -34.500262
+    }
+  },
+  "M141573316": {
+    "raw_category": "moon",
+    "raw_site": "crater2001",
+    "raster_files": [
+      "M141573316.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",104.9],PARAMETER[\"Standard_Parallel_1\",20.2],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 104.9,
+      "standard_parallel_1": 20.2,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 13,
+    "mapped_area_km2": 1.096505,
+    "tile_width_m": 290.4248,
+    "tile_height_m": 290.4248,
+    "projected_tile_gsd_m_per_px": 0.5808,
+    "projected_bbox_m": [
+      -2079.433,
+      609628.178,
+      -1789.008,
+      613694.125
+    ],
+    "lonlat_bbox": {
+      "west_lon": 104.82693,
+      "south_lat": 20.104249,
+      "east_lon": 104.837136,
+      "north_lat": 20.238335
+    }
+  },
+  "M183960297": {
+    "raw_category": "moon",
+    "raw_site": "fresh14",
+    "raster_files": [
+      "M183960297.tif",
+      "M183960297LE.tif",
+      "M183960297RE.tif"
+    ],
+    "crs_wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-68.0],PARAMETER[\"Standard_Parallel_1\",-36.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_MOON",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": -68.0,
+      "standard_parallel_1": -36.0,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 10,
+    "mapped_area_km2": 1.301686,
+    "tile_width_m": 360.7888,
+    "tile_height_m": 360.7888,
+    "projected_tile_gsd_m_per_px": 0.7216,
+    "projected_bbox_m": [
+      8829555.636,
+      -1088526.992,
+      8829916.425,
+      -1084919.103
+    ],
+    "lonlat_bbox": {
+      "west_lon": 291.918374,
+      "south_lat": -35.897319,
+      "east_lon": 291.933081,
+      "north_lat": -35.778339
+    }
+  },
+  "NAC_DTM_FRESH3_M143954642_60CM": {
+    "raw_category": "moon",
+    "raw_site": "fresh3",
+    "raster_files": [
+      "NAC_DTM_FRESH3_M143954642_60CM.tif"
+    ],
+    "crs_wkt": "PROJCS[\"Equirectangular_Moon\",GEOGCS[\"GCS_Moon\",DATUM[\"D_Moon\",SPHEROID[\"Moon_localRadius\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",180.0],PARAMETER[\"Standard_Parallel_1\",5.0],UNIT[\"Meter\",1.0]]",
+    "crs_params": {
+      "geogcs": "GCS_Moon",
+      "projection": "Equidistant_Cylindrical",
+      "central_meridian": 180.0,
+      "standard_parallel_1": 5.0,
+      "radius_m": 1737400.0
+    },
+    "mapped_tile_polygons": 23,
+    "mapped_area_km2": 2.07,
+    "tile_width_m": 300.0,
+    "tile_height_m": 300.0,
+    "projected_tile_gsd_m_per_px": 0.6,
+    "projected_bbox_m": [
+      -2382823.2,
+      139465.2,
+      -2382523.2,
+      146365.2
+    ],
+    "lonlat_bbox": {
+      "west_lon": 101.119363,
+      "south_lat": 4.599267,
+      "east_lon": 101.129294,
+      "north_lat": 4.826815
+    }
+  }
+}

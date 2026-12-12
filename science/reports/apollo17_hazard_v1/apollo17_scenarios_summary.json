@@ -1,0 +1,284 @@
+{
+  "region_id": "apollo17_taurus_littrow_504m",
+  "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+  "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "boulder_count": 237,
+  "stage02_plus_03ab_runtime_ms": 7789.647,
+  "warm_cache_threshold_recalculation_ms": 16.671,
+  "scenarios": {
+    "scenario_a_default": {
+      "label": "Scenario A (Default)",
+      "config_version": "v3.1-scenario-a-default",
+      "cache_hit": false,
+      "ai_inference_reexecuted": false,
+      "evidence_build_runtime_ms": 656.948,
+      "recalculation_runtime_ms": 14.04,
+      "total_runtime_ms": 671.952,
+      "area_stats": {
+        "total_grid_area_m2": 253706.748,
+        "observed_area_m2": 253706.748,
+        "LOW_MAPPED_HAZARD": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "CAUTION": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "HIGH_MAPPED_HAZARD": {
+          "cell_count": 41283,
+          "area_m2": 41232.209,
+          "pct_of_grid": 16.252,
+          "pct_of_observed": 16.252
+        },
+        "UNKNOWN": {
+          "cell_count": 212733,
+          "area_m2": 212474.539,
+          "pct_of_grid": 83.748,
+          "pct_of_observed": 83.748
+        }
+      },
+      "reason_counts": {
+        "BOULDER_DIAMETER_EXCEEDED": 16548,
+        "TERRAIN_SLOPE_EXCEEDED": 25998,
+        "BOULDER_DIAMETER_CAUTION": 6240,
+        "BOULDER_DENSITY_CAUTION": 580,
+        "TERRAIN_SLOPE_CAUTION": 39266,
+        "INSUFFICIENT_COVERAGE": 7007,
+        "DETECTABILITY_UNSUPPORTED": 254016,
+        "NO_MAPPED_BOULDERS_IN_WINDOW": 224551
+      },
+      "density_summary": {
+        "window_width_m": 10.0,
+        "window_height_m": 10.0,
+        "window_cells": [
+          10,
+          10
+        ],
+        "nominal_window_area_m2": 100.0,
+        "min_valid_coverage_fraction": 0.8,
+        "accepted_boulders_in_observed_area": 237,
+        "sufficient_coverage_cells": 247009,
+        "insufficient_coverage_cells": 7007,
+        "density_per_100m2_min": 0.0,
+        "density_per_100m2_median": 0.0,
+        "density_per_100m2_mean": 0.093615,
+        "density_per_100m2_p95": 1.001217,
+        "density_per_100m2_max": 3.003694
+      },
+      "rock_abundance_summary": {
+        "mapped_rock_area_m2": 3989.3341,
+        "observed_area_m2": 253706.7482,
+        "global_mapped_rock_fraction": 0.015724,
+        "global_mapped_rock_percent": 1.5724,
+        "window_rock_percent_median": 0.0,
+        "window_rock_percent_p95": 10.34,
+        "window_rock_percent_max": 99.44
+      },
+      "clearance_validation": {
+        "sample_count": 250,
+        "mae_m": 0.2407,
+        "rmse_m": 0.2916,
+        "p95_abs_error_m": 0.5288,
+        "max_abs_error_m": 0.7062,
+        "theoretical_half_diag_m": 0.7071
+      },
+      "safeguard": {
+        "low_hazard_supported": false,
+        "reasons": [
+          "Provisional 5 px detectability floor (3.00 m) exceeds mission-critical threshold (2.00 m).",
+          "Stage 02 detector has not passed Gate G1 (`scientifically_optimized=False`); absence of mapped boulders cannot verify safe terrain."
+        ]
+      },
+      "artifact_manifest": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_summary.json"
+    },
+    "scenario_b_conservative": {
+      "label": "Scenario B (Conservative)",
+      "config_version": "v3.1-scenario-b-conservative",
+      "cache_hit": true,
+      "ai_inference_reexecuted": false,
+      "evidence_build_runtime_ms": 656.948,
+      "recalculation_runtime_ms": 14.534,
+      "total_runtime_ms": 16.331,
+      "area_stats": {
+        "total_grid_area_m2": 253706.748,
+        "observed_area_m2": 253706.748,
+        "LOW_MAPPED_HAZARD": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "CAUTION": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "HIGH_MAPPED_HAZARD": {
+          "cell_count": 61902,
+          "area_m2": 61825.938,
+          "pct_of_grid": 24.369,
+          "pct_of_observed": 24.369
+        },
+        "UNKNOWN": {
+          "cell_count": 192114,
+          "area_m2": 191880.81,
+          "pct_of_grid": 75.631,
+          "pct_of_observed": 75.631
+        }
+      },
+      "reason_counts": {
+        "BOULDER_DIAMETER_EXCEEDED": 20504,
+        "BOULDER_DENSITY_EXCEEDED": 42,
+        "TERRAIN_SLOPE_EXCEEDED": 41878,
+        "CLEARANCE_VIOLATED": 13446,
+        "BOULDER_DIAMETER_CAUTION": 2364,
+        "BOULDER_DENSITY_CAUTION": 22416,
+        "TERRAIN_SLOPE_CAUTION": 88431,
+        "CLEARANCE_CAUTION": 23757,
+        "INSUFFICIENT_COVERAGE": 7007,
+        "DETECTABILITY_UNSUPPORTED": 254016,
+        "NO_MAPPED_BOULDERS_IN_WINDOW": 224551
+      },
+      "density_summary": {
+        "window_width_m": 10.0,
+        "window_height_m": 10.0,
+        "window_cells": [
+          10,
+          10
+        ],
+        "nominal_window_area_m2": 100.0,
+        "min_valid_coverage_fraction": 0.8,
+        "accepted_boulders_in_observed_area": 237,
+        "sufficient_coverage_cells": 247009,
+        "insufficient_coverage_cells": 7007,
+        "density_per_100m2_min": 0.0,
+        "density_per_100m2_median": 0.0,
+        "density_per_100m2_mean": 0.093615,
+        "density_per_100m2_p95": 1.001217,
+        "density_per_100m2_max": 3.003694
+      },
+      "rock_abundance_summary": {
+        "mapped_rock_area_m2": 3989.3341,
+        "observed_area_m2": 253706.7482,
+        "global_mapped_rock_fraction": 0.015724,
+        "global_mapped_rock_percent": 1.5724,
+        "window_rock_percent_median": 0.0,
+        "window_rock_percent_p95": 10.34,
+        "window_rock_percent_max": 99.44
+      },
+      "clearance_validation": {
+        "sample_count": 250,
+        "mae_m": 0.2407,
+        "rmse_m": 0.2916,
+        "p95_abs_error_m": 0.5288,
+        "max_abs_error_m": 0.7062,
+        "theoretical_half_diag_m": 0.7071
+      },
+      "safeguard": {
+        "low_hazard_supported": false,
+        "reasons": [
+          "Provisional 5 px detectability floor (3.00 m) exceeds mission-critical threshold (1.50 m).",
+          "Stage 02 detector has not passed Gate G1 (`scientifically_optimized=False`); absence of mapped boulders cannot verify safe terrain."
+        ]
+      },
+      "artifact_manifest": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_b_conservative\\hazard_summary.json"
+    },
+    "scenario_c_permissive": {
+      "label": "Scenario C (Permissive)",
+      "config_version": "v3.1-scenario-c-permissive",
+      "cache_hit": true,
+      "ai_inference_reexecuted": false,
+      "evidence_build_runtime_ms": 656.948,
+      "recalculation_runtime_ms": 13.34,
+      "total_runtime_ms": 14.324,
+      "area_stats": {
+        "total_grid_area_m2": 253706.748,
+        "observed_area_m2": 253706.748,
+        "LOW_MAPPED_HAZARD": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "CAUTION": {
+          "cell_count": 0,
+          "area_m2": 0.0,
+          "pct_of_grid": 0.0,
+          "pct_of_observed": 0.0
+        },
+        "HIGH_MAPPED_HAZARD": {
+          "cell_count": 13332,
+          "area_m2": 13315.74,
+          "pct_of_grid": 5.248,
+          "pct_of_observed": 5.248
+        },
+        "UNKNOWN": {
+          "cell_count": 240684,
+          "area_m2": 240391.009,
+          "pct_of_grid": 94.752,
+          "pct_of_observed": 94.752
+        }
+      },
+      "reason_counts": {
+        "BOULDER_DIAMETER_EXCEEDED": 5830,
+        "TERRAIN_SLOPE_EXCEEDED": 7561,
+        "BOULDER_DIAMETER_CAUTION": 14414,
+        "TERRAIN_SLOPE_CAUTION": 27770,
+        "MEASUREMENT_NEAR_THRESHOLD": 2072,
+        "INSUFFICIENT_COVERAGE": 7007,
+        "DETECTABILITY_UNSUPPORTED": 254016,
+        "NO_MAPPED_BOULDERS_IN_WINDOW": 224551
+      },
+      "density_summary": {
+        "window_width_m": 10.0,
+        "window_height_m": 10.0,
+        "window_cells": [
+          10,
+          10
+        ],
+        "nominal_window_area_m2": 100.0,
+        "min_valid_coverage_fraction": 0.8,
+        "accepted_boulders_in_observed_area": 237,
+        "sufficient_coverage_cells": 247009,
+        "insufficient_coverage_cells": 7007,
+        "density_per_100m2_min": 0.0,
+        "density_per_100m2_median": 0.0,
+        "density_per_100m2_mean": 0.093615,
+        "density_per_100m2_p95": 1.001217,
+        "density_per_100m2_max": 3.003694
+      },
+      "rock_abundance_summary": {
+        "mapped_rock_area_m2": 3989.3341,
+        "observed_area_m2": 253706.7482,
+        "global_mapped_rock_fraction": 0.015724,
+        "global_mapped_rock_percent": 1.5724,
+        "window_rock_percent_median": 0.0,
+        "window_rock_percent_p95": 10.34,
+        "window_rock_percent_max": 99.44
+      },
+      "clearance_validation": {
+        "sample_count": 250,
+        "mae_m": 0.2407,
+        "rmse_m": 0.2916,
+        "p95_abs_error_m": 0.5288,
+        "max_abs_error_m": 0.7062,
+        "theoretical_half_diag_m": 0.7071
+      },
+      "safeguard": {
+        "low_hazard_supported": false,
+        "reasons": [
+          "Stage 02 detector has not passed Gate G1 (`scientifically_optimized=False`); absence of mapped boulders cannot verify safe terrain."
+        ]
+      },
+      "artifact_manifest": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_c_permissive\\hazard_summary.json"
+    }
+  },
+  "comparison_plot": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_comparison.png",
+  "disclaimer": "Demonstration outputs only using EXP-C fallback (G1 NOT PASSED); Apollo 17 imagery & predictions have been previously inspected and are NOT independently validated landing-safety maps."
+}

@@ -1,0 +1,52 @@
+{
+  "seed": 42,
+  "total_lunar_sources": 58,
+  "total_geographic_groups": 55,
+  "merged_overlap_pairs": [
+    {
+      "source_a": "M110797848",
+      "source_b": "M169764515RE",
+      "same_raw_site": true,
+      "lroc_footprint_overlap": true,
+      "mapped_tile_bbox_overlap": true
+    },
+    {
+      "source_a": "M123784480",
+      "source_b": "M123784480LE",
+      "same_raw_site": true,
+      "lroc_footprint_overlap": true,
+      "mapped_tile_bbox_overlap": true
+    },
+    {
+      "source_a": "M174285569LE",
+      "source_b": "M176643067LE",
+      "same_raw_site": true,
+      "lroc_footprint_overlap": true,
+      "mapped_tile_bbox_overlap": true
+    }
+  ],
+  "cross_split_spatial_leaks": [],
+  "leakage_free": true,
+  "split_tile_counts_clean": {
+    "train": 4094,
+    "val": 342,
+    "test": 241
+  },
+  "split_tile_fractions": {
+    "train": 0.8753,
+    "val": 0.0731,
+    "test": 0.0515
+  },
+  "split_group_counts": {
+    "train": 42,
+    "val": 2,
+    "test": 11
+  },
+  "split_instance_counts": {
+    "train": 128301,
+    "val": 6406,
+    "test": 18228
+  },
+  "coldspots_in_eval_splits": 0,
+  "split_rationale": "All 42 coldspot-involved geographic groups (87.53% of clean lunar tiles) are constrained to train because model-assisted coldspot labels cannot serve as independent evaluation truth. The 13 geographically disjoint manual-only lunar groups (12.47%) are split across val and test with seed=42."
+}

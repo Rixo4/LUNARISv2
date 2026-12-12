@@ -1,0 +1,89 @@
+{
+  "stage": "06F-06G",
+  "title": "LUNARIS RECONSTRUCT + MISSION READY Readiness Manifest",
+  "workspace": "C:\\FILES\\LUNARIS",
+  "branch": "feature/stage06-navigator",
+  "commits": {
+    "base_stage06de_docs": "f129c40",
+    "stage06_audit": "a5dc27e",
+    "stage06f_reconstruct": "513ee07",
+    "stage06g_mission_ready": "891c9bb"
+  },
+  "overall_engineering_status": "COMPLETE_FOR_LOCAL_OFFLINE",
+  "overall_scientific_gate_status": "G1_TO_G7_NOT_PASSED",
+  "is_flight_certified": false,
+  "gates": {
+    "G0": "PASSED (data_only)",
+    "G1": "NOT_PASSED (EXP-C provisional fallback; E01/E05 GPU + 25-tile eval adjudication pending)",
+    "G2": "NOT_PASSED (blocked by G1 + Apollo 17 SOLAR_GEOMETRY_UNAVAILABLE & unvalidated population completeness)",
+    "G3": "NOT_PASSED (offline software verified; blocked by G1/G2 & live cloud verification)",
+    "G4": "NOT_PASSED (simulation/height contracts verified offline & synthetically; blocked by G1 & Apollo 17 null heights)",
+    "G5": "NOT_PASSED (Apollo 17 paired comparison verified; independent held-out terrain evaluation pending)",
+    "G6": "NOT_PASSED (06C rover + synthetic height/multi-illum fixtures verified; real strips & Linux ASP/ISIS/SPICE pending)",
+    "G7": "NOT_PASSED (Stage 07 handover ready; blocked by G1-G6 & deployment acceptance)"
+  },
+  "apollo17_advanced_capabilities": {
+    "operational_count": 0,
+    "total_count": 6,
+    "statuses": {
+      "shadow_photometry": "MISSING_REQUIRED_DATA",
+      "height_aware_clearance": "MISSING_REQUIRED_DATA",
+      "repeated_observation_registration": "MISSING_REQUIRED_DATA",
+      "multi_illumination_fusion": "MISSING_REQUIRED_DATA",
+      "stereo_reconstruction": "UNSUPPORTED_PREREQUISITES",
+      "residual_population_estimation": "INSUFFICIENT_EVIDENCE"
+    }
+  },
+  "starter_search_configuration": {
+    "position_step_m": 1.0,
+    "orientation_step_deg": 15.0,
+    "vectorized_coarse_centers": 254016,
+    "is_exhaustive_global_optimum": false
+  },
+  "verification": {
+    "python_full_suite": {
+      "command": ".venv-ml\\Scripts\\python.exe -m pytest tests/ science/tests/ backend/tests/ -v --tb=short",
+      "collected": 220,
+      "passed": 219,
+      "skipped": 1,
+      "failed": 0,
+      "duration_seconds": 2115.03
+    },
+    "frontend_vitest": {
+      "files": 5,
+      "passed": 24,
+      "failed": 0
+    },
+    "typescript_errors": 0,
+    "eslint_errors": 0,
+    "next_production_build": {
+      "home_kb": 140,
+      "workspace_kb": 210,
+      "workspace_first_load_kb": 348
+    },
+    "openapi": {
+      "paths": 68,
+      "schemas": 47
+    },
+    "chrome_e2e_stage06fg": {
+      "browser": "Chrome 158.0.8127.108",
+      "zero_external_requests_offline": true,
+      "console_errors": 0,
+      "failed_http_responses": 0,
+      "post_terminal_job_poll_count": 0,
+      "used_js_heap_mib": 36.5,
+      "warm_sim_runtime_ms": 2187,
+      "cold_two_stage_mc_runtime_ms": 94237.773,
+      "verified_flags": {
+        "advancedCapabilitiesMatrixShown": true,
+        "heightEvidenceUnavailableShown": true,
+        "syntheticHeightLabeled": true,
+        "unionNotationVerified": true,
+        "scenarioCloned": true,
+        "sixPointFindingsAndReportGenerated": true,
+        "staleResultBannerAfterHumanEdit": true,
+        "missionZipExportReady": true
+      }
+    }
+  }
+}

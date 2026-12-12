@@ -1,0 +1,28 @@
+# LUNARIS V3.1 Stage 04F Scientific Worker Container Blueprint (Cloud Redis/RQ Mode)
+# NOTE: Not executed on the Windows development laptop (Docker Engine not installed on host).
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LUNARIS_QUEUE_BACKEND=redis \
+    LUNARIS_REDIS_QUEUE_NAME=lunaris_science
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgdal-dev gdal-bin libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    fastapi uvicorn pydantic pydantic-settings sqlalchemy psycopg[binary] boto3 PyJWT \
+    redis rq pillow numpy scipy shapely rasterio pyproj ultralytics sahi matplotlib
+
+COPY backend /app/backend
+COPY science /app/science
+COPY ml /app/ml
+
+RUN useradd --create-home --shell /bin/bash lunaris && chown -R lunaris:lunaris /app
+USER lunaris
+
+CMD ["sh", "-c", "python -m rq.cli worker --url \"${LUNARIS_REDIS_URL:-redis://redis:6379/0}\" \"${LUNARIS_REDIS_QUEUE_NAME:-lunaris_science}\""]
+

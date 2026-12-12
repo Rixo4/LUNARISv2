@@ -1,0 +1,87 @@
+{
+  "14250874": {
+    "record_url": "https://zenodo.org/records/14250874",
+    "doi": "10.5281/zenodo.14250874",
+    "title": "Pre-processed (in Detectron2 and YOLO format) planetary images and boulder labels collected during the BOULDERING Marie Sk\u0142odowska-Curie Global fellowship",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "creators": [
+      "Prieur, Nils",
+      "Amaro, Brian",
+      "Gonzalez, Emiliano",
+      "Lapotre, Mathieu"
+    ],
+    "publication_date": "2024-11-30",
+    "files": [
+      {
+        "key": "bouldering_dataset_2024_YOLO_and_detectron2_format.zip",
+        "size": 601409488,
+        "checksum": "md5:9bca6f6ab69a5090b7b5081189191703"
+      }
+    ],
+    "notes_summary": "Primary processed dataset (4,976 tiles, Moon/Mars/Earth, CC-BY-4.0)"
+  },
+  "14250970": {
+    "record_url": "https://zenodo.org/records/14250970",
+    "doi": "10.5281/zenodo.14250970",
+    "title": "Raw planetary images and boulder labels data (as shapefiles) collected during the BOULDERING Marie Sk\u0142odowska-Curie Global fellowship",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "creators": [
+      "Prieur, Nils",
+      "Amaro, Brian",
+      "Gonzalez, Emiliano",
+      "Lapotre, Mathieu"
+    ],
+    "publication_date": "2024-11-30",
+    "files": [
+      {
+        "key": "raw_data.zip",
+        "size": 16449587940,
+        "checksum": "md5:d61c070d875fcb1aecb638e45ea49a3d"
+      }
+    ],
+    "notes_summary": "Raw GeoTIFFs & shapefiles (42 coldspots partly DL-predicted, 16 moon manual, 4 mars, 3 earth, CC-BY-4.0)"
+  },
+  "8171052": {
+    "record_url": "https://zenodo.org/records/8171052",
+    "doi": "10.5281/zenodo.8171052",
+    "title": "Input and output data (images + boulder labels, model setup, model weights and more) for the manuscript \"Automatic characterization of boulders on planetary surfaces from high-resolution satellite images\"",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "creators": [
+      "Prieur, Nils C.",
+      "Amaro, Brian",
+      "Gonzalez, Emiliano",
+      "Kerner, Hannah",
+      "Medvedev, Sergei",
+      "Rubanenko, Lior",
+      "Werner, Stephanie C.",
+      "Zhiyong, Xiao",
+      "Zastrozhnov, Dmitry",
+      "Lap\u00f4tre, Mathieu G. A."
+    ],
+    "publication_date": "2023-07-21",
+    "files": [
+      {
+        "key": "Apr2023-Mars-Moon-Earth-mask-5px.zip",
+        "size": 265067013,
+        "checksum": "md5:af7ae52817d0f42cdda9d10260aa49f9"
+      },
+      {
+        "key": "best_model.zip",
+        "size": 655046115,
+        "checksum": "md5:6208aa6f231ae046764b05a8868732c0"
+      },
+      {
+        "key": "raw_data_BOULDERING.zip",
+        "size": 9386554940,
+        "checksum": "md5:ad8592ada710a00ec2cd8e0db8be9896"
+      }
+    ],
+    "notes_summary": "BoulderNet manuscript baseline (2023JE008013, CC-BY-4.0)"
+  }
+}

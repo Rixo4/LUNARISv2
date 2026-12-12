@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LUNARIS V3 | Annotation Review Workstation</title>
+<style>
+  :root { --bg: #0b1019; --panel: #121a28; --border: #25334a; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 14px; margin: 0; letter-spacing: 0.4px; color: var(--accent); white-space: nowrap; }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  select, input, textarea, button { background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 7px; font-size: 11px; }
+  button { cursor: pointer; font-weight: 600; white-space: nowrap; }
+  button:hover { border-color: var(--accent); }
+  .btn-ok { background: #14532d; border-color: var(--ok); }
+  .btn-bad { background: #7f1d1d; border-color: var(--bad); }
+  .btn-warn { background: #78350f; border-color: var(--warn); }
+  .btn-unres { background: #1e3a8a; border-color: #60a5fa; }
+  main { display: grid; grid-template-columns: 1fr 330px; min-height: 0; overflow: hidden; }
+  .viewer { position: relative; overflow: hidden; background: #05080f; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; image-rendering: pixelated; }
+  canvas:active { cursor: grabbing; }
+  .hud { position: absolute; top: 10px; left: 10px; background: rgba(11,16,25,0.85); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; font-size: 11px; color: var(--muted); pointer-events: none; }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; font-size: 11px; min-height: 0; }
+  .card { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+  .card h3 { margin: 0 0 5px 0; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kv { display: flex; justify-content: space-between; margin: 2px 0; gap: 8px; }
+  .kv span:first-child { color: var(--muted); }
+  label.chk { display: flex; align-items: center; gap: 6px; margin: 3px 0; cursor: pointer; }
+  .kbd { background: #1e293b; border: 1px solid #334155; padding: 1px 4px; border-radius: 3px; font-family: monospace; font-size: 10px; }
+  #statusBanner { padding: 5px; border-radius: 4px; font-weight: 600; text-align: center; display: none; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LUNARIS V3 | Annotation Review</h1>
+  <div class="controls">
+    <select id="queueSelect">
+      <option value="disagreement_eval">Evaluation Disagreements (25)</option>
+      <option value="evaluation_val">Validation Tiles (44)</option>
+      <option value="evaluation_test">Test Tiles (54, Held-Out)</option>
+      <option value="correction_val">Correction Queue: Validation</option>
+      <option value="correction_test">Correction Queue: Test (Held-Out)</option>
+      <option value="coldspot_empty_10">Cold-Spot Empty (10)</option>
+      <option value="coldspot_stratified">Cold-Spot Stratified (84)</option>
+      <option value="evaluation_val_test">Eval Combined (98)</option>
+      <option value="eval_core_subset">Eval Core Subset (60)</option>
+      <option value="">All Queued (192)</option>
+    </select>
+    <select id="groupSelect"><option value="">All Groups</option></select>
+    <label class="chk"><input type="checkbox" id="pendingOnly"> Pending only</label>
+    <button onclick="prevTile()">&larr; Prev (<span class="kbd">P</span>)</button>
+    <span id="counter">0 / 0</span>
+    <button onclick="nextTile()">Next (<span class="kbd">N</span>) &rarr;</button>
+    <button onclick="toggleOverlay()">Overlay (<span class="kbd">V</span>)</button>
+    <button onclick="zoomBy(1.35)">+</button>
+    <button onclick="zoomBy(0.75)">-</button>
+    <button onclick="resetView()">Reset (<span class="kbd">0</span>)</button>
+  </div>
+</header>
+<main>
+  <div class="viewer" id="viewer">
+    <canvas id="canvas"></canvas>
+    <div class="hud" id="hud">Wheel: zoom | Drag: pan | Click small boulder + wheel to inspect</div>
+  </div>
+  <aside class="sidebar">
+    <div class="card">
+      <h3>Session & Auth</h3>
+      <div id="progressText" style="color:var(--muted)">Loading...</div>
+      <div id="authStatus" style="margin:4px 0;font-weight:600;color:var(--warn)">Not signed in</div>
+      <div id="loginBox" style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <input id="reviewerId" placeholder="Reviewer ID" />
+        <input id="reviewerPass" type="password" placeholder="Passcode" />
+        <button id="btnLogin" class="btn-ok" style="grid-column:1 / -1" onclick="loginReviewer()">Sign In</button>
+      </div>
+      <button id="btnLogout" style="display:none;width:100%;margin-top:4px" onclick="logoutReviewer()">Sign Out</button>
+    </div>
+    <div class="card">
+      <h3>Tile Metadata</h3>
+      <div id="metaBox"></div>
+    </div>
+    <div class="card" id="disagreementCard" style="display:none">
+      <h3>Prior Tracks (Preserved)</h3>
+      <div id="disagreementBox"></div>
+    </div>
+    <div class="card">
+      <h3>Quality Flags</h3>
+      <label class="chk"><input type="checkbox" id="flagIncomplete"> Incomplete coverage (<span class="kbd">C</span>)</label>
+      <label class="chk"><input type="checkbox" id="flagMissing"> Suspected missing boulders</label>
+      <label class="chk"><input type="checkbox" id="flagQuestionable"> Questionable annotations</label>
+      <textarea id="comments" rows="2" placeholder="Reviewer comments / correction details..." style="width:100%;margin-top:4px"></textarea>
+    </div>
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+      <h3 style="grid-column:1 / -1">Polygon Correction</h3>
+      <button id="btnEditMode" onclick="toggleEditMode()">Edit Mode: OFF (<span class="kbd">E</span>)</button>
+      <button id="btnCompare" onclick="toggleCorrectedOverlay()">Compare: ON</button>
+      <button onclick="setTool('add')">+ Add Poly</button>
+      <button onclick="setTool('delete')">- Del Poly</button>
+      <button onclick="finishDraftPoly()">Close Poly (<span class="kbd">Enter</span>)</button>
+      <button onclick="resetCorrectionDraft()">Reset Draft</button>
+      <button class="btn-warn" style="grid-column:1 / -1" onclick="saveCorrection()">Save Correction (2nd Review Req.)</button>
+      <div id="corrMeta" style="grid-column:1 / -1;color:var(--muted);font-size:10px"></div>
+    </div>
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <h3 style="grid-column:1 / -1">Decision / Adjudication</h3>
+      <button class="btn-ok" id="btnApprove" onclick="submitDecision('approved')">Approve (<span class="kbd">A</span>)</button>
+      <button class="btn-warn" id="btnCorr" onclick="submitDecision('correction_requested')">Correction (<span class="kbd">F</span>)</button>
+      <button class="btn-unres" id="btnUnres" onclick="submitDecision('unresolved')">Unresolved (<span class="kbd">U</span>)</button>
+      <button class="btn-bad" id="btnReject" onclick="submitDecision('rejected')">Reject (<span class="kbd">R</span>)</button>
+      <button id="btnReconcileKeep" class="btn-ok" style="display:none" onclick="submitAdjudication('approved_consensus')">Adjudicate: Approve As-Is</button>
+      <button id="btnReconcileCorr" class="btn-warn" style="display:none" onclick="submitAdjudication('corrected_and_reconciled')">Adjudicate: Reconciled v2</button>
+      <button id="btnReconcileExcl" class="btn-bad" style="display:none" onclick="submitAdjudication('excluded_with_reason')">Adjudicate: Exclude</button>
+      <button id="btnReconcileUnres" class="btn-unres" style="display:none" onclick="submitAdjudication('unresolved')">Adjudicate: Unresolved</button>
+      <button onclick="recordNoChange()">No-Change Adj.</button>
+      <button class="btn-ok" onclick="confirmNoChange()">Confirm No-Change</button>
+      <div id="statusBanner"></div>
+    </div>
+  </aside>
+</main>
+<script>
+let items = [], idx = 0, showOverlay = true, showCorrected = true, currentImg = null;
+let polygons = [], correctedPolygons = null, draftPolygons = [], draftPoints = [];
+let editMode = false, editTool = 'add', latestCorrection = null;
+let scale = 1, offX = 0, offY = 0, dragging = false, lastX = 0, lastY = 0;
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const reviewerEl = document.getElementById('reviewerId');
+let sessionToken = sessionStorage.getItem('lunaris_session_token') || '';
+let activeReviewerId = '';
+
+function authHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  if (sessionToken) h['Authorization'] = `Bearer ${sessionToken}`;
+  return h;
+}
+
+async function refreshSession() {
+  const res = await fetch('/api/session');
+  const s = await res.json();
+  const statusEl = document.getElementById('authStatus');
+  const loginBox = document.getElementById('loginBox');
+  const btnLogout = document.getElementById('btnLogout');
+  if (s.authenticated) {
+    activeReviewerId = s.reviewer_id;
+    statusEl.style.color = 'var(--ok)';
+    statusEl.textContent = `Signed in: ${s.reviewer_id}`;
+    loginBox.style.display = 'none';
+    btnLogout.style.display = 'block';
+  } else if (!s.require_auth) {
+    activeReviewerId = reviewerEl.value.trim();
+    statusEl.style.color = 'var(--warn)';
+    statusEl.textContent = 'Legacy dev mode (unauthenticated)';
+    loginBox.style.display = 'grid';
+    btnLogout.style.display = 'none';
+  } else {
+    activeReviewerId = '';
+    statusEl.style.color = 'var(--warn)';
+    statusEl.textContent = 'Authentication required';
+    loginBox.style.display = 'grid';
+    btnLogout.style.display = 'none';
+  }
+}
+
+async function loginReviewer() {
+  const reviewer_id = reviewerEl.value.trim();
+  const passcode = document.getElementById('reviewerPass').value;
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reviewer_id, passcode })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Login failed'); return; }
+  sessionToken = data.token;
+  sessionStorage.setItem('lunaris_session_token', sessionToken);
+  document.getElementById('reviewerPass').value = '';
+  await refreshSession();
+}
+
+async function logoutReviewer() {
+  await fetch('/api/logout', { method: 'POST', headers: authHeaders() });
+  sessionToken = '';
+  sessionStorage.removeItem('lunaris_session_token');
+  await refreshSession();
+}
+
+function resizeCanvas() {
+  const v = document.getElementById('viewer');
+  const w = v.clientWidth;
+  const h = v.clientHeight;
+  if (w > 0 && h > 0) {
+    canvas.width = w;
+    canvas.height = h;
+    if (currentImg) resetView();
+    else draw();
+  }
+}
+window.addEventListener('resize', resizeCanvas);
+new ResizeObserver(resizeCanvas).observe(document.getElementById('viewer'));
+
+async function loadQueue() {
+  const qt = document.getElementById('queueSelect').value;
+  const rg = document.getElementById('groupSelect').value;
+  const po = document.getElementById('pendingOnly').checked;
+  const res = await fetch(`/api/queue?queue_type=${encodeURIComponent(qt)}&region_group=${encodeURIComponent(rg)}&only_pending=${po}`);
+  const data = await res.json();
+  items = data.items;
+  const gs = document.getElementById('groupSelect');
+  if (gs.options.length <= 1) {
+    data.groups.forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; gs.appendChild(o); });
+  }
+  updateProgress(data.progress, data.disagreement_progress);
+  idx = 0;
+  await loadCurrent();
+}
+
+function updateProgress(p, dp) {
+  const unres = p.unresolved ?? 0;
+  const qt = document.getElementById('queueSelect').value;
+  if (qt === 'disagreement_eval' && dp) {
+    document.getElementById('progressText').textContent =
+      `Disputed Eval: ${dp.adjudicated}/${dp.total_disputed_eval} adjudicated (${dp.pending} pending) -> tracks/reconciled_v2`;
+    return;
+  }
+  document.getElementById('progressText').textContent =
+    `Reviewed: ${p.reviewed}/${p.total_queued} | Approved: ${p.approved} | Corr: ${p.correction_requested} | Unresolved: ${unres} | Rejected: ${p.rejected}`;
+}
+
+async function loadCurrent() {
+  document.getElementById('counter').textContent = items.length ? `${idx + 1} / ${items.length}` : '0 / 0';
+  if (!items.length) { currentImg = null; polygons = []; draw(); document.getElementById('metaBox').innerHTML = 'No items.'; return; }
+  const it = items[idx];
+  const qt = document.getElementById('queueSelect').value;
+  const isDisagree = qt === 'disagreement_eval';
+  document.getElementById('disagreementCard').style.display = isDisagree ? 'block' : 'none';
+  ['btnApprove','btnCorr','btnUnres','btnReject'].forEach(id => document.getElementById(id).style.display = isDisagree ? 'none' : 'inline-block');
+  ['btnReconcileKeep','btnReconcileCorr','btnReconcileExcl','btnReconcileUnres'].forEach(id => document.getElementById(id).style.display = isDisagree ? 'inline-block' : 'none');
+
+  if (isDisagree && it.disagreement_metadata) {
+    const dm = it.disagreement_metadata;
+    const rec = it.reconciled_decision;
+    document.getElementById('disagreementBox').innerHTML = [
+      ['Kind / Priority', `${dm.disagreement_kind} (${dm.priority})`],
+      ['Local (idxy)', `${dm.local_idxy.decision} by ${dm.local_idxy.reviewer_id}${dm.local_idxy.comments ? ' — ' + dm.local_idxy.comments : ''}`],
+      ['GitHub (rix/oxo)', `${dm.github_rix_oxo.decision} by ${dm.github_rix_oxo.reviewer_id}${dm.github_rix_oxo.polygon_corrected ? ' [v2 edited]' : ''}${dm.github_rix_oxo.comments ? ' — ' + dm.github_rix_oxo.comments : ''}`],
+      ['Reconciled v2', rec ? `${rec.adjudication_decision} by ${rec.third_reviewer_id}` : 'Pending 3rd reviewer']
+    ].map(([k,v]) => `<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  }
+
+  const prev = isDisagree ? it.reconciled_decision : it.existing_decision;
+  document.getElementById('flagIncomplete').checked = prev ? prev.incomplete_coverage === 'True' : false;
+  document.getElementById('flagMissing').checked = prev ? prev.suspected_missing_boulders === 'True' : false;
+  document.getElementById('flagQuestionable').checked = prev ? prev.questionable_annotations === 'True' : false;
+  document.getElementById('comments').value = prev ? (prev.comments || '') : '';
+  const banner = document.getElementById('statusBanner');
+  if (isDisagree && it.reconciled_decision) {
+    banner.style.display = 'block';
+    banner.style.background = '#1e3a8a';
+    banner.textContent = `Reconciled v2: ${it.reconciled_decision.adjudication_decision} (${it.reconciled_decision.third_reviewer_id})`;
+  } else if (!isDisagree && prev && prev.decision) {
+    banner.style.display = 'block';
+    banner.style.background = prev.decision === 'approved' ? '#14532d' : (prev.decision === 'rejected' ? '#7f1d1d' : (prev.decision === 'unresolved' ? '#1e3a8a' : '#78350f'));
+    banner.textContent = `Saved: ${prev.decision} (${prev.reviewer_id})`;
+  } else {
+    banner.style.display = 'none';
+  }
+  document.getElementById('metaBox').innerHTML = [
+    ['Queue ID', it.queue_id], ['Tile ID', it.image.split('/').pop()],
+    ['Source', it.source_id], ['Group', it.region_group],
+    ['Split', it.proposed_split === 'test' ? 'test (HELD-OUT)' : it.proposed_split], ['GSD', `${it.gsd_m_per_px} m/px`],
+    ['Provenance', it.provenance_category], ['Instances', it.instances],
+    ['Min / Med px', `${it.min_bbox_px} / ${it.median_bbox_px}`],
+    ['Density', `${it.density_per_100m2} /100m2`], ['DN mean/std', `${it.img_mean_dn} / ${it.img_std_dn}`],
+    ['Reasons', it.priority_reasons]
+  ].map(([k,v]) => `<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join('');
+
+  const [imgObj, polyData] = await Promise.all([
+    new Promise(resolve => { const im = new Image(); im.onload = () => resolve(im); im.src = `/api/image?path=${encodeURIComponent(it.image)}`; }),
+    fetch(`/api/polygons?label=${encodeURIComponent(it.label)}&image=${encodeURIComponent(it.image)}`).then(r => r.json())
+  ]);
+  currentImg = imgObj;
+  polygons = polyData.polygons || [];
+  correctedPolygons = isDisagree ? (polyData.reconciled_polygons || polyData.corrected_polygons || null) : (polyData.corrected_polygons || null);
+  latestCorrection = isDisagree ? (polyData.latest_reconciled_correction || polyData.latest_correction || null) : (polyData.latest_correction || null);
+  draftPolygons = JSON.parse(JSON.stringify(correctedPolygons || polygons));
+  draftPoints = [];
+  document.getElementById('corrMeta').textContent = latestCorrection
+    ? `v${latestCorrection.tile_version} by ${latestCorrection.reviewer_id} (+${latestCorrection.changed_polygons.added}/-${latestCorrection.changed_polygons.removed}) — 2nd reviewer required`
+    : 'No saved polygon correction yet.';
+  resetView();
+}
+
+function resetView() {
+  if (!currentImg) { draw(); return; }
+  scale = Math.min((canvas.width - 20) / currentImg.width, (canvas.height - 20) / currentImg.height);
+  offX = (canvas.width - currentImg.width * scale) / 2;
+  offY = (canvas.height - currentImg.height * scale) / 2;
+  draw();
+}
+
+function zoomBy(factor, cx = canvas.width / 2, cy = canvas.height / 2) {
+  const wx = (cx - offX) / scale, wy = (cy - offY) / scale;
+  scale = Math.max(0.2, Math.min(25, scale * factor));
+  offX = cx - wx * scale;
+  offY = cy - wy * scale;
+  draw();
+}
+
+function toggleOverlay() { showOverlay = !showOverlay; draw(); }
+function nextTile() { if (idx + 1 < items.length) { idx++; loadCurrent(); } }
+function prevTile() { if (idx > 0) { idx--; loadCurrent(); } }
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!currentImg) return;
+  ctx.save();
+  ctx.translate(offX, offY);
+  ctx.scale(scale, scale);
+  ctx.drawImage(currentImg, 0, 0);
+  if (showOverlay) {
+    for (const p of polygons) {
+      ctx.beginPath();
+      p.points.forEach(([nx, ny], i) => {
+        const px = nx * currentImg.width, py = ny * currentImg.height;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.lineWidth = 1.2 / scale;
+      ctx.strokeStyle = p.max_dim_px <= 5.0 ? '#fbbf24' : '#38bdf8';
+      ctx.stroke();
+    }
+  }
+  const activeCorrected = editMode ? draftPolygons : (showCorrected ? correctedPolygons : null);
+  if (activeCorrected) {
+    ctx.save();
+    ctx.setLineDash([4 / scale, 2 / scale]);
+    for (const p of activeCorrected) {
+      ctx.beginPath();
+      p.points.forEach(([nx, ny], i) => {
+        const px = nx * currentImg.width, py = ny * currentImg.height;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.lineWidth = 1.6 / scale;
+      ctx.strokeStyle = '#22c55e';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (editMode && draftPoints.length) {
+    ctx.beginPath();
+    draftPoints.forEach(([nx, ny], i) => {
+      const px = nx * currentImg.width, py = ny * currentImg.height;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.lineWidth = 1.5 / scale;
+    ctx.strokeStyle = '#f472b6';
+    ctx.stroke();
+  }
+  ctx.restore();
+  document.getElementById('hud').textContent =
+    `Zoom: ${scale.toFixed(2)}x | Orig: ${polygons.length}${activeCorrected ? ` | Corr: ${activeCorrected.length}` : ''} | Edit: ${editMode ? editTool.toUpperCase() : 'OFF'}`;
+}
+
+function toggleEditMode() {
+  editMode = !editMode;
+  draftPoints = [];
+  document.getElementById('btnEditMode').textContent = `Edit Mode: ${editMode ? 'ON' : 'OFF'} (E)`;
+  draw();
+}
+function toggleCorrectedOverlay() {
+  showCorrected = !showCorrected;
+  document.getElementById('btnCompare').textContent = `Compare: ${showCorrected ? 'ON' : 'OFF'}`;
+  draw();
+}
+function setTool(t) { editTool = t; if (!editMode) toggleEditMode(); else draw(); }
+function resetCorrectionDraft() { draftPolygons = JSON.parse(JSON.stringify(polygons)); draftPoints = []; draw(); }
+function finishDraftPoly() {
+  if (draftPoints.length < 3) { alert('Need at least 3 vertices to close polygon.'); return; }
+  draftPolygons.push({ class_id: 0, points: draftPoints.slice() });
+  draftPoints = [];
+  draw();
+}
+function _pointInPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
+  }
+  return inside;
+}
+async function saveCorrection() {
+  if (!items.length) return;
+  const reviewer_id = reviewerEl.value.trim();
+  if (!reviewer_id) { alert('Please enter your Reviewer ID.'); reviewerEl.focus(); return; }
+  const rationale = document.getElementById('comments').value.trim();
+  if (!rationale) { alert('Please enter correction rationale in comments.'); document.getElementById('comments').focus(); return; }
+  const it = items[idx];
+  const endpoint = document.getElementById('queueSelect').value === 'disagreement_eval' ? '/api/adjudicate/correction' : '/api/correction';
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      image: it.image, reviewer_id: activeReviewerId || reviewer_id, rationale, polygons: draftPolygons,
+      incomplete_coverage: document.getElementById('flagIncomplete').checked,
+      suspected_missing_boulders: document.getElementById('flagMissing').checked,
+      questionable_annotations: document.getElementById('flagQuestionable').checked,
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Correction save failed'); return; }
+  updateProgress(data.progress);
+  await loadCurrent();
+}
+
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.2 : 0.82, e.offsetX, e.offsetY); });
+canvas.addEventListener('mousedown', e => {
+  if (editMode && currentImg && e.button === 0) {
+    const nx = (e.offsetX - offX) / (scale * currentImg.width);
+    const ny = (e.offsetY - offY) / (scale * currentImg.height);
+    if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) {
+      if (editTool === 'add') { draftPoints.push([nx, ny]); draw(); return; }
+      if (editTool === 'delete') {
+        const hit = draftPolygons.findIndex(p => _pointInPoly(nx, ny, p.points));
+        if (hit >= 0) { draftPolygons.splice(hit, 1); draw(); }
+        return;
+      }
+    }
+  }
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('dblclick', e => { if (editMode && editTool === 'add' && draftPoints.length >= 3) finishDraftPoly(); });
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  offX += e.clientX - lastX; offY += e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY; draw();
+});
+
+async function submitDecision(decision) {
+  if (!items.length) return;
+  const reviewer_id = reviewerEl.value.trim();
+  if (!reviewer_id) { alert('Please enter your Reviewer ID before saving a decision.'); reviewerEl.focus(); return; }
+  const it = items[idx];
+  const comments = document.getElementById('comments').value.trim();
+  if (['rejected', 'correction_requested', 'unresolved'].includes(decision) && !comments) {
+    alert(`Comments are required when marking a tile as '${decision}'.`);
+    document.getElementById('comments').focus();
+    return;
+  }
+  let allow_update = false;
+  if (it.existing_decision && it.existing_decision.decision) {
+    if (!confirm(`Tile already has decision '${it.existing_decision.decision}' by ${it.existing_decision.reviewer_id}. Overwrite?`)) return;
+    allow_update = true;
+  }
+  const res = await fetch('/api/decision', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      image: it.image, source_id: it.source_id, region_group: it.region_group, proposed_split: it.proposed_split,
+      decision, reviewer_id: activeReviewerId || reviewer_id, allow_update,
+      expected_tile_version: latestCorrection ? latestCorrection.tile_version : undefined,
+      incomplete_coverage: document.getElementById('flagIncomplete').checked,
+      suspected_missing_boulders: document.getElementById('flagMissing').checked,
+      questionable_annotations: document.getElementById('flagQuestionable').checked,
+      comments
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Save failed'); return; }
+  it.existing_decision = data.decision;
+  updateProgress(data.progress);
+  if (idx + 1 < items.length) { idx++; }
+  await loadCurrent();
+}
+
+async function recordNoChange() {
+  if (!items.length) return;
+  const it = items[idx];
+  const rationale = document.getElementById('comments').value.trim();
+  const res = await fetch('/api/no_change_adjudication', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ image: it.image, reviewer_id: activeReviewerId || reviewerEl.value.trim(), rationale })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'No-change adjudication failed'); return; }
+  alert('No-change adjudication recorded (2nd reviewer confirmation required).');
+}
+
+async function confirmNoChange() {
+  if (!items.length) return;
+  const it = items[idx];
+  const comments = document.getElementById('comments').value.trim();
+  const res = await fetch('/api/confirm_no_change', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ image: it.image, reviewer_id: activeReviewerId || reviewerEl.value.trim(), outcome: 'approved_no_change', comments })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Confirmation failed'); return; }
+  alert('Independent no-change confirmation recorded.');
+}
+
+async function submitAdjudication(adjudication_decision) {
+  if (!items.length) return;
+  const reviewer_id = reviewerEl.value.trim();
+  const it = items[idx];
+  const comments = document.getElementById('comments').value.trim();
+  if (!comments) { alert('Please enter rationale/comments for third-reviewer adjudication.'); document.getElementById('comments').focus(); return; }
+  const res = await fetch('/api/adjudicate', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      image: it.image, source_id: it.source_id, region_group: it.region_group, proposed_split: it.proposed_split,
+      adjudication_decision, reviewer_id: activeReviewerId || reviewer_id, comments
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Adjudication failed'); return; }
+  it.reconciled_decision = data.adjudication;
+  updateProgress({}, data.disagreement_progress);
+  if (idx + 1 < items.length) { idx++; }
+  await loadCurrent();
+}
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'v') toggleOverlay();
+  else if (k === '0') resetView();
+  else if (k === '=' || k === '+') zoomBy(1.35);
+  else if (k === '-') zoomBy(0.75);
+  else if (k === 'n' || e.key === 'ArrowRight') nextTile();
+  else if (k === 'p' || e.key === 'ArrowLeft') prevTile();
+  else if (k === 'c') { const el = document.getElementById('flagIncomplete'); el.checked = !el.checked; }
+  else if (k === 'e') toggleEditMode();
+  else if (e.key === 'Enter' && editMode) finishDraftPoly();
+  else if (k === 'a') submitDecision('approved');
+  else if (k === 'f') submitDecision('correction_requested');
+  else if (k === 'u') submitDecision('unresolved');
+  else if (k === 'r') submitDecision('rejected');
+});
+
+['queueSelect', 'groupSelect', 'pendingOnly'].forEach(id => document.getElementById(id).addEventListener('change', loadQueue));
+const _urlParams = new URLSearchParams(window.location.search);
+if (_urlParams.get('queue')) { document.getElementById('queueSelect').value = _urlParams.get('queue'); }
+resizeCanvas();
+refreshSession();
+loadQueue();
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "version": "v2",
+  "seed": 42,
+  "total_lunar_sources": 58,
+  "total_geographic_groups": 55,
+  "leakage_free": true,
+  "cross_split_spatial_leaks": [],
+  "coldspots_in_eval_splits": 0,
+  "all_lunar_split_tile_counts": {
+    "train": 4579,
+    "val": 44,
+    "test": 54
+  },
+  "all_lunar_split_fractions": {
+    "train": 0.979,
+    "val": 0.0094,
+    "test": 0.0115
+  },
+  "all_lunar_split_group_counts": {
+    "train": 49,
+    "val": 3,
+    "test": 3
+  },
+  "all_lunar_split_instance_counts": {
+    "train": 146596,
+    "val": 2803,
+    "test": 3536
+  },
+  "manual_only_split_tile_counts": {
+    "train": 485,
+    "val": 44,
+    "test": 54
+  },
+  "manual_only_split_fractions": {
+    "train": 0.8319,
+    "val": 0.0755,
+    "test": 0.0926
+  },
+  "manual_only_split_group_counts": {
+    "train": 7,
+    "val": 3,
+    "test": 3
+  },
+  "manual_only_split_instance_counts": {
+    "train": 18295,
+    "val": 2803,
+    "test": 3536
+  },
+  "manual_split_diversity": {
+    "train": {
+      "groups": [
+        "moon_crater2000",
+        "moon_crater0394",
+        "moon_fresh14",
+        "moon_crater0354",
+        "moon_censorinus",
+        "moon_crater0247",
+        "moon_crater2001"
+      ],
+      "gsd_range_m_per_px": [
+        0.4836,
+        1.1893
+      ],
+      "lat_range_deg": [
+        -35.84,
+        20.17
+      ]
+    },
+    "val": {
+      "groups": [
+        "moon_crater0488",
+        "moon_crater0031",
+        "moon_crater0559"
+      ],
+      "gsd_range_m_per_px": [
+        0.621,
+        1.5559
+      ],
+      "lat_range_deg": [
+        -53.11,
+        52.87
+      ]
+    },
+    "test": {
+      "groups": [
+        "moon_crater0472",
+        "moon_fresh3",
+        "moon_crater0335"
+      ],
+      "gsd_range_m_per_px": [
+        0.6,
+        1.0198
+      ],
+      "lat_range_deg": [
+        -30.9,
+        4.71
+      ]
+    }
+  }
+}

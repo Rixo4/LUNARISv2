@@ -1,0 +1,79 @@
+{
+  "apollo17_center_lat_lon": [
+    20.19,
+    30.77
+  ],
+  "nearest_bouldering2024_source": {
+    "source_id": "M139694087LE",
+    "region_group": "moon_censorinus",
+    "split": "train",
+    "distance_km": 629.33
+  },
+  "apollo17_profiles": {
+    "quick_scan": {
+      "display_name": "Quick Scan",
+      "method": "standard_yolo",
+      "conf": 0.2,
+      "detections": 124,
+      "dedup_stats": {
+        "raw_count": 124,
+        "kept_count": 124,
+        "suppressed_count": 0,
+        "duplicate_rate": 0.0
+      },
+      "latency_ms": 3579.37,
+      "scientifically_optimized": false
+    },
+    "regional_scan": {
+      "display_name": "Regional Scan",
+      "method": "overlapping_tiled_native",
+      "conf": 0.25,
+      "detections": 237,
+      "dedup_stats": {
+        "raw_count": 367,
+        "kept_count": 237,
+        "suppressed_count": 130,
+        "duplicate_rate": 0.3542
+      },
+      "latency_ms": 890.39,
+      "scientifically_optimized": false
+    },
+    "precision_scan": {
+      "display_name": "Precision Scan",
+      "method": "adaptive_multiscale",
+      "conf": 0.35,
+      "detections": 211,
+      "dedup_stats": {
+        "raw_count": 336,
+        "kept_count": 211,
+        "suppressed_count": 125,
+        "duplicate_rate": 0.372
+      },
+      "latency_ms": 3559.73,
+      "scientifically_optimized": false
+    }
+  },
+  "apollo17_regional512_dedup_iou_sweep": {
+    "0.35": {
+      "kept": 237,
+      "raw_count": 367,
+      "kept_count": 237,
+      "suppressed_count": 130,
+      "duplicate_rate": 0.3542
+    },
+    "0.45": {
+      "kept": 237,
+      "raw_count": 367,
+      "kept_count": 237,
+      "suppressed_count": 130,
+      "duplicate_rate": 0.3542
+    },
+    "0.55": {
+      "kept": 237,
+      "raw_count": 367,
+      "kept_count": 237,
+      "suppressed_count": 130,
+      "duplicate_rate": 0.3542
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "generated_utc": "2026-12-07T15:31:42.653562+00:00",
+  "status": "PASSED",
+  "prepared_dir_exists": true,
+  "extracted_dir_exists": true,
+  "datasets": {
+    "shared_evaluation_v1": {
+      "dataset": "shared_evaluation_v1",
+      "present": true,
+      "passed": true,
+      "files_checked": 98,
+      "invalid_labels": [],
+      "duplicate_files": [],
+      "issues": []
+    },
+    "lunar_manual_v1": {
+      "dataset": "lunar_manual_v1",
+      "present": true,
+      "passed": true,
+      "files_checked": 651,
+      "invalid_labels": [],
+      "duplicate_files": [],
+      "issues": []
+    },
+    "lunar_mixed_v1": {
+      "dataset": "lunar_mixed_v1",
+      "present": true,
+      "passed": true,
+      "files_checked": 4677,
+      "invalid_labels": [],
+      "duplicate_files": [],
+      "issues": []
+    },
+    "lunar_finetune_v1": {
+      "dataset": "lunar_finetune_v1",
+      "present": true,
+      "passed": true,
+      "files_checked": 4677,
+      "invalid_labels": [],
+      "duplicate_files": [],
+      "issues": []
+    }
+  },
+  "integrity_passed": true
+}

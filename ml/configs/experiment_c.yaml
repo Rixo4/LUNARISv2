@@ -1,0 +1,29 @@
+# LUNARIS Stage 02A — Experiment C Configuration (Mixed Pretrain + Manual Fine-tune)
+experiment_id: EXP-C
+name: lunar_mixed_then_manual_finetune
+description: "Two-stage curriculum: Stage 1 pretrain on approved mixed-provenance (EXP-B); Stage 2 fine-tune on approved manual-only (EXP-A); evaluate on shared_evaluation_v1."
+status: CONFIG_ONLY_BLOCKED_PENDING_G0
+
+model_candidate: yolo26s-seg
+comparison_candidate: yolo11s-seg
+dataset_version: v1
+dataset_yaml: ml/configs/dataset_finetune.yaml
+stage1_dataset_yaml: ml/configs/dataset_mixed.yaml
+stage2_dataset_yaml: ml/configs/dataset_manual.yaml
+weights_path: runs/stage02b/EXP-B_yolo26s-seg_20261207T172232Z/train/weights/best.pt
+source_experiment: EXP-B
+skip_stage1_pretrain: true
+shared_evaluation_dataset: shared_evaluation_v1
+evaluation_fingerprint_file: docs/stage02a/evaluation_fingerprint.json
+
+imgsz: 512
+tile_size: 512
+batch: null
+optimizer: null
+lr0: null
+epochs: 100
+patience: 20
+seed: 42
+hardware_requirements:
+  recommended_device: cuda
+  min_vram_gb: 8

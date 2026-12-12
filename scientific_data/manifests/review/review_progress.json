@@ -1,0 +1,38 @@
+{
+  "total_queued": 192,
+  "reviewed": 192,
+  "pending": 0,
+  "approved": 192,
+  "rejected": 0,
+  "correction_requested": 0,
+  "unresolved": 0,
+  "by_queue_type": {
+    "evaluation_val_test": {
+      "total": 98,
+      "reviewed": 98,
+      "approved": 98,
+      "rejected": 0,
+      "correction_requested": 0,
+      "unresolved": 0,
+      "pending": 0
+    },
+    "coldspot_empty_10": {
+      "total": 10,
+      "reviewed": 10,
+      "approved": 10,
+      "rejected": 0,
+      "correction_requested": 0,
+      "unresolved": 0,
+      "pending": 0
+    },
+    "coldspot_stratified": {
+      "total": 84,
+      "reviewed": 84,
+      "approved": 84,
+      "rejected": 0,
+      "correction_requested": 0,
+      "unresolved": 0,
+      "pending": 0
+    }
+  }
+}

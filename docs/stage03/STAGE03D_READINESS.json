@@ -1,0 +1,35 @@
+{
+  "stage": "03D",
+  "title": "Quantitative Uncertainty, Detectability & Mission Compatibility Engine",
+  "status": "STAGE03D_COMPLETE_AND_VERIFIED",
+  "branch": "feature/stage03-geospatial",
+  "checkpoints": {
+    "stage03ab_commit": "382c3a3dd9da044e701fda533bb4a3ea11b5b87d",
+    "stage03c_commit": "3a3c2a32106bf03b799c4090f7a762e47f1820a7"
+  },
+  "stage02_g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "g2_status": "PENDING_G1_AND_REVIEWED_METRIC_BENCHMARK",
+  "stage03e_started": false,
+  "apollo17_uncertainty_metrics": {
+    "boulder_count": 237,
+    "valid_raster_fraction": 1.0,
+    "clearly_observable_pct": 94.233,
+    "candidate_shadow_pct": 5.752,
+    "low_contrast_pct": 0.015,
+    "candidate_shadow_components": 213,
+    "cached_catalogue_reuse_ms": 150.438,
+    "warm_cache_uncertainty_recalculation_ms": 37.824,
+    "scenarios": {
+      "scenario_a_general_screening": {"compatibility": "UNSUPPORTED", "geometry_supported": false, "high_pct": 16.252, "unknown_pct": 83.748, "recalc_ms": 36.216},
+      "scenario_b_small_rover": {"compatibility": "UNSUPPORTED", "geometry_supported": false, "high_pct": 21.783, "unknown_pct": 78.217, "recalc_ms": 38.27},
+      "scenario_c_large_lander": {"compatibility": "INSUFFICIENT_EVIDENCE", "geometry_supported": true, "high_pct": 16.252, "unknown_pct": 83.748, "recalc_ms": 33.848}
+    }
+  },
+  "tests": {
+    "command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "passed": 99,
+    "failed": 0,
+    "skipped": 1,
+    "stage03d_new_tests_passed": 5
+  }
+}

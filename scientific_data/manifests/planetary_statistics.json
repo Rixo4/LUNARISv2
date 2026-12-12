@@ -1,0 +1,66 @@
+{
+  "total_sources": 65,
+  "total_tiles": 4976,
+  "total_valid_instances": 174069,
+  "unresolved_source_count": 0,
+  "by_body": {
+    "earth": {
+      "sources": 3,
+      "tiles": 248,
+      "clean_tiles": 247,
+      "issue_tiles": 1,
+      "empty_label_tiles": 0,
+      "valid_instances": 13018
+    },
+    "mars": {
+      "sources": 4,
+      "tiles": 50,
+      "clean_tiles": 43,
+      "issue_tiles": 7,
+      "empty_label_tiles": 0,
+      "valid_instances": 7944
+    },
+    "moon": {
+      "sources": 58,
+      "tiles": 4678,
+      "clean_tiles": 4677,
+      "issue_tiles": 1,
+      "empty_label_tiles": 10,
+      "valid_instances": 153107
+    }
+  },
+  "by_sub_collection": {
+    "coldspots": {
+      "sources": 42,
+      "tiles": 4026,
+      "clean_tiles": 4026,
+      "issue_tiles": 0,
+      "empty_label_tiles": 10,
+      "valid_instances": 124857
+    },
+    "earth_drone": {
+      "sources": 3,
+      "tiles": 248,
+      "clean_tiles": 247,
+      "issue_tiles": 1,
+      "empty_label_tiles": 0,
+      "valid_instances": 13018
+    },
+    "mars_hirise": {
+      "sources": 4,
+      "tiles": 50,
+      "clean_tiles": 43,
+      "issue_tiles": 7,
+      "empty_label_tiles": 0,
+      "valid_instances": 7944
+    },
+    "moon_manual": {
+      "sources": 16,
+      "tiles": 652,
+      "clean_tiles": 651,
+      "issue_tiles": 1,
+      "empty_label_tiles": 0,
+      "valid_instances": 28250
+    }
+  }
+}

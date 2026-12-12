@@ -1,0 +1,154 @@
+{
+  "record_type": "LUNARIS_FINAL_MODEL_REGISTRATION",
+  "schema_version": "1.0",
+  "recorded_utc": "2026-12-08T14:34:10.488006+00:00",
+  "stage": "02B",
+  "status": "COMPLETED",
+  "completion_scope": [
+    "EXP-A, EXP-B and EXP-C training completed",
+    "Frozen validation comparison completed",
+    "Final checkpoint selected using validation only",
+    "Final held-out test evaluation completed once",
+    "Final checkpoint and provenance recorded"
+  ],
+  "model": {
+    "registered_name": "lunaris-v3-exp-c-yolo26s-seg",
+    "architecture_registry_key": "yolo26s-seg",
+    "framework": "Ultralytics",
+    "framework_version": "8.4.226",
+    "task": "instance segmentation",
+    "role": "selected primary model",
+    "checkpoint_path": "runs/stage02b/EXP-C_yolo26s-seg_20261208T133624Z/stage2_manual/weights/best.pt",
+    "checkpoint_sha256": "373073D0B41B710206278D541D7EDC17D552C3FDAF4989C537058FA4EA9FF645",
+    "license_note": "AGPL-3.0 per ml/training/model_registry.py"
+  },
+  "selection": {
+    "selected_experiment": "EXP-C",
+    "selection_split": "val",
+    "test_split_used_for_selection": false,
+    "selection_basis": "Same 44-image shared validation split, frozen FP32 evaluations, max_det=709, conf=0.001, iou=0.7.",
+    "comparison": {
+      "EXP-A": {
+        "box_mAP50": 0.47772,
+        "box_mAP50_95": 0.16572,
+        "mask_mAP50": 0.19899,
+        "mask_mAP50_95": 0.04744,
+        "fitness": 0.21316
+      },
+      "EXP-B": {
+        "box_mAP50": 0.62801,
+        "box_mAP50_95": 0.22753,
+        "mask_mAP50": 0.2131,
+        "mask_mAP50_95": 0.04183,
+        "fitness": 0.26936
+      },
+      "EXP-C": {
+        "box_mAP50": 0.6089979618139514,
+        "box_mAP50_95": 0.23606554846725203,
+        "mask_mAP50": 0.2684144061561686,
+        "mask_mAP50_95": 0.05713511240172899,
+        "fitness": 0.293200660868981
+      }
+    },
+    "reason": "EXP-C achieved the highest combined fitness and led on box mAP50-95, mask mAP50 and mask mAP50-95. EXP-B had a higher box mAP50, but EXP-C provided the stronger overall segmentation and detection balance."
+  },
+  "training": {
+    "experiment_id": "EXP-C",
+    "training_mode": "pretrained_local_weights",
+    "source_experiment": "EXP-B",
+    "source_checkpoint_path": "runs/stage02b/EXP-B_yolo26s-seg_20261207T172232Z/train/weights/best.pt",
+    "source_checkpoint_sha256": "65582c20f692c0007599350702d0c79d277012a43dc88ab686ec6eefdd44d473",
+    "stage1_mixed_pretraining_skipped": true,
+    "stage2_manual_finetuning": true,
+    "dataset_fingerprint": "e20a5cc714c8c1296c09eaaddc0a8d548dcc1984f5f1d6fbc70365a33a58df50",
+    "evaluation_fingerprint": "9285211dbf30e3620b5e2aa7594d8bbf77f8e48c8859381720d17e01d063b407",
+    "planned_epochs": 100,
+    "completed_epochs": 21,
+    "best_epoch": 1,
+    "early_stopping": true,
+    "seed": 42,
+    "weights_downloaded": false,
+    "hardware": {
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "vram_mb": 8123,
+      "python": "3.11.9",
+      "pytorch": "2.11.0+cu128"
+    },
+    "manifest_note": "The original checkpoint manifest records epoch=100 because the engine passed configured cfg.epochs. This is not the actual best epoch or completed epoch count. Training log records best epoch 1 and early stopping after epoch 21. Original manifest has not been modified."
+  },
+  "validation": {
+    "split": "val",
+    "images": 44,
+    "instances": 2803,
+    "output_dir": "runs/stage02b/eval_checks/EXP-C_yolo26s-seg_val_maxdet709_20261208T140058Z",
+    "settings": {
+      "dataset_config": "ml/configs/dataset_finetune.yaml",
+      "precision": "FP32",
+      "imgsz": 512,
+      "batch": 4,
+      "device": 0,
+      "max_det": 709,
+      "conf": 0.001,
+      "iou": 0.7
+    },
+    "metrics": {
+      "box": {
+        "precision": 0.6054839332986951,
+        "recall": 0.6230990865243129,
+        "mAP50": 0.6089979618139514,
+        "mAP50_95": 0.23606554846725203
+      },
+      "mask": {
+        "precision": 0.4215851845736711,
+        "recall": 0.3635390652871923,
+        "mAP50": 0.2684144061561686,
+        "mAP50_95": 0.05713511240172899
+      },
+      "fitness": 0.293200660868981
+    }
+  },
+  "final_test": {
+    "split": "test",
+    "images": 54,
+    "instances": 3536,
+    "evaluation_count": 1,
+    "used_for_training": false,
+    "used_for_model_selection": false,
+    "output_dir": "runs/stage02b/eval_checks/EXP-C_yolo26s-seg_test_maxdet709_20261208T141846Z",
+    "settings": {
+      "dataset_config": "ml/configs/dataset_finetune.yaml",
+      "precision": "FP32",
+      "imgsz": 512,
+      "batch": 4,
+      "device": 0,
+      "max_det": 709,
+      "conf": 0.001,
+      "iou": 0.7
+    },
+    "metrics": {
+      "box": {
+        "precision": 0.6141900814827819,
+        "recall": 0.5888774310422861,
+        "mAP50": 0.5929757969334051,
+        "mAP50_95": 0.21648223439908715
+      },
+      "mask": {
+        "precision": 0.40840429644370674,
+        "recall": 0.37245475113122173,
+        "mAP50": 0.28663769455851745,
+        "mAP50_95": 0.07109987629466707
+      },
+      "fitness": 0.2875821106937542
+    }
+  },
+  "verification": {
+    "final_checkpoint_hash_verified": true,
+    "source_checkpoint_hash_verified": true,
+    "run_metadata_provenance_verified": true,
+    "validation_output_directory_verified": true,
+    "test_output_directory_verified": true,
+    "training_pipeline_tests": "59 passed after EXP-C implementation; four direct split-policy regression assertions passed after the runner guard correction.",
+    "registration_scope": "Documented final-checkpoint registration. The existing ml.training.model_registry module defines architecture metadata and does not implement a dynamic trained-checkpoint registry.",
+    "automated_stage02b_gate": "No dedicated Stage 02B completion gate was present in the inspected implementation. Stage 02A readiness remains a separate historical readiness check."
+  }
+}

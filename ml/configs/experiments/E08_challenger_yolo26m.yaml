@@ -1,0 +1,30 @@
+experiment_id: E08
+name: challenger_yolo26m_seg_640
+description: >
+  Higher-capacity YOLO26m-seg challenger trained on approved manual-only lunar
+  groups (EXP-A / lunar_manual_v1) to test whether added backbone/neck capacity
+  improves small-boulder recall and mask boundary accuracy over E01.
+stage: challenger
+priority: secondary_challenger
+dataset_track: manual_only
+requires_g0: true
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo26m_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: nvidia_rtx_5070_or_colab_gpu
+training:
+  task: segment
+  model: yolo26m-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 2
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

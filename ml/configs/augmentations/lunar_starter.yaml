@@ -1,0 +1,22 @@
+# Starter augmentation profile (docs/TECHNICAL_LOCK.md section 3)
+# Controlled rotations/flips, brightness/contrast; preserve small-object fidelity.
+profile_name: lunar_starter
+degrees: 180.0
+translate: 0.05
+scale: 0.25
+shear: 0.0
+perspective: 0.0
+flipud: 0.5
+fliplr: 0.5
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.25
+mosaic: 0.5
+mixup: 0.0
+copy_paste: 0.0
+close_mosaic: 15
+erasing: 0.0
+notes:
+  - Lunar LROC NAC imagery is panchromatic (grayscale); disable hue/saturation shifts (hsv_h=0, hsv_s=0).
+  - Avoid perspective/shear distortion that corrupts Feret diameter and equivalent diameter geometry.
+  - Full 180-deg rotation and flips are valid in nadir-projected ortho tiles; transform illumination metadata if used downstream.

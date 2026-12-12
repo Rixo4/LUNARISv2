@@ -1,0 +1,166 @@
+{
+  "host": "http://127.0.0.1:8000",
+  "python_executable": "python.exe",
+  "e2e_checks": {
+    "root": {
+      "service": "LUNARIS Core Scientific API",
+      "version": "3.1.0-stage04ab",
+      "stage": "04A+04B",
+      "environment": "development",
+      "docs_url": "/docs",
+      "redoc_url": "/redoc",
+      "openapi_url": "/openapi.json",
+      "scientific_release_approved": false
+    },
+    "ready": {
+      "ready": true,
+      "api_service": {
+        "available": true,
+        "detail": "FastAPI transport active."
+      },
+      "science_worker": {
+        "available": true,
+        "detail": "queue_backend=local"
+      },
+      "geo_bridge": {
+        "available": true,
+        "detail": ".venv-geo rasterio/pyproj bridge reachable."
+      },
+      "model_artifacts": {
+        "available": true,
+        "detail": "Fallback EXP-C available (373073d0b41b...); G1 pending."
+      },
+      "scientific_data": {
+        "available": true,
+        "detail": "1 dataset(s) registered (Apollo 17=ready)."
+      },
+      "persistence_and_storage": {
+        "available": true,
+        "detail": "SQLite=True, Storage=True"
+      },
+      "optional_redis_queue": {
+        "available": false,
+        "detail": "Redis server unreachable at configured URL (TimeoutError); use LINUX RQ worker / Docker Redis or queue_backend='local'."
+      },
+      "g1_detector_passed": false,
+      "g2_scientific_release_passed": false,
+      "note": "HTTP service readiness does NOT grant Stage 02 G1 or Stage 03 G2 scientific approval."
+    },
+    "model_ids": [
+      "lunaris-v3-exp-c-yolo26s-seg",
+      "e01-yolo26s-seg-coco",
+      "e05-yolo11s-seg-comparator"
+    ],
+    "apollo17_shape": [
+      840,
+      840
+    ],
+    "apollo17_analysis_id": "an_1861d09740bd",
+    "apollo17_boulder_count": 237,
+    "capabilities_entries": {
+      "geospatial_registration": "AVAILABLE",
+      "ai_perception": "AVAILABLE_WITH_LIMITATIONS",
+      "physical_measurements": "AVAILABLE_WITH_LIMITATIONS",
+      "dynamic_hazards": "AVAILABLE_WITH_LIMITATIONS",
+      "uncertainty_intelligence": "AVAILABLE_WITH_LIMITATIONS",
+      "shadow_photometry": "MISSING_REQUIRED_DATA",
+      "population_modeling": "INSUFFICIENT_EVIDENCE",
+      "human_verification": "AVAILABLE",
+      "scientific_export": "AVAILABLE"
+    },
+    "cell_10_10_classification": "UNKNOWN",
+    "rover_03m_compatibility": "UNSUPPORTED",
+    "lander_2m_compatibility": "UNSUPPORTED",
+    "review_revisions_count": 2,
+    "export_artifact_count": 22,
+    "export_zip_sha256": "0c6594e3501ec41b4ad0d3cabad6432f8c8f0aa1ea8ec7fc273a3c9a0f787a97",
+    "fresh_inference_analysis_id": "an_06f2c18cd146",
+    "fresh_inference_ai_runs": 1
+  },
+  "benchmarks": {
+    "get_health": {
+      "cold_ms": 7.13,
+      "warm_mean_ms": 2.24,
+      "warm_median_ms": 1.94,
+      "warm_p95_ms": 2.94,
+      "samples": 10
+    },
+    "get_ready": {
+      "cold_ms": 1406.22,
+      "warm_mean_ms": 1463.11,
+      "warm_median_ms": 1453.32,
+      "warm_p95_ms": 1467.27,
+      "samples": 5
+    },
+    "get_models": {
+      "cold_ms": 5.42,
+      "warm_mean_ms": 4.85,
+      "warm_median_ms": 4.59,
+      "warm_p95_ms": 5.74,
+      "samples": 10
+    },
+    "get_apollo17_metadata": {
+      "cold_ms": 3.5,
+      "warm_mean_ms": 3.26,
+      "warm_median_ms": 3.23,
+      "warm_p95_ms": 3.67,
+      "samples": 10
+    },
+    "get_boulders_page50": {
+      "cold_ms": 14.62,
+      "warm_mean_ms": 14.39,
+      "warm_median_ms": 14.48,
+      "warm_p95_ms": 14.88,
+      "samples": 10
+    },
+    "get_boulders_spatial_geojson": {
+      "cold_ms": 5.84,
+      "warm_mean_ms": 4.17,
+      "warm_median_ms": 4.0,
+      "warm_p95_ms": 4.38,
+      "samples": 5
+    },
+    "get_hazard_inspect_cell": {
+      "cold_ms": 2.47,
+      "warm_mean_ms": 2.52,
+      "warm_median_ms": 2.45,
+      "warm_p95_ms": 3.23,
+      "samples": 10
+    },
+    "apollo17_cached_analysis_submit_http_ms": 15.05,
+    "apollo17_cached_research_job_e2e_ms": 10006.88,
+    "fresh_192px_exp_c_quick_scan_e2e_ms": 7387.06,
+    "hazard_recalculate_sync_cached_cold_inproc_ms": 91.06,
+    "hazard_recalculate_sync_cached_warm_mean_ms": 65.04,
+    "hazard_recalculate_sync_cached_warm_median_ms": 61.3,
+    "review_revision_job_ms": 3095.75,
+    "export_bundle_job_ms": 14732.36
+  },
+  "restart_persistence": {
+    "survived_analyses_count": 2,
+    "apollo17_revisions_preserved": 2,
+    "active_revision_id": "rev_0001_1cc45d0a",
+    "post_restart_cold_recalculate_ms": 17514.75,
+    "post_restart_hazard_version": 9
+  },
+  "process_memory_mib": {
+    "after_apollo17_and_fresh_inference": {
+      "measured_pids": [
+        19512,
+        12340
+      ],
+      "working_set_mib": 698.45,
+      "peak_working_set_mib": 701.86,
+      "private_commit_mib": 1583.25
+    },
+    "process2_after_restart_recalc": {
+      "measured_pids": [
+        3184,
+        7228
+      ],
+      "working_set_mib": 293.0,
+      "peak_working_set_mib": 322.85,
+      "private_commit_mib": 1032.26
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "mission": {
+    "mission_id": "scenario_b_small_rover",
+    "display_name": "Scenario B \u2014 Small-Obstacle Rover Screening (0.3 m Illustrative)",
+    "min_hazardous_diameter_m": 0.3,
+    "max_acceptable_slope_deg": 8.0,
+    "min_observation_coverage_fraction": 0.8,
+    "require_clear_visibility": true,
+    "min_required_recall": 0.9,
+    "require_terrain_products": true,
+    "require_obstacle_height": false,
+    "max_acceptable_diameter_uncertainty_m": 0.15,
+    "require_g1_validated_detector": true,
+    "is_illustrative_profile": true,
+    "notes": [
+      "Illustrative simulation mission requirements ONLY; NOT flight-certified spacecraft specifications."
+    ]
+  },
+  "evidence_availability": {
+    "imagery_available": true,
+    "valid_raster_fraction": 1.0,
+    "clearly_observable_fraction": 0.942334,
+    "candidate_shadow_fraction": 0.057516,
+    "low_contrast_fraction": 0.00015,
+    "elevation_available": true,
+    "slope_available": true,
+    "valid_slope_fraction": 1.0,
+    "height_available": false,
+    "native_imagery_gsd_m": 0.6,
+    "native_dem_gsd_m": 2.0,
+    "detector_g1_optimized": false,
+    "calibration_applicable": false,
+    "detectability_supported": false,
+    "heuristic_disclaimer": "Descriptive evidence completeness index ONLY (fraction of required criteria present and clear); explicitly NOT a statistical confidence percentage or terrain safety probability."
+  },
+  "coverage_summary": {
+    "imagery_available": true,
+    "valid_raster_fraction": 1.0,
+    "observed_area_m2": 253706.748,
+    "total_grid_area_m2": 253706.748,
+    "missing_cell_count": 0
+  },
+  "visibility_summary": {
+    "is_provisional_proxy": true,
+    "adaptive_dark_threshold_dn": 27.0,
+    "adaptive_contrast_threshold_std": 3.5,
+    "candidate_shadow_component_count": 213,
+    "observed_cells": 254016,
+    "clearly_observable_cells": 239368,
+    "clearly_observable_pct": 94.233,
+    "candidate_shadow_cells": 14610,
+    "candidate_shadow_pct": 5.752,
+    "low_contrast_cells": 38,
+    "low_contrast_pct": 0.015
+  },
+  "visibility_caveat": "Provisional image-based radiometric visibility proxy ONLY (dark pixels and low local contrast do NOT verify physical shadow geometry without solar incidence/azimuth & shadow truth).",
+  "detectability": {
+    "checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+    "profile_id": "regional_scan",
+    "benchmark_method": null,
+    "eval_fingerprint_sha256": null,
+    "source_gsd_m_per_px": 0.6,
+    "required_diameter_m": 0.3,
+    "nominal_pixel_extent": 0.5,
+    "provisional_5px_floor_m": 3.0,
+    "pixel_band": "subpixel_lt_1px",
+    "physical_band": "lt_1m",
+    "pixel_band_evidence": null,
+    "physical_band_evidence": null,
+    "empirical_recall": null,
+    "wilson_ci_95": [
+      null,
+      null
+    ],
+    "geometry_supported": false,
+    "empirical_recall_supported": false,
+    "detectability_supported": false,
+    "detector_g1_optimized": false,
+    "reasons": [
+      "UNSUPPORTED_RESOLUTION: Required 0.30 m obstacle spans only 0.50 px (< 1 px subpixel) at 0.60 m/px.",
+      "INSUFFICIENT_EVALUATION_SAMPLES: No Stage 02 validation detectability record for checkpoint 373073d0b4 + profile 'regional_scan'.",
+      "MODEL_VALIDATION_PENDING: Stage 02 Gate G1 has not passed (`scientifically_optimized=False`)."
+    ],
+    "explanation": "UNSUPPORTED_RESOLUTION: Required 0.30 m obstacle spans only 0.50 px (< 1 px subpixel) at 0.60 m/px. | INSUFFICIENT_EVALUATION_SAMPLES: No Stage 02 validation detectability record for checkpoint 373073d0b4 + profile 'regional_scan'. | MODEL_VALIDATION_PENDING: Stage 02 Gate G1 has not passed (`scientifically_optimized=False`)."
+  },
+  "confidence_intelligence": {
+    "confidence_raw": 0.659953,
+    "confidence_calibrated": null,
+    "applicable": false,
+    "calibration_method": null,
+    "calibration_dataset_fingerprint": null,
+    "applicability_status": "PROFILE_MISMATCH",
+    "warning": "CALIBRATION_NOT_APPLICABLE: Calibrator exists for 373073d0b41b, but NOT for profile/method 'regional_scan' (overlapping_tiled_native); retaining uncalibrated raw score.",
+    "probability_semantics": "Represents P(predicted instance matches annotated visible boulder at IoU >= 0.50); NOT hazard probability or terrain safety probability."
+  },
+  "measurement_state_counts": {
+    "CLEARLY_BELOW_THRESHOLD": 0,
+    "INTERSECTS_THRESHOLD_UNCERTAINTY": 0,
+    "CLEARLY_EXCEEDS_THRESHOLD": 237,
+    "UNRELIABLE_OR_UNAVAILABLE": 0
+  },
+  "terrain_uncertainty": {
+    "terrain_available": true,
+    "dem_native_gsd_m": 2.0,
+    "valid_slope_cells": 254016,
+    "valid_slope_fraction": 1.0,
+    "boulder_height_available": false
+  },
+  "compatibility": {
+    "mission_id": "scenario_b_small_rover",
+    "display_name": "Scenario B \u2014 Small-Obstacle Rover Screening (0.3 m Illustrative)",
+    "is_illustrative_profile": true,
+    "min_hazardous_diameter_m": 0.3,
+    "overall_status": "UNSUPPORTED",
+    "geometry_feasible": false,
+    "empirical_performance_supported": false,
+    "evidence_products_available": true,
+    "height_requirement_satisfied": true,
+    "area_by_status": {
+      "SUPPORTED": {
+        "cell_count": 0,
+        "area_m2": 0.0,
+        "pct_of_grid": 0.0
+      },
+      "LIMITED": {
+        "cell_count": 0,
+        "area_m2": 0.0,
+        "pct_of_grid": 0.0
+      },
+      "UNSUPPORTED": {
+        "cell_count": 254016,
+        "area_m2": 253706.748,
+        "pct_of_grid": 100.0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "cell_count": 0,
+        "area_m2": 0.0,
+        "pct_of_grid": 0.0
+      }
+    },
+    "reasons": [
+      "UNSUPPORTED_RESOLUTION: Required 0.30 m obstacle has nominal extent 0.5 px at GSD=0.6 m/px (below provisional 3.0 m floor).",
+      "MODEL_VALIDATION_PENDING: Gate G1 has not passed (`EXP-C` fallback active).",
+      "DETECTION_RECALL_INSUFFICIENT: Empirical recall=None (95% CI (None, None)) below target 0.90 or empty size band.",
+      "CALIBRATION_NOT_APPLICABLE: Calibrator exists for 373073d0b41b, but NOT for profile/method 'regional_scan' (overlapping_tiled_native); retaining uncalibrated raw score."
+    ],
+    "explanation": "Scenario B \u2014 Small-Obstacle Rover Screening (0.3 m Illustrative): status=UNSUPPORTED. UNSUPPORTED_RESOLUTION: Required 0.30 m obstacle has nominal extent 0.5 px at GSD=0.6 m/px (below provisional 3.0 m floor). | MODEL_VALIDATION_PENDING: Gate G1 has not passed (`EXP-C` fallback active). | DETECTION_RECALL_INSUFFICIENT: Empirical recall=None (95% CI (None, None)) below target 0.90 or empty size band. | CALIBRATION_NOT_APPLICABLE: Calibrator exists for 373073d0b41b, but NOT for profile/method 'regional_scan' (overlapping_tiled_native); retaining uncalibrated raw score."
+  },
+  "propagated_hazard_area_stats": {
+    "total_grid_area_m2": 253706.748,
+    "observed_area_m2": 253706.748,
+    "LOW_MAPPED_HAZARD": {
+      "cell_count": 0,
+      "area_m2": 0.0,
+      "pct_of_grid": 0.0,
+      "pct_of_observed": 0.0
+    },
+    "CAUTION": {
+      "cell_count": 0,
+      "area_m2": 0.0,
+      "pct_of_grid": 0.0,
+      "pct_of_observed": 0.0
+    },
+    "HIGH_MAPPED_HAZARD": {
+      "cell_count": 55334,
+      "area_m2": 55266.012,
+      "pct_of_grid": 21.783,
+      "pct_of_observed": 21.783
+    },
+    "UNKNOWN": {
+      "cell_count": 198682,
+      "area_m2": 198440.737,
+      "pct_of_grid": 78.217,
+      "pct_of_observed": 78.217
+    }
+  },
+  "unknown_reason_counts": {
+    "MODEL_VALIDATION_PENDING": 254016,
+    "UNSUPPORTED_RESOLUTION": 254016,
+    "SHADOW_SUSPECTED": 14610,
+    "LOW_LOCAL_CONTRAST": 38,
+    "HEIGHT_ESTIMATE_UNAVAILABLE": 254016,
+    "CALIBRATION_NOT_APPLICABLE": 254016,
+    "INSUFFICIENT_EVALUATION_SAMPLES": 254016
+  },
+  "landing_risk_probability": null,
+  "performance": {
+    "uncertainty_cache_hit": false,
+    "ai_inference_reexecuted": false,
+    "recalculation_runtime_ms": 38.27,
+    "total_runtime_ms": 50.853
+  },
+  "caveat": "Interval-based threshold sensitivity & evidence propagation ONLY; no statistical landing-risk probability or unvalidated safety guarantee."
+}

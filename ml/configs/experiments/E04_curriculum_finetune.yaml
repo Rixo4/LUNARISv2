@@ -1,0 +1,50 @@
+experiment_id: E04
+name: curriculum_finetune_yolo26s
+description: >
+  Two-stage curriculum (EXP-C): Stage 1 pretrain on approved mixed-provenance
+  cold-spot + manual tiles (EXP-B); Stage 2 fine-tune on manual-only tiles
+  (EXP-A) with reduced learning rate, evaluated on shared manual val/test.
+stage: curriculum
+requires_g0: true
+dataset_key: EXP-C
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+stage1_data_yaml: scientific_data/prepared/lunar_mixed_v1/data.yaml
+stage2_data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: nvidia_rtx_5070_or_colab_gpu
+training:
+  task: segment
+  model: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 60
+  patience: 15
+  batch: 4
+  optimizer: AdamW
+  lr0: 0.0002
+  lrf: 0.01
+  cos_lr: true
+  warmup_epochs: 1.0
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false
+curriculum_stages:
+  - stage_name: stage1_mixed_pretrain
+    dataset_key: EXP-B
+    data_yaml: scientific_data/prepared/lunar_mixed_v1/data.yaml
+    epochs: 60
+    patience: 15
+    lr0: 0.002
+  - stage_name: stage2_manual_finetune
+    dataset_key: EXP-A
+    data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+    epochs: 60
+    patience: 20
+    lr0: 0.0002
+    lrf: 0.01
+    cos_lr: true
+    warmup_epochs: 1.0

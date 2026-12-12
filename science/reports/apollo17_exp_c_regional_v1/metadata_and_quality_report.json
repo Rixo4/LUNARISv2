@@ -1,0 +1,189 @@
+{
+  "schema_version": "3.1.0",
+  "source_raster": {
+    "path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\imagery\\orthomosaic.tif",
+    "sha256": "0cb4a4ce8ad3fc9deda0bdcee0a672d711834d878737aed92e51bae711cddaf3",
+    "tier": "tier_a_geotiff",
+    "coordinate_system_mode": "lunar_georeferenced",
+    "width": 840,
+    "height": 840,
+    "gsd_x_m_per_px": 0.6,
+    "gsd_y_m_per_px": 0.6,
+    "bounds_projected_m": [
+      -4252458.000000199,
+      612000.0000000291,
+      -4251954.000000199,
+      612504.0000000291
+    ],
+    "crs": {
+      "crs_id": "IAU_2015:30100",
+      "body": "moon",
+      "radius_m": 1737400.0,
+      "projection": "equirectangular",
+      "standard_parallel_1_deg": 20.0,
+      "central_meridian_deg": 180.0,
+      "latitude_of_origin_deg": 0.0,
+      "scale_factor": 1.0,
+      "false_easting_m": 0.0,
+      "false_northing_m": 0.0,
+      "longitude_domain": "planetocentric_east_[-180,180)",
+      "wkt": "PROJCS[\"EQUIRECTANGULAR_MOON\",GEOGCS[\"GCS_MOON\",DATUM[\"D_MOON\",SPHEROID[\"MOON_localRadius\",1737400,0]],PRIMEM[\"Reference_Meridian\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Equirectangular\"],PARAMETER[\"standard_parallel_1\",20],PARAMETER[\"central_meridian\",180],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
+    },
+    "roundtrip_report": {
+      "max_pixel_error_px": 1.575805311002323e-09,
+      "mean_pixel_error_px": 4.724915647469819e-10,
+      "max_projected_error_m": 9.385703304198744e-10,
+      "max_surface_error_m": 9.644507414918735e-11,
+      "sample_count": 25,
+      "passed": true
+    },
+    "warnings": []
+  },
+  "stage02": {
+    "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+    "checkpoint_path": "C:/FILES/LUNARIS/runs/stage02b/EXP-C_yolo26s-seg_20261208T133624Z/stage2_manual/weights/best.pt",
+    "checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+    "profile_id": "regional_scan",
+    "method": "overlapping_tiled_native",
+    "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+    "scientifically_optimized": false,
+    "latency_ms": 4092.84,
+    "dedup_stats": {
+      "raw_count": 367,
+      "kept_count": 237,
+      "suppressed_count": 130,
+      "duplicate_rate": 0.3542
+    }
+  },
+  "registration": {
+    "alignment_reports": {
+      "dem": {
+        "reference_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\imagery\\orthomosaic.tif",
+        "target_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\terrain\\dem.tif",
+        "crs_equivalent": true,
+        "overlaps": true,
+        "origin_dx_m": -1.0970979928970337e-06,
+        "origin_dy_m": 1.5564728528261185e-07,
+        "origin_offset_m": 1.1080839694872165e-06,
+        "overlap_bounds_m": [
+          -4252458.000000199,
+          612000.0000001848,
+          -4251954.000001296,
+          612504.0000000291
+        ],
+        "overlap_width_m": 503.999998902902,
+        "overlap_height_m": 503.9999998443527,
+        "overlap_fraction_of_reference": 0.9999999975143943,
+        "gsd_ratio_x": 3.3333333333333335,
+        "gsd_ratio_y": 3.3333333333333335,
+        "aligned_within_tol": true,
+        "tolerance_m": 0.05
+      },
+      "coverage": {
+        "reference_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\imagery\\orthomosaic.tif",
+        "target_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\masks\\coverage.tif",
+        "crs_equivalent": true,
+        "overlaps": true,
+        "origin_dx_m": -1.0970979928970337e-06,
+        "origin_dy_m": 1.5564728528261185e-07,
+        "origin_offset_m": 1.1080839694872165e-06,
+        "overlap_bounds_m": [
+          -4252458.000000199,
+          612000.0000001848,
+          -4251954.000001296,
+          612504.0000000291
+        ],
+        "overlap_width_m": 503.999998902902,
+        "overlap_height_m": 503.9999998443527,
+        "overlap_fraction_of_reference": 0.9999999975143943,
+        "gsd_ratio_x": 3.3333333333333335,
+        "gsd_ratio_y": 3.3333333333333335,
+        "aligned_within_tol": true,
+        "tolerance_m": 0.05
+      },
+      "slope_browse": {
+        "reference_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\imagery\\orthomosaic.tif",
+        "target_path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\terrain\\slope.tif",
+        "crs_equivalent": true,
+        "overlaps": true,
+        "origin_dx_m": -1.0970979928970337e-06,
+        "origin_dy_m": 1.5564728528261185e-07,
+        "origin_offset_m": 1.1080839694872165e-06,
+        "overlap_bounds_m": [
+          -4252458.000000199,
+          612000.0000001848,
+          -4251954.000001296,
+          612504.0000000291
+        ],
+        "overlap_width_m": 503.999998902902,
+        "overlap_height_m": 503.9999998443527,
+        "overlap_fraction_of_reference": 0.9999999975143943,
+        "gsd_ratio_x": 3.3333333333333335,
+        "gsd_ratio_y": 3.3333333333333335,
+        "aligned_within_tol": true,
+        "tolerance_m": 0.05
+      }
+    },
+    "slope_source_note": "Derived mathematically from native 2.00 m/px DEM elevation gradients (NAC_DTM_APOLLO17_2M); NOT read from 3-band RGB slope.tif browse image.",
+    "terrain_supports_boulder_height": false,
+    "upsampling_adds_terrain_resolution": false,
+    "notes": [
+      "slope.tif verified as 3-band RGB browse visualization (`color_slope_visualization`); NOT used as numeric slope degrees.",
+      "Numeric terrain slope computed analytically from 2.00 m/px float32 DEM (resampling onto 0.6 m grid does NOT create sub-2 m terrain detail or support individual boulder height)."
+    ]
+  },
+  "summary": {
+    "source_image": "orthomosaic.tif",
+    "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+    "profile_id": "regional_scan",
+    "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+    "total_detections": 237,
+    "below_5px_provisional_floor_count": 37,
+    "boundary_clipped_count": 1,
+    "geometry_repaired_count": 0,
+    "survey_area_m2": 253706.748,
+    "density_per_100m2": 0.093415,
+    "equivalent_diameter_m_stats": {
+      "count": 237,
+      "min": 1.5868,
+      "median": 3.7368,
+      "mean": 4.2252,
+      "p90": 6.7663,
+      "max": 13.4645
+    },
+    "feret_max_m_stats": {
+      "count": 237,
+      "min": 2.1616,
+      "median": 5.0881,
+      "mean": 5.4699,
+      "p90": 8.5234,
+      "max": 17.7244
+    },
+    "confidence_raw_stats": {
+      "count": 237,
+      "min": 0.2506,
+      "median": 0.3906,
+      "mean": 0.4037,
+      "p90": 0.53,
+      "max": 0.66
+    },
+    "dem_elevation_m_stats": {
+      "count": 237,
+      "min": -2650.1674,
+      "median": -2625.8281,
+      "mean": -2626.5712,
+      "p90": -2621.7903,
+      "max": -2619.3309
+    },
+    "dem_slope_deg_stats": {
+      "count": 237,
+      "min": 0.2798,
+      "median": 2.8367,
+      "mean": 3.8828,
+      "p90": 9.0686,
+      "max": 17.8489
+    },
+    "height_m_populated_count": 0,
+    "runtime_sec": 7.2571
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "primary": {
+    "record": "https://zenodo.org/records/14250874",
+    "archive": "bouldering_dataset_2024_YOLO_and_detectron2_format.zip",
+    "publisher_md5": "9bca6f6ab69a5090b7b5081189191703",
+    "listed_size": "601.4 MB",
+    "listed_all_body_images": 4976,
+    "lunar_images": 4678,
+    "lunar_clean_images": 4677,
+    "lunar_quarantined_images": 1,
+    "license": "CC-BY-4.0",
+    "license_verified": true
+  },
+  "raw": {
+    "record": "https://zenodo.org/records/14250970",
+    "archive": "raw_data.zip",
+    "publisher_md5": "d61c070d875fcb1aecb638e45ea49a3d",
+    "listed_size": "16.4 GB",
+    "license": "CC-BY-4.0",
+    "note": "42 cold-spot sources partly model-generated; 16 moon sources manual QGIS; 4 mars; 3 earth."
+  },
+  "baseline": {
+    "record": "https://zenodo.org/records/8171052",
+    "license": "CC-BY-4.0",
+    "note": "Research comparator; overlaps 2024 data."
+  },
+  "demo": {
+    "record": "https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO17_2M",
+    "center_lat": 20.12,
+    "center_lon": 30.71,
+    "lat_range": [
+      19.47,
+      20.77
+    ],
+    "lon_range": [
+      30.29,
+      31.14
+    ],
+    "orthomosaic_m_per_px": 0.6,
+    "dtm_m_per_post": 2,
+    "overlaps_training_sources": false,
+    "crop_status": "acquired_and_validated_504m_crop",
+    "crop_dir": "scientific_data/sample_regions/apollo17"
+  },
+  "global_context": {
+    "record": "https://zenodo.org/records/15520275",
+    "note": "Aggregate context, not independent ground truth"
+  }
+}

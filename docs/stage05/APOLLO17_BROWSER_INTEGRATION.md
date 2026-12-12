@@ -1,0 +1,22 @@
+# LUNARIS V3.1 — Apollo 17 Offline Browser Integration Report
+
+## Demonstration Environment Verified End-to-End
+- **Backend Startup:** `scripts/start_offline_demo.ps1 -Background` -> `scripts/check_services.ps1 -WaitSeconds 30` serving checksummed SQLite workspace `backend/runtime_data/offline_demo/lunaris_core.sqlite3` (`an_ffd7262a1508`, revision `rev_0000_ai_baseline`, `237` cached `EXP-C` boulder candidates, `COMPLETED_WITH_LIMITATIONS`).
+- **Frontend Startup:** `npm run start -- -p 3000` inside `frontend/` (`lunaris-command-frontend@3.1.0`, offline build, zero internet access).
+- **Automated Verification Run (`frontend/tests/e2e_browser_verify.mjs`):** `13/13` checks passed (`0` console errors, `0` failed HTTP responses, `0` external network requests).
+
+## Verified User Workflows & Visual Inspection Outcomes
+All `7` Playwright screenshots captured cleanly in Chrome (`1440x900`) and were visually inspected:
+1. **Entry Screen (`01_entry_dark.png`):** Displays `API READY`, `G1: NOT_PASSED (EXP-C Provisional)`, `G2: PENDING`, authentic `apollo17-preview.png` NAC orthomosaic preview, and one-click launch into Apollo 17 demonstration.
+2. **3D Spherical Moon Discovery Mode (`02_workspace_globe_discovery.png`):** CesiumJS WebGL canvas initialized on `IAU_2015:30100` (`R = 1,737,400 m`), rendering Apollo 17 orthomosaic + red hazard overlay + flat boulder outlines at `20.19078 deg N, 30.77166 deg E, Alt 2,600 m` with non-overlapping top-right camera controls.
+3. **3D Exploration Mode (`03_workspace_globe_exploration.png`):** Toggles cleanly without re-running AI inference and shows explicit offline global imagery notice (`Global Moon WAC/LRO imagery token not configured offline`).
+4. **2D Regional Inspection & Boulder Inspector (`04_workspace_2d_boulder_selected.png`):** Displays pixel-aligned `840x840 px (0.60 m/px)` raster imagery, `100 m IAU_2015:30100` metric scale bar, simplified boulder polygons matching craters/boulders pixel-for-pixel, and `orthomosaic_b0001` physical telemetry (`Equiv. Circular Diameter 8.27 m`, `Max Feret Diameter 10.21 m`, `Horizontal Area 53.76 m^2`, `Vertical Height Unavailable (solar geometry missing)`).
+5. **Terrain Slope Layer & Dynamic Hazard Recalculation (`05_hazards_recalculated.png`):** Progressive preview + `lunaris-local-pyramid-v1` tile compositing renders Terrain Slope gradient cleanly at `65%` opacity; updating Diameter Caution Cutoff to `2.3 m` advances `Version h2 -> h3` (`229.6 ms` backend cache hit) while preserving `0% LOW_MAPPED_HAZARD` under G1 safeguards.
+6. **Point Cell Inspection & Mission Compatibility (`06_mission_compatibility.png`):** Clicking off-boulder terrain inspects exact backend raster cell `[94, 91]`; switching to `Mission -> Rover (0.5m)` returns backend `UNSUPPORTED` verdict (`nominal extent 0.8 px` / below `3.0 m` provisional detectability floor).
+7. **Accessible Light Theme & Provenance Matrix (`07_workspace_light_theme.png`):** Toggles `data-theme="light"` with high-contrast semantic badges (`--status-green-text`, `--status-amber-text`), unwraps module capability entries cleanly (`Geospatial Registration AVAILABLE`, `Ai Perception / Physical Measurements / Dynamic Hazards / Uncertainty Intelligence AVAILABLE WITH LIMITATIONS`), and preserves all `G1 NOT_PASSED` / `G2 NOT_PASSED` provenance banners.
+
+## Issues Discovered & Fixed During Live E2E Testing
+1. **CesiumJS + Next Webpack Chunk Mangle Error:** Resolved by serving prebuilt `/cesium/Cesium.js` + `/cesium/Widgets/widgets.css` via `ensureCesiumLoaded()` outside webpack chunk bundling.
+2. **Offline Demo SQLite Path Mismatch:** Fixed `scripts/prepare_offline_demo.py` and `scripts/start_offline_demo.ps1` to both point at `backend/runtime_data/offline_demo/lunaris_core.sqlite3` (re-verified via full Stage 04 `20/20` backend regression suite).
+3. **`/boulders/spatial` GeoJSON Parsing:** Updated `frontend/types/lunaris.ts` + `workspace/page.tsx` to read top-level `FeatureCollection.features` and added `resolveFeaturePixelGeometry(...)` fallback in `Regional2DCanvas.tsx` + centroid fallback in `LunarCesiumViewer.tsx`.
+4. **Progressive 2D Tile & Light Theme Contrast:** Added cached preview backdrop draw underneath tile pyramids, shifted top-left viewport HUD badges to `top-14 left-3` to clear top-right camera tools, unwrapped `capabilities.entries` in `ProvenanceAndEvidenceCard.tsx`, added `app/icon.svg`, and added high-contrast light-theme status CSS variables.

@@ -1,0 +1,1662 @@
+{
+  "generated_utc": "2026-12-03T11:48:54.294379+00:00",
+  "total_correction_tiles": 59,
+  "val_correction_tiles": 36,
+  "test_correction_tiles": 23,
+  "original_source_files_modified": false,
+  "auto_approved_count": 0,
+  "tiles": [
+    {
+      "tile_id": "M1116885123_1162_image.png",
+      "image": "boulder2024/train/images/M1116885123_1162_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 93,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 30.0,
+        "sub_5px_polygons": 12
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_1163_image.png",
+      "image": "boulder2024/train/images/M1116885123_1163_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 143,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 28.0,
+        "sub_5px_polygons": 15
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_1264_image.png",
+      "image": "boulder2024/train/images/M1116885123_1264_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 96,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 31.0,
+        "sub_5px_polygons": 13
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_1265_image.png",
+      "image": "boulder2024/test/images/M1116885123_1265_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 71,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 18.0,
+        "sub_5px_polygons": 4
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_1668_image.png",
+      "image": "boulder2024/train/images/M1116885123_1668_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 27,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 9.0,
+        "sub_5px_polygons": 7
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_2182_image.png",
+      "image": "boulder2024/train/images/M1116885123_2182_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 111,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 30.0,
+        "sub_5px_polygons": 23
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_2183_image.png",
+      "image": "boulder2024/validation/images/M1116885123_2183_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 113,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 23.0,
+        "sub_5px_polygons": 8
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1116885123_2285_image.png",
+      "image": "boulder2024/train/images/M1116885123_2285_image.png",
+      "source_id": "M1116885123",
+      "region_group": "moon_crater0031",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.5559,
+        "lroc_edr_resolution_m_per_px": 1.5286,
+        "lroc_incidence_angle_deg": 52.32,
+        "polygon_count": 83,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 19.0,
+        "sub_5px_polygons": 11
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=1.5559 m/px, min_px=4.0, sub_5px=11); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0177_image.png",
+      "image": "boulder2024/train/images/M104827900_0177_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 104,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 16.0,
+        "sub_5px_polygons": 13
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0178_image.png",
+      "image": "boulder2024/test/images/M104827900_0178_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 85,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 12.0,
+        "sub_5px_polygons": 13
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0290_image.png",
+      "image": "boulder2024/train/images/M104827900_0290_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 54,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 17.0,
+        "sub_5px_polygons": 9
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0291_image.png",
+      "image": "boulder2024/train/images/M104827900_0291_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 110,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 28.0,
+        "sub_5px_polygons": 14
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0297_image.png",
+      "image": "boulder2024/train/images/M104827900_0297_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 47,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 13.0,
+        "sub_5px_polygons": 10
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0405_image.png",
+      "image": "boulder2024/validation/images/M104827900_0405_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 114,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 23.0,
+        "sub_5px_polygons": 11
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0410_image.png",
+      "image": "boulder2024/train/images/M104827900_0410_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 108,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 30.0,
+        "sub_5px_polygons": 13
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0520_image.png",
+      "image": "boulder2024/train/images/M104827900_0520_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 139,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 22.0,
+        "sub_5px_polygons": 12
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.7438 m/px, min_px=4.0, sub_5px=12); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0637_image.png",
+      "image": "boulder2024/train/images/M104827900_0637_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 221,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 51.0,
+        "sub_5px_polygons": 12
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0755_image.png",
+      "image": "boulder2024/train/images/M104827900_0755_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered. Pixel measurement questionable",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 168,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 37.0,
+        "sub_5px_polygons": 8
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.7438 m/px, min_px=4.0, sub_5px=8)",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0978_image.png",
+      "image": "boulder2024/validation/images/M104827900_0978_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 19,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 10.0,
+        "sub_5px_polygons": 6
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0980_image.png",
+      "image": "boulder2024/validation/images/M104827900_0980_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 44,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 9.0,
+        "sub_5px_polygons": 6
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M104827900_0983_image.png",
+      "image": "boulder2024/train/images/M104827900_0983_image.png",
+      "source_id": "M104827900",
+      "region_group": "moon_crater0488",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7438,
+        "lroc_edr_resolution_m_per_px": 0.7778,
+        "lroc_incidence_angle_deg": 53.41,
+        "polygon_count": 49,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 9.0,
+        "sub_5px_polygons": 10
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1679_image.png",
+      "image": "boulder2024/train/images/M186654867_1679_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 1,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 8.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 8.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1682_image.png",
+      "image": "boulder2024/train/images/M186654867_1682_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 3,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 11.0,
+        "median_bbox_px": 12.0,
+        "max_bbox_px": 13.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1683_image.png",
+      "image": "boulder2024/train/images/M186654867_1683_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 2,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 24.0,
+        "median_bbox_px": 28.0,
+        "max_bbox_px": 28.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1689_image.png",
+      "image": "boulder2024/validation/images/M186654867_1689_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 60,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 48.0,
+        "sub_5px_polygons": 5
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1690_image.png",
+      "image": "boulder2024/train/images/M186654867_1690_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 23,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 14.0,
+        "sub_5px_polygons": 4
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.621 m/px, min_px=4.0, sub_5px=4); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1691_image.png",
+      "image": "boulder2024/train/images/M186654867_1691_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 10,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 14.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.621 m/px, min_px=5.0, sub_5px=0); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1692_image.png",
+      "image": "boulder2024/test/images/M186654867_1692_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 6,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 10.0,
+        "max_bbox_px": 15.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.621 m/px, min_px=5.0, sub_5px=0); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1693_image.png",
+      "image": "boulder2024/train/images/M186654867_1693_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 2,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 6.0,
+        "median_bbox_px": 11.0,
+        "max_bbox_px": 11.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1694_image.png",
+      "image": "boulder2024/train/images/M186654867_1694_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 2,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 8.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 8.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1695_image.png",
+      "image": "boulder2024/train/images/M186654867_1695_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 4,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 10.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.621 m/px, min_px=4.0, sub_5px=1); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1696_image.png",
+      "image": "boulder2024/train/images/M186654867_1696_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 6,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 10.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.621 m/px, min_px=4.0, sub_5px=1); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1698_image.png",
+      "image": "boulder2024/train/images/M186654867_1698_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 7,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 26.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1699_image.png",
+      "image": "boulder2024/train/images/M186654867_1699_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 143,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 18.0,
+        "sub_5px_polygons": 23
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1700_image.png",
+      "image": "boulder2024/validation/images/M186654867_1700_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 71,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 43.0,
+        "sub_5px_polygons": 3
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M186654867_1701_image.png",
+      "image": "boulder2024/validation/images/M186654867_1701_image.png",
+      "source_id": "M186654867",
+      "region_group": "moon_crater0559",
+      "proposed_split": "val",
+      "held_out_test": false,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.621,
+        "lroc_edr_resolution_m_per_px": 0.6351,
+        "lroc_incidence_angle_deg": 54.72,
+        "polygon_count": 275,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 47.5,
+        "sub_5px_polygons": 7
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1656_image.png",
+      "image": "boulder2024/validation/images/M190294287_1656_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 4,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 8.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1658_image.png",
+      "image": "boulder2024/train/images/M190294287_1658_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 5,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 8.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1659_image.png",
+      "image": "boulder2024/train/images/M190294287_1659_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 3,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 7.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1660_image.png",
+      "image": "boulder2024/train/images/M190294287_1660_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 10,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 6.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 13.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1661_image.png",
+      "image": "boulder2024/train/images/M190294287_1661_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 5,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 9.0,
+        "max_bbox_px": 9.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1665_image.png",
+      "image": "boulder2024/test/images/M190294287_1665_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 9,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 13.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1667_image.png",
+      "image": "boulder2024/train/images/M190294287_1667_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 56,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 38.0,
+        "sub_5px_polygons": 4
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1668_image.png",
+      "image": "boulder2024/train/images/M190294287_1668_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 36,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 14.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1671_image.png",
+      "image": "boulder2024/train/images/M190294287_1671_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 27,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 29.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M190294287_1673_image.png",
+      "image": "boulder2024/validation/images/M190294287_1673_image.png",
+      "source_id": "M190294287",
+      "region_group": "moon_crater0335",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 1.0198,
+        "lroc_edr_resolution_m_per_px": 0.973,
+        "lroc_incidence_angle_deg": 40.63,
+        "polygon_count": 127,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 25.0,
+        "sub_5px_polygons": 3
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=1.0198 m/px, min_px=4.0, sub_5px=3)",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1403_image.png",
+      "image": "boulder2024/train/images/M1113133069_1403_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 2,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 8.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1409_image.png",
+      "image": "boulder2024/train/images/M1113133069_1409_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": true,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": true
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 158,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 17.0,
+        "sub_5px_polygons": 30
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections; Reviewer flagged questionable pixel/boundary measurements (GSD=0.7284 m/px, min_px=4.0, sub_5px=30); Reviewer flagged incomplete tile coverage",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction; Verify polygon boundaries against native LROC NAC scale and adjust or remove spurious polygons; Verify mapped-area boundary; mark unresolved or rejected if tile falls outside complete mapping",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1411_image.png",
+      "image": "boulder2024/train/images/M1113133069_1411_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 71,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 28.0,
+        "sub_5px_polygons": 22
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1414_image.png",
+      "image": "boulder2024/train/images/M1113133069_1414_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 203,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 18.0,
+        "sub_5px_polygons": 51
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1417_image.png",
+      "image": "boulder2024/validation/images/M1113133069_1417_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 256,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 27.0,
+        "sub_5px_polygons": 55
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "M1113133069_1418_image.png",
+      "image": "boulder2024/validation/images/M1113133069_1418_image.png",
+      "source_id": "M1113133069",
+      "region_group": "moon_crater0472",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.7284,
+        "lroc_edr_resolution_m_per_px": 0.7548,
+        "lroc_incidence_angle_deg": 60.8,
+        "polygon_count": 257,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 5.0,
+        "max_bbox_px": 19.0,
+        "sub_5px_polygons": 72
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0917_image.png",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0917_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 9,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 6.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 9.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0924_image.png",
+      "image": "boulder2024/test/images/NAC_DTM_FRESH3_M143954642_60CM_0924_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 53,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 17.0,
+        "sub_5px_polygons": 6
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0927_image.png",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0927_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 40,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 22.0,
+        "sub_5px_polygons": 1
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0928_image.png",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0928_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 53,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 6.0,
+        "max_bbox_px": 13.0,
+        "sub_5px_polygons": 3
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0932_image.png",
+      "image": "boulder2024/validation/images/NAC_DTM_FRESH3_M143954642_60CM_0932_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 188,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 7.0,
+        "max_bbox_px": 32.5,
+        "sub_5px_polygons": 4
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0935_image.png",
+      "image": "boulder2024/test/images/NAC_DTM_FRESH3_M143954642_60CM_0935_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 53,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 5.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 37.0,
+        "sub_5px_polygons": 0
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    },
+    {
+      "tile_id": "NAC_DTM_FRESH3_M143954642_60CM_0936_image.png",
+      "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0936_image.png",
+      "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+      "region_group": "moon_fresh3",
+      "proposed_split": "test",
+      "held_out_test": true,
+      "existing_comments": "all crators not covered",
+      "quality_flags": {
+        "incomplete_coverage": false,
+        "suspected_missing_boulders": true,
+        "questionable_annotations": false
+      },
+      "metadata_and_geometry": {
+        "projected_tile_gsd_m_per_px": 0.6,
+        "lroc_edr_resolution_m_per_px": 0.6,
+        "lroc_incidence_angle_deg": 0.0,
+        "polygon_count": 163,
+        "invalid_polygon_count": 0,
+        "min_bbox_px": 4.0,
+        "median_bbox_px": 8.0,
+        "max_bbox_px": 29.0,
+        "sub_5px_polygons": 7
+      },
+      "exact_problem": "Reviewer flagged suspected missing boulder/crater-rim detections",
+      "suggested_correction_action": "Inspect unannotated boulder/ejecta regions and add missing polygons via versioned correction",
+      "correction_status": "pending_human_correction_and_rereview"
+    }
+  ]
+}

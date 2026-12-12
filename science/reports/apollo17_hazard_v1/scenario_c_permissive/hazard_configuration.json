@@ -1,0 +1,59 @@
+{
+  "threshold_config": {
+    "version": "v3.1-scenario-c-permissive",
+    "scenario_name": "Scenario C \u2014 Permissive thresholds",
+    "mode": "terrain_inclusive",
+    "is_illustrative_default": true,
+    "diameter_low_upper_m": 3.0,
+    "diameter_high_above_m": 6.0,
+    "diameter_metric": "feret_max_m",
+    "density_low_upper_per_100m2": 4.0,
+    "density_high_above_per_100m2": 8.0,
+    "slope_low_upper_deg": 8.0,
+    "slope_high_above_deg": 15.0,
+    "clearance_min_low_m": null,
+    "clearance_hard_high_m": null,
+    "obstacle_buffer_m": 0.0,
+    "window_width_m": 10.0,
+    "window_height_m": 10.0,
+    "cell_size_m": 1.0,
+    "min_valid_coverage_fraction": 0.8,
+    "min_boulder_diameter_m": null,
+    "min_confidence": null,
+    "include_below_detectability_floor": true,
+    "mission_critical_diameter_m": 3.0,
+    "min_detectable_px": 5.0,
+    "require_g1_validated_detector": true,
+    "near_threshold_use_uncertainty": true,
+    "notes": [
+      "Illustrative simulation thresholds from LUNARIS V3.1 TECHNICAL_LOCK.md; NOT NASA or vehicle standards.",
+      "Boundary values equal to low_upper or high_above belong to CAUTION."
+    ]
+  },
+  "threshold_config_hash": "41c70c0ff7771e09",
+  "evidence_cache_key": "f5b18bd18493bf7c8b6eb963",
+  "detection_revision": "623f6c216ad9dc50",
+  "class_codes": {
+    "LOW_MAPPED_HAZARD": 0,
+    "CAUTION": 1,
+    "HIGH_MAPPED_HAZARD": 2,
+    "UNKNOWN": 3
+  },
+  "reason_flag_bits": {
+    "BOULDER_DIAMETER_EXCEEDED": 1,
+    "BOULDER_DENSITY_EXCEEDED": 2,
+    "TERRAIN_SLOPE_EXCEEDED": 4,
+    "CLEARANCE_VIOLATED": 8,
+    "BOULDER_DIAMETER_CAUTION": 16,
+    "BOULDER_DENSITY_CAUTION": 32,
+    "TERRAIN_SLOPE_CAUTION": 64,
+    "CLEARANCE_CAUTION": 128,
+    "MEASUREMENT_NEAR_THRESHOLD": 256,
+    "INSUFFICIENT_COVERAGE": 512,
+    "OUTSIDE_OBSERVED_AREA": 1024,
+    "DETECTABILITY_UNSUPPORTED": 2048,
+    "TERRAIN_DATA_UNAVAILABLE": 4096,
+    "NO_MAPPED_BOULDERS_IN_WINDOW": 8192,
+    "FORBIDDEN_GEOMETRY_OVERLAP": 16384
+  }
+}

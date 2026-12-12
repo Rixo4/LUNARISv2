@@ -1,0 +1,33 @@
+{
+  "stage": "06",
+  "name": "Advanced Landing & Mission Intelligence",
+  "status": "NOT_STARTED_READY_FOR_DEVELOPMENT",
+  "upstream_engineering_dependencies": {
+    "stage01_data_engineering": "COMPLETE_AND_VERIFIED",
+    "stage02_ai_perception": "FUNCTIONALLY_COMPLETE_G1_NOT_PASSED",
+    "stage03_science_engine": "STAGE03A_TO_03G_INTEGRATED",
+    "stage04_backend_api": "COMPLETE_FOR_LOCAL_OFFLINE",
+    "stage05_frontend_command": "COMPLETE_FOR_LOCAL_OFFLINE"
+  },
+  "scientific_gates_current": {
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "g3_passed": false,
+    "g4_passed": false
+  },
+  "reusable_contracts": {
+    "openapi_spec": "docs/stage04/openapi.json",
+    "typescript_types": "docs/stage04/types.ts",
+    "science_engine": "science/integration/engine.py",
+    "frontend_viewer_components": [
+      "frontend/components/viewer/LunarGlobeViewer.tsx",
+      "frontend/components/viewer/Regional2DCanvas.tsx",
+      "frontend/components/viewer/LunarTerrain3DViewer.tsx"
+    ]
+  },
+  "blockers_to_avoid": [
+    "Do not infer individual boulder heights where height_m is null",
+    "Do not merge P(H) and P(U) into an unverified composite safety percentage",
+    "Do not treat DEM 2.0 m/px slope as 0.6 m/px roughness proof"
+  ]
+}

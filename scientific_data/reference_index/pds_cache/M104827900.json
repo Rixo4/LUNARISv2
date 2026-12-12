@@ -1,0 +1,121 @@
+{
+  "obs_id": "M104827900",
+  "product_name": "M104827900LC.IMG",
+  "product_type": "CDRNAC4",
+  "external_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M104827900LC",
+  "label_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/DATA/COM/2009225/NAC/M104827900LC.xml",
+  "browse_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/EXTRAS/BROWSE/2009225/M104827900LC_pyr.tif",
+  "observation_time": "2009-08-13T18:37:26.638Z",
+  "center_lon_deg": -47.6545,
+  "center_lat_deg": -26.53,
+  "bounds_lonlat_deg": [
+    -47.73,
+    -27.23,
+    -47.58,
+    -25.83
+  ],
+  "footprint_polygon": [
+    [
+      -47.58,
+      -25.83
+    ],
+    [
+      -47.59,
+      -27.23
+    ],
+    [
+      -47.73,
+      -27.23
+    ],
+    [
+      -47.72,
+      -25.83
+    ],
+    [
+      -47.58,
+      -25.83
+    ]
+  ],
+  "map_resolution_m": 0.778,
+  "variants": [
+    {
+      "product_name": "M104827900LC.IMG",
+      "product_type": "CDRNAC4",
+      "external_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M104827900LC",
+      "label_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/DATA/COM/2009225/NAC/M104827900LC.xml",
+      "browse_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/EXTRAS/BROWSE/2009225/M104827900LC_pyr.tif",
+      "observation_time": "2009-08-13T18:37:26.638Z",
+      "center_lon_deg": -47.6545,
+      "center_lat_deg": -26.53,
+      "bounds_lonlat_deg": [
+        -47.73,
+        -27.23,
+        -47.58,
+        -25.83
+      ],
+      "footprint_polygon": [
+        [
+          -47.58,
+          -25.83
+        ],
+        [
+          -47.59,
+          -27.23
+        ],
+        [
+          -47.73,
+          -27.23
+        ],
+        [
+          -47.72,
+          -25.83
+        ],
+        [
+          -47.58,
+          -25.83
+        ]
+      ],
+      "map_resolution_m": 0.778
+    },
+    {
+      "product_name": "M104827900RC.IMG",
+      "product_type": "CDRNAC4",
+      "external_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M104827900RC",
+      "label_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/DATA/COM/2009225/NAC/M104827900RC.xml",
+      "browse_url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-3-CDR-V1.0/LROLRC_1001/EXTRAS/BROWSE/2009225/M104827900RC_pyr.tif",
+      "observation_time": "2009-08-13T18:37:26.638Z",
+      "center_lon_deg": -47.5145,
+      "center_lat_deg": -26.53,
+      "bounds_lonlat_deg": [
+        -47.59,
+        -27.23,
+        -47.44,
+        -25.83
+      ],
+      "footprint_polygon": [
+        [
+          -47.44,
+          -25.83
+        ],
+        [
+          -47.45,
+          -27.23
+        ],
+        [
+          -47.59,
+          -27.23
+        ],
+        [
+          -47.58,
+          -25.83
+        ],
+        [
+          -47.44,
+          -25.83
+        ]
+      ],
+      "map_resolution_m": 0.777
+    }
+  ],
+  "source": "NASA PDS ODE (CDRNAC4)"
+}

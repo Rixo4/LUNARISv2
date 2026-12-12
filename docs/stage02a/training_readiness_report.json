@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-12-08T14:18:45.679609+00:00",
+  "stage": "02A",
+  "status": "READY_FOR_STAGE_02B",
+  "ready_for_stage_02b": true,
+  "training_executed": false,
+  "requirements": {
+    "1_genuine_g0_pass": {
+      "mandatory": true,
+      "passed": true,
+      "details": "recalculated_status=G0_PASSED, failed_checks=[]"
+    },
+    "2_approved_dataset_manifests": {
+      "mandatory": true,
+      "passed": true,
+      "details": "prepared_datasets_present=True"
+    },
+    "3_shared_evaluation_identity": {
+      "mandatory": true,
+      "passed": true,
+      "details": "shared_evaluation_approved=True, fingerprint_exists=True"
+    },
+    "4_provenance_validation": {
+      "mandatory": true,
+      "passed": true,
+      "details": "All 98/98 evaluation tiles approved, all 4 prepared datasets verified, and evaluation fingerprint matches."
+    },
+    "5_geographic_leakage_validation": {
+      "mandatory": true,
+      "passed": true,
+      "details": "leakage_free=True, cross_split_leaks=0"
+    },
+    "6_file_integrity": {
+      "mandatory": true,
+      "passed": true,
+      "details": "status=PASSED, prepared_dir_exists=True"
+    },
+    "7_yolo_segmentation_label_validation": {
+      "mandatory": true,
+      "passed": true,
+      "details": "status=PASSED, files_checked=10103"
+    },
+    "8_environment_reproducibility": {
+      "mandatory": true,
+      "passed": true,
+      "details": "env_report_exists=True, cuda_available=True"
+    },
+    "9_required_automated_tests": {
+      "mandatory": true,
+      "passed": true,
+      "details": "test_results_exists=True, passed=47, failed=0"
+    },
+    "10_experiment_configuration_validation": {
+      "mandatory": true,
+      "passed": true,
+      "details": "issues=[]"
+    }
+  },
+  "blockers": []
+}

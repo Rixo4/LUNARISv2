@@ -1,0 +1,138 @@
+{
+  "provenance_categories": [
+    "published_manual",
+    "independently_reviewed_manual",
+    "model_assisted",
+    "unknown_or_unresolved",
+    "quarantined"
+  ],
+  "provenance_note": "Cold-spot sources (Zenodo 14250970 coldspots/) contain a mix of manual and DL-predicted polygons; source-level provenance is recorded as model_assisted without fabricating instance-level provenance.",
+  "lunar_tile_provenance_counts": {
+    "independently_reviewed_manual": 77,
+    "published_manual": 553,
+    "model_assisted": 4008,
+    "quarantined": 40
+  },
+  "by_split_provenance_counts": {
+    "train": {
+      "published_manual": 553,
+      "model_assisted": 4008,
+      "quarantined": 16,
+      "independently_reviewed_manual": 3
+    },
+    "val": {
+      "independently_reviewed_manual": 35,
+      "quarantined": 9
+    },
+    "test": {
+      "quarantined": 15,
+      "independently_reviewed_manual": 39
+    }
+  },
+  "shared_evaluation": {
+    "val_groups": [
+      "moon_crater0031",
+      "moon_crater0488",
+      "moon_crater0559"
+    ],
+    "test_groups": [
+      "moon_crater0335",
+      "moon_crater0472",
+      "moon_fresh3"
+    ],
+    "val_clean_tiles": 35,
+    "test_clean_tiles": 39,
+    "val_independently_reviewed_tiles": 35,
+    "test_independently_reviewed_tiles": 39,
+    "approved_for_evaluation": true
+  },
+  "experiments": {
+    "EXP-A": {
+      "name": "lunar_manual_v1",
+      "description": "Manual-only training imagery (7 disjoint manual groups) evaluated on shared val/test.",
+      "train_groups": [
+        "moon_censorinus",
+        "moon_crater0247",
+        "moon_crater0354",
+        "moon_crater0394",
+        "moon_crater2000",
+        "moon_crater2001",
+        "moon_fresh14"
+      ],
+      "candidate_tile_counts": {
+        "val": 35,
+        "train": 553,
+        "test": 39
+      },
+      "approved_for_training": true
+    },
+    "EXP-B": {
+      "name": "lunar_mixed_v1",
+      "description": "Manual training imagery plus approved mixed-provenance cold-spot imagery on shared val/test.",
+      "train_groups": [
+        "moon_censorinus",
+        "moon_cpcrater1358",
+        "moon_cpcrater1578",
+        "moon_cpcrater1607",
+        "moon_cpcrater1609",
+        "moon_cpcrater1610",
+        "moon_cpcrater1616",
+        "moon_cpcrater1623",
+        "moon_cpcrater1643",
+        "moon_cpcrater1646",
+        "moon_cpcrater1648",
+        "moon_cpcrater1663",
+        "moon_cpcrater1669",
+        "moon_cpcrater1678",
+        "moon_cpcrater1701",
+        "moon_cpcrater1704",
+        "moon_cpcrater1707",
+        "moon_cpcrater1712",
+        "moon_cpcrater1719",
+        "moon_cpcrater1720",
+        "moon_cpcrater1722",
+        "moon_cpcrater1723",
+        "moon_cpcrater1759",
+        "moon_cpcrater1781",
+        "moon_cpcrater1784",
+        "moon_cpcrater1796",
+        "moon_cpcrater1873",
+        "moon_cpcrater1880",
+        "moon_cpcrater1896",
+        "moon_cpcrater1907",
+        "moon_cpcrater1912",
+        "moon_cpcrater1927",
+        "moon_cpcrater1934",
+        "moon_cpcrater1940",
+        "moon_cpcrater1989",
+        "moon_cpcrater2004",
+        "moon_cpcrater2055",
+        "moon_cpcrater2056",
+        "moon_cpcrater2096",
+        "moon_cpcrater2134",
+        "moon_cpcrater2137",
+        "moon_cpcrater2232",
+        "moon_cpcrater2273",
+        "moon_crater0247",
+        "moon_crater0354",
+        "moon_crater0394",
+        "moon_crater2000",
+        "moon_crater2001",
+        "moon_fresh14"
+      ],
+      "candidate_tile_counts": {
+        "val": 35,
+        "train": 4564,
+        "test": 39
+      },
+      "approved_for_training": true
+    },
+    "EXP-C": {
+      "name": "lunar_finetune_v1",
+      "description": "Two-stage curriculum: Stage 1 pretrain on approved mixed-provenance (EXP-B); Stage 2 fine-tune on manual-only (EXP-A); shared val/test.",
+      "stage1_source": "EXP-B",
+      "stage2_source": "EXP-A",
+      "approved_for_training": true
+    }
+  }
+}

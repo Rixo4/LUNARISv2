@@ -1,0 +1,42 @@
+{
+  "stage": "03E",
+  "codename": "LUNARIS PHOTON",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "scientifically_validated": false,
+  "branch": "feature/stage03-geospatial",
+  "prior_checkpoints": {
+    "stage03ab_commit": "382c3a3dd9da044e701fda533bb4a3ea11b5b87d",
+    "stage03c_commit": "3a3c2a32106bf03b799c4090f7a762e47f1820a7",
+    "stage03d_commit": "34e38e0fc2e296e68fcc008014de49077fab152c"
+  },
+  "outstanding_stage03_substages": ["03F", "03G"],
+  "stage02_g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "g2_status": "NOT_PASSED",
+  "apollo17_photometry": {
+    "product_id": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM",
+    "solar_geometry_status": "SOLAR_GEOMETRY_UNAVAILABLE",
+    "candidate_dark_components": 213,
+    "direction_consistent_associations": 0,
+    "conditional_heights_computed": 0,
+    "heights_preserved_null": 237,
+    "height_screening_status": "ABSTAINED_HEIGHT_UNAVAILABLE",
+    "runtime_ms": 1055.357
+  },
+  "synthetic_validation": {
+    "cases_evaluated": 6,
+    "max_height_error_m": 0.307,
+    "scope": "mathematical_and_coordinate_transform_verification_only"
+  },
+  "methodological_notes": [
+    "Provisional 5 px detectability threshold remains provisional screening criterion, not empirically proven limit.",
+    "Stage 03D Wilson score intervals assume binomial observations and do not adjust for geographic cluster correlation.",
+    "Apollo 17 controlled mosaic combines 6 LROC NAC stereo pairs without pixel-level seam backplane."
+  ],
+  "tests": {
+    "command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "passed": 103,
+    "failed": 0,
+    "skipped": 1,
+    "stage03e_new_tests_passed": 4
+  }
+}

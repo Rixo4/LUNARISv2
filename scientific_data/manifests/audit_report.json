@@ -1,0 +1,352 @@
+{
+  "images": 4976,
+  "valid_polygon_instances": 174069,
+  "source_ids": 65,
+  "unparsed_source_ids": 0,
+  "images_with_issues": 9,
+  "exact_file_duplicate_groups": [],
+  "source_ids_across_original_splits": {
+    "ESP_017355_2260_RED": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "ESP_025650_2165_RED": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "ESP_028537_2270_RED": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "ESP_037018_2170_RED_MRDR": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M104827900": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1097858669": [
+      "test",
+      "train"
+    ],
+    "M1098366480": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1104988970RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M110797848": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1113133069": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1116885123": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M112135697LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M112563492RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1148193008RE": [
+      "train",
+      "validation"
+    ],
+    "M1180981884LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M121118602": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M121267110": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M121627645": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1221383405": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1224337289LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1228072113": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M123140924": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M123784480": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M123784480LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M123852771": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M125033800": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1254332694LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M127090695RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1272761144LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M128230980RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1288478295": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M129099109": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1312166305RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1316882498RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1318344441RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1341379336LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1344387281": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M1374871580LE": [
+      "train",
+      "validation"
+    ],
+    "M139694087LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M140765593": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M141573316": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M143458859": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M143594908LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M143819421LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M150850264RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M152424055": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M153910794RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M157540427RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M159358731LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M166731977LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M168808669LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M168957617": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M169080251RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M169764515RE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M171027369LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M174285569LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M176643067LE": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M183960297": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M186654867": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M189700161": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "M190294287": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "NAC_DTM_FRESH3_M143954642_60CM": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "courtright-reservoir-sept2022-morning": [
+      "test",
+      "train",
+      "validation"
+    ],
+    "southdeadman": [
+      "test",
+      "train"
+    ],
+    "stonegarden": [
+      "test",
+      "train",
+      "validation"
+    ]
+  },
+  "original_split_counts": {
+    "test": 280,
+    "train": 3957,
+    "validation": 739
+  },
+  "issues": {
+    "line 18: invalid or zero-area polygon": 1,
+    "line 4: invalid or zero-area polygon": 1,
+    "line 300: invalid or zero-area polygon": 1,
+    "line 1: invalid or zero-area polygon": 1,
+    "line 7: invalid or zero-area polygon": 1,
+    "line 37: invalid or zero-area polygon": 1,
+    "line 239: invalid or zero-area polygon": 1,
+    "line 8: invalid or zero-area polygon": 1,
+    "line 91: invalid or zero-area polygon": 1,
+    "line 33: invalid or zero-area polygon": 1,
+    "line 10: invalid or zero-area polygon": 1,
+    "line 144: invalid or zero-area polygon": 1
+  },
+  "lunar_count": null,
+  "gate": "REVIEW_REQUIRED"
+}

@@ -1,0 +1,32 @@
+experiment_id: E10
+name: experimental_p2_small_object_seg
+description: >
+  Experimental P2 (stride-4) YOLO26s-seg architecture built from
+  ml/configs/models/yolo26s_seg_p2_arch.yaml and initialized with pretrained
+  yolo26s-seg.pt weights on EXP-A for <=5 px boulders and dense fields.
+stage: experimental_architecture
+priority: experimental
+dataset_track: manual_only
+requires_g0: true
+framework: ultralytics
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg_p2.yaml
+augmentation_config: ml/configs/augmentations/lunar_dense_small.yaml
+recommended_hardware: google_colab_gpu
+training:
+  task: segment
+  model: ml/configs/models/yolo26s_seg_p2_arch.yaml
+  pretrained_weights: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: auto
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 1
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

@@ -1,0 +1,270 @@
+{
+  "extracted_dataset_modified": false,
+  "total_images_inspected": 4976,
+  "lunar_images_total": 4678,
+  "lunar_images_clean": 4677,
+  "lunar_images_quarantined": 1,
+  "lunar_valid_polygon_instances_clean_tiles": 152935,
+  "lunar_empty_label_tiles": 10,
+  "lunar_empty_label_details": [
+    {
+      "image": "boulder2024/test/images/M143819421LE_00475_image.png",
+      "source_id": "M143819421LE",
+      "sub_collection": "coldspots",
+      "original_split": "test",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M1148193008RE_00069_image.png",
+      "source_id": "M1148193008RE",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M125033800_01361_image.png",
+      "source_id": "M125033800",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M1254332694LE_00644_image.png",
+      "source_id": "M1254332694LE",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M1374871580LE_00974_image.png",
+      "source_id": "M1374871580LE",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M140765593_01458_image.png",
+      "source_id": "M140765593",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/train/images/M166731977LE_01098_image.png",
+      "source_id": "M166731977LE",
+      "sub_collection": "coldspots",
+      "original_split": "train",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/validation/images/M1104988970RE_00888_image.png",
+      "source_id": "M1104988970RE",
+      "sub_collection": "coldspots",
+      "original_split": "validation",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/validation/images/M121118602_00296_image.png",
+      "source_id": "M121118602",
+      "sub_collection": "coldspots",
+      "original_split": "validation",
+      "status": "completeness_review_required"
+    },
+    {
+      "image": "boulder2024/validation/images/M1374871580LE_00888_image.png",
+      "source_id": "M1374871580LE",
+      "sub_collection": "coldspots",
+      "original_split": "validation",
+      "status": "completeness_review_required"
+    }
+  ],
+  "image_integrity_errors_lunar": 0,
+  "flagged_lunar_tiles": [
+    {
+      "image": "boulder2024/train/images/M139694087LE_1130_image.png",
+      "label": "boulder2024/train/labels/M139694087LE_1130_image.txt",
+      "source_id": "M139694087LE",
+      "sub_collection": "moon_manual",
+      "valid_instances_in_tile": 172,
+      "issues": "line 144: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 144,
+          "error": "Ring Self-intersection[0.52 0.375]",
+          "raw_area": 0.00027200000000000054,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.00027200000000000043,
+          "repairable_with_buffer0": true
+        }
+      ],
+      "decision": "quarantined_preserve_extracted"
+    }
+  ],
+  "flagged_non_lunar_tiles": [
+    {
+      "image": "boulder2024/train/images/courtright-reservoir-sept2022-morning_0244_image.png",
+      "body": "earth",
+      "source_id": "courtright-reservoir-sept2022-morning",
+      "issues": "line 18: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 18,
+          "error": "Self-intersection[0.992272727272727 0.00927272727272727]",
+          "raw_area": 1.1000000000000008e-05,
+          "buffer0_geom_type": "Polygon",
+          "buffer0_valid": true,
+          "buffer0_area": 5.753918495297697e-05,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_2252_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 4: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 4,
+          "error": "Ring Self-intersection[0.118 0.961]",
+          "raw_area": 0.002943999999999995,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0029439999999999944,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_2782_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 300: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 300,
+          "error": "Self-intersection[0.499 0.182]",
+          "raw_area": 0.000176,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.000176,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_4264_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 1: invalid or zero-area polygon; line 7: invalid or zero-area polygon; line 37: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 1,
+          "error": "Self-intersection[0.743 0.998]",
+          "raw_area": 0.00012200000000000023,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.00012200000000000021,
+          "repairable_with_buffer0": true
+        },
+        {
+          "line": 7,
+          "error": "Self-intersection[0.728 0.961]",
+          "raw_area": 0.000539999999999999,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0005399999999999991,
+          "repairable_with_buffer0": true
+        },
+        {
+          "line": 37,
+          "error": "Self-intersection[0.713333333333333 0.839]",
+          "raw_area": 0.0011959999999999978,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0011959999999999974,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_4600_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 239: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 239,
+          "error": "Self-intersection[0.798 0.209]",
+          "raw_area": 0.00013599999999999994,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.00013599999999999994,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_4742_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 8: invalid or zero-area polygon; line 91: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 8,
+          "error": "Self-intersection[0.816857142857143 0.823857142857143]",
+          "raw_area": 0.0002639999999999979,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.00026399999999999785,
+          "repairable_with_buffer0": true
+        },
+        {
+          "line": 91,
+          "error": "Self-intersection[0.268 0.873]",
+          "raw_area": 0.0006560000000000012,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0006560000000000011,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_5571_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 33: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 33,
+          "error": "Ring Self-intersection[0.44 0.613]",
+          "raw_area": 0.0007640000000000015,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0007640000000000014,
+          "repairable_with_buffer0": true
+        }
+      ]
+    },
+    {
+      "image": "boulder2024/train/images/ESP_017355_2260_RED_5831_image.png",
+      "body": "mars",
+      "source_id": "ESP_017355_2260_RED",
+      "issues": "line 10: invalid or zero-area polygon",
+      "diagnostics": [
+        {
+          "line": 10,
+          "error": "Ring Self-intersection[0.221 0.806]",
+          "raw_area": 0.001234000000000002,
+          "buffer0_geom_type": "MultiPolygon",
+          "buffer0_valid": true,
+          "buffer0_area": 0.0012308888888888903,
+          "repairable_with_buffer0": true
+        }
+      ]
+    }
+  ],
+  "quality_policy": "Quarantined M139694087LE_1130_image.png without deleting polygons or modifying extracted data; empty-label coldspot tiles retained with completeness_review_required flag pending visual review."
+}

@@ -1,0 +1,29 @@
+experiment_id: E06
+name: dense_small_object_ablation
+description: >
+  Dense small-object and boundary optimization ablation: uses
+  lunar_dense_small augmentation (reduced mosaic, early close_mosaic, mild
+  copy_paste), mask_ratio=1, and imgsz=640 (or best from E02) to improve
+  <=5 px boulder recall and crowded-tile boundary separation.
+stage: dense_ablation
+requires_g0: true
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_dense_small.yaml
+recommended_hardware: google_colab_gpu
+training:
+  task: segment
+  model: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: auto
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 1
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

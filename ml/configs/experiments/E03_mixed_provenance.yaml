@@ -1,0 +1,27 @@
+experiment_id: E03
+name: mixed_provenance_yolo26s_640
+description: >
+  Mixed-provenance lunar training (EXP-B / lunar_mixed_v1: manual + reviewed
+  cold-spot tiles) evaluated strictly on shared_evaluation_v1 manual val/test.
+stage: provenance_study
+requires_g0: true
+dataset_key: EXP-B
+data_yaml: scientific_data/prepared/lunar_mixed_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: google_colab_gpu
+training:
+  task: segment
+  model: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: auto
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

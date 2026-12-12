@@ -1,0 +1,14 @@
+# LUNARIS V3.1 Stage 04A–04D Backend Runtime Dependencies (verified in .venv-ml Python 3.11.15)
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+python-multipart==0.0.34
+redis==5.3.1
+rq==2.12.0
+psycopg[binary]==3.3.10
+sqlalchemy==2.1.10
+boto3==1.44.21
+PyJWT>=2.8
+pytest>=9.0

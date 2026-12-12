@@ -1,0 +1,123 @@
+{
+  "generated_utc": "2026-12-07T15:31:01.221697+00:00",
+  "original_g0_status": "G0_PASSED",
+  "original_g0_passed": true,
+  "recalculated_status": "G0_PASSED",
+  "g0_passed": true,
+  "passed_checks": [
+    "1_all_planetary_sources_classified",
+    "2_lunar_source_metadata_verified",
+    "3_dataset_licensing_documented_and_approved",
+    "4_invalid_and_quarantined_annotations_accounted_for",
+    "5_geographic_groups_validated",
+    "6_training_val_test_spatially_independent",
+    "7_evaluation_labels_human_approved",
+    "8_coverage_completeness_reviewed",
+    "9_mixed_provenance_identified",
+    "10_approved_yolo_datasets_exported",
+    "11_dataset_files_match_manifests",
+    "12_apollo17_imagery_and_dem_validated"
+  ],
+  "failed_checks": [],
+  "checks": {
+    "1_all_planetary_sources_classified": {
+      "passed": true,
+      "evidence": "65/65 verified, 0 unresolved",
+      "refs": [
+        "scientific_data/manifests/source_classification.csv",
+        "scientific_data/manifests/unresolved_sources.csv"
+      ]
+    },
+    "2_lunar_source_metadata_verified": {
+      "passed": true,
+      "evidence": "58/58 lunar sources with verified GSD & LROC metadata",
+      "refs": [
+        "scientific_data/manifests/lunar_source_metadata.csv"
+      ]
+    },
+    "3_dataset_licensing_documented_and_approved": {
+      "passed": true,
+      "evidence": "primary license=CC-BY-4.0, license_verified=True",
+      "refs": [
+        "scientific_data/metadata/sources.json",
+        "scientific_data/manifests/lunar_source_metadata.csv"
+      ]
+    },
+    "4_invalid_and_quarantined_annotations_accounted_for": {
+      "passed": true,
+      "evidence": "quarantined lunar=1, total quarantined/excluded=9, extracted_modified=False",
+      "refs": [
+        "scientific_data/manifests/quarantine_manifest.csv",
+        "scientific_data/manifests/annotation_quality_report.json"
+      ]
+    },
+    "5_geographic_groups_validated": {
+      "passed": true,
+      "evidence": "55 geographic groups in geographic_groups_v2.csv",
+      "refs": [
+        "scientific_data/manifests/geographic_groups_v2.csv",
+        "scientific_data/manifests/split_validation_report_v2.json"
+      ]
+    },
+    "6_training_val_test_spatially_independent": {
+      "passed": true,
+      "evidence": "cross_split_leaks=0, cross_split_duplicates=0",
+      "refs": [
+        "docs/stage02a/leakage_audit.json"
+      ]
+    },
+    "7_evaluation_labels_human_approved": {
+      "passed": true,
+      "evidence": "approved evaluation tiles=98/98; review_decisions rows=192",
+      "refs": [
+        "scientific_data/manifests/review/review_decisions.csv",
+        "scientific_data/manifests/review/review_progress.json"
+      ]
+    },
+    "8_coverage_completeness_reviewed": {
+      "passed": true,
+      "evidence": "coldspot_empty_10 reviewed=10/10; total pending=0",
+      "refs": [
+        "scientific_data/manifests/review/review_progress.json",
+        "scientific_data/manifests/review/review_queue.csv"
+      ]
+    },
+    "9_mixed_provenance_identified": {
+      "passed": true,
+      "evidence": "42 coldspot-involved groups restricted to train; 4016 model_assisted tiles isolated from eval",
+      "refs": [
+        "scientific_data/manifests/experiment_dataset_manifest.json",
+        "scientific_data/manifests/geographic_groups_v2.csv"
+      ]
+    },
+    "10_approved_yolo_datasets_exported": {
+      "passed": true,
+      "evidence": "present exports=['shared_evaluation_v1', 'lunar_manual_v1', 'lunar_mixed_v1', 'lunar_finetune_v1'] (expected ['shared_evaluation_v1', 'lunar_manual_v1', 'lunar_mixed_v1', 'lunar_finetune_v1'])",
+      "refs": [
+        "scientific_data/prepared"
+      ]
+    },
+    "11_dataset_files_match_manifests": {
+      "passed": true,
+      "evidence": "extracted_dir_exists=True, extracted_verified=4976/4976, mismatches=0, prepared_dir_exists=True",
+      "refs": [
+        "scientific_data/manifests/tile_audit.csv"
+      ]
+    },
+    "12_apollo17_imagery_and_dem_validated": {
+      "passed": true,
+      "evidence": "apollo17/validation_report.json exists=True, valid=True",
+      "refs": [
+        "scientific_data/sample_regions/apollo17/validation_report.json",
+        "scientific_data/metadata/sources.json"
+      ]
+    }
+  },
+  "missing_evidence": [],
+  "required_corrective_actions": [
+    "Complete independent human annotation review for all 98 evaluation tiles (44 val, 54 test) and 10 empty cold-spot tiles via ml/review_app/app.py.",
+    "Acquire or restore scientific_data/extracted/ (BOULDERING 2024 archive) and verify SHA-256 hashes.",
+    "Run ml.datasets.stage01c after review sign-off to export approved YOLO datasets to scientific_data/prepared/.",
+    "Acquire and validate Apollo 17 504m orthomosaic/DEM crop via python -m ml.datasets.apollo17."
+  ]
+}

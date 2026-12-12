@@ -1,0 +1,40 @@
+{
+  "generated_utc": "2026-12-07T15:31:02.373207+00:00",
+  "lunar_sources_checked": 58,
+  "geographic_groups_checked": 55,
+  "multi_split_sources": [],
+  "multi_split_groups": [],
+  "cross_split_duplicate_count": 0,
+  "cross_split_duplicates": [],
+  "spatial_overlaps_cross_split": [],
+  "spatial_overlaps_same_split": [
+    {
+      "source_a": "M110797848",
+      "source_b": "M169764515RE",
+      "group_a": "moon_cpcrater1701",
+      "group_b": "moon_cpcrater1701",
+      "split_a": "train",
+      "split_b": "train"
+    },
+    {
+      "source_a": "M123784480",
+      "source_b": "M123784480LE",
+      "group_a": "moon_cpcrater1880",
+      "group_b": "moon_cpcrater1880",
+      "split_a": "train",
+      "split_b": "train"
+    },
+    {
+      "source_a": "M174285569LE",
+      "source_b": "M176643067LE",
+      "group_a": "moon_cpcrater1648",
+      "group_b": "moon_cpcrater1648",
+      "split_a": "train",
+      "split_b": "train"
+    }
+  ],
+  "cross_split_leaks": [],
+  "unresolved_spatial_relationships": [],
+  "leakage_free": true,
+  "crs_locked": "IAU_2015:30100 (R=1737400.0 m, Equidistant_Cylindrical)"
+}

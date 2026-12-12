@@ -1,0 +1,34 @@
+{
+  "stage": "04C+04D",
+  "codenames": ["LUNARIS VAULT", "LUNARIS STREAM"],
+  "branch": "feature/stage04-core",
+  "stage04ab_commit": "2e6ca51",
+  "stage04c_commit": "7bc09c1",
+  "status": "STAGE04_BACKEND_COMPLETE",
+  "stage05_frontend_started": false,
+  "scientific_gates": {
+    "G1_detector_optimization": "NOT_PASSED",
+    "G2_stage03_scientific_acceptance": "NOT_PASSED"
+  },
+  "deployment_readiness": {
+    "LOCAL_DEMO_offline": "READY_AND_VERIFIED_LIVE",
+    "CLOUD_postgres_postgis": "SCHEMA_AND_REPOS_IMPLEMENTED_LIVE_DB_PENDING_CREDENTIALS",
+    "CLOUD_supabase_auth_rls": "JWT_AND_RBAC_VERIFIED_OFFLINE_LIVE_PROJECT_PENDING_CREDENTIALS",
+    "CLOUD_cloudflare_r2": "S3_ADAPTER_AND_RANGE_MOCK_VERIFIED_LIVE_BUCKET_PENDING_CREDENTIALS",
+    "CLOUD_redis_rq": "ADAPTER_AND_SERIALIZATION_TESTED_HOST_REDIS_ABSENT"
+  },
+  "stream_capabilities": {
+    "registered_layers_count": 19,
+    "tile_scheme": "lunaris-local-pyramid-v1",
+    "earth_web_mercator_used": false,
+    "lunar_postgis_srid": 930100,
+    "cog_verified_layers": ["orthomosaic", "hazard_classification", "dem_elevation"],
+    "openapi_paths_count": 51,
+    "openapi_schemas_count": 33,
+    "typescript_contract": "docs/stage04/types.ts"
+  },
+  "verification": {
+    "full_regression_suite": "pytest tests/ -v -> 130 passed, 1 skipped (pre-existing external checkpoint skip), 0 failed",
+    "apollo17_stream_benchmark": "docs/stage04/stage04cd_benchmark_results.json"
+  }
+}

@@ -1,0 +1,28 @@
+experiment_id: E05
+name: comparator_yolo11s_640
+description: >
+  Established architecture comparator (docs/TECHNICAL_LOCK.md section 3):
+  YOLO11s-seg trained on EXP-A under identical budget, seed, and shared
+  val/test splits as E01.
+stage: comparator
+requires_g0: true
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo11s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: nvidia_rtx_5070_or_colab_gpu
+training:
+  task: segment
+  model: yolo11s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 4
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

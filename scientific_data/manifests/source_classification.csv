@@ -1,0 +1,66 @@
+source_id,body,sub_collection,instrument,tile_count,clean_tile_count,issue_tile_count,empty_label_tiles,valid_instances,evidence_sources,classification_status
+ESP_017355_2260_RED,mars,mars_hirise,MRO/HiRISE,20,13,7,0,5252,zenodo:14250970/raw_data/mars/ESP_017355_2260; pds_ode_hirise:ESP_017355_2260,verified
+ESP_025650_2165_RED,mars,mars_hirise,MRO/HiRISE,10,10,0,0,711,zenodo:14250970/raw_data/mars/ESP_025650_2165; pds_ode_hirise:ESP_025650_2165,verified
+ESP_028537_2270_RED,mars,mars_hirise,MRO/HiRISE,10,10,0,0,1654,zenodo:14250970/raw_data/mars/ESP_028537_2270; pds_ode_hirise:ESP_028537_2270,verified
+ESP_037018_2170_RED_MRDR,mars,mars_hirise,MRO/HiRISE,10,10,0,0,327,zenodo:14250970/raw_data/mars/ESP_037018_2170; pds_ode_hirise:ESP_037018_2170,verified
+M104827900,moon,moon_manual,LRO/LROC NAC,16,16,0,0,1366,"zenodo:14250970/raw_data/moon/crater0488; lroc_pds:M104827900LE,M104827900RE",verified
+M1097858669,moon,moon_manual,LRO/LROC NAC,5,5,0,0,176,"zenodo:14250970/raw_data/moon/crater0247; lroc_pds:M1097858669LE,M1097858669RE",verified
+M1098366480,moon,moon_manual,LRO/LROC NAC,15,15,0,0,878,"zenodo:14250970/raw_data/moon/crater0354; lroc_pds:M1098366480LE,M1098366480RE",verified
+M1104988970RE,moon,coldspots,LRO/LROC NAC,25,25,0,1,253,zenodo:14250970/raw_data/coldspots/cpcrater1358; lroc_pds:M1104988970RE,verified
+M110797848,moon,coldspots,LRO/LROC NAC,330,330,0,0,12011,"zenodo:14250970/raw_data/coldspots/cpcrater1701; lroc_pds:M110797848LE,M110797848RE",verified
+M1113133069,moon,moon_manual,LRO/LROC NAC,16,16,0,0,1366,"zenodo:14250970/raw_data/moon/crater0472; lroc_pds:M1113133069LE,M1113133069RE",verified
+M1116885123,moon,moon_manual,LRO/LROC NAC,10,10,0,0,813,"zenodo:14250970/raw_data/moon/crater0031; lroc_pds:M1116885123LE,M1116885123RE",verified
+M112135697LE,moon,coldspots,LRO/LROC NAC,60,60,0,0,1635,zenodo:14250970/raw_data/coldspots/cpcrater1616; lroc_pds:M112135697LE,verified
+M112563492RE,moon,coldspots,LRO/LROC NAC,27,27,0,0,801,zenodo:14250970/raw_data/coldspots/cpcrater1722; lroc_pds:M112563492RE,verified
+M1148193008RE,moon,coldspots,LRO/LROC NAC,9,9,0,1,28,zenodo:14250970/raw_data/coldspots/cpcrater1719; lroc_pds:M1148193008RE,verified
+M1180981884LE,moon,coldspots,LRO/LROC NAC,19,19,0,0,338,zenodo:14250970/raw_data/coldspots/cpcrater1796; lroc_pds:M1180981884LE,verified
+M121118602,moon,coldspots,LRO/LROC NAC,438,438,0,1,14569,"zenodo:14250970/raw_data/coldspots/cpcrater2056; lroc_pds:M121118602LE,M121118602RE",verified
+M121267110,moon,coldspots,LRO/LROC NAC,381,381,0,0,13533,"zenodo:14250970/raw_data/coldspots/cpcrater1784; lroc_pds:M121267110LE,M121267110RE",verified
+M121627645,moon,coldspots,LRO/LROC NAC,72,72,0,0,2076,"zenodo:14250970/raw_data/coldspots/cpcrater1927; lroc_pds:M121627645LE,M121627645RE",verified
+M1221383405,moon,moon_manual,LRO/LROC NAC,97,97,0,0,9050,"zenodo:14250970/raw_data/moon/crater0394; lroc_pds:M1221383405LE,M1221383405RE",verified
+M1224337289LE,moon,coldspots,LRO/LROC NAC,33,33,0,0,533,zenodo:14250970/raw_data/coldspots/cpcrater1669; lroc_pds:M1224337289LE,verified
+M1228072113,moon,coldspots,LRO/LROC NAC,30,30,0,0,741,"zenodo:14250970/raw_data/coldspots/cpcrater1873; lroc_pds:M1228072113LE,M1228072113RE",verified
+M123140924,moon,coldspots,LRO/LROC NAC,82,82,0,0,2157,"zenodo:14250970/raw_data/coldspots/cpcrater1723; lroc_pds:M123140924LE,M123140924RE",verified
+M123784480,moon,coldspots,LRO/LROC NAC,118,118,0,0,4968,"zenodo:14250970/raw_data/coldspots/cpcrater1880; lroc_pds:M123784480LE,M123784480RE",verified
+M123784480LE,moon,moon_manual,LRO/LROC NAC,16,16,0,0,659,zenodo:14250970/raw_data/moon/cpcrater1880; lroc_pds:M123784480LE,verified
+M123852771,moon,coldspots,LRO/LROC NAC,172,172,0,0,2131,"zenodo:14250970/raw_data/coldspots/cpcrater1646; lroc_pds:M123852771LE,M123852771RE",verified
+M125033800,moon,coldspots,LRO/LROC NAC,305,305,0,1,4674,"zenodo:14250970/raw_data/coldspots/cpcrater1896; lroc_pds:M125033800LE,M125033800RE",verified
+M1254332694LE,moon,coldspots,LRO/LROC NAC,19,19,0,1,104,zenodo:14250970/raw_data/coldspots/cpcrater1759; lroc_pds:M1254332694LE,verified
+M127090695RE,moon,coldspots,LRO/LROC NAC,43,43,0,0,739,zenodo:14250970/raw_data/coldspots/cpcrater1907; lroc_pds:M127090695RE,verified
+M1272761144LE,moon,coldspots,LRO/LROC NAC,37,37,0,0,499,zenodo:14250970/raw_data/coldspots/cpcrater1607; lroc_pds:M1272761144LE,verified
+M128230980RE,moon,coldspots,LRO/LROC NAC,74,74,0,0,1127,zenodo:14250970/raw_data/coldspots/cpcrater1712; lroc_pds:M128230980RE,verified
+M1288478295,moon,moon_manual,LRO/LROC NAC,8,8,0,0,446,"zenodo:14250970/raw_data/moon/crater2000; lroc_pds:M1288478295LE,M1288478295RE",verified
+M129099109,moon,coldspots,LRO/LROC NAC,156,156,0,0,4985,"zenodo:14250970/raw_data/coldspots/cpcrater2232; lroc_pds:M129099109LE,M129099109RE",verified
+M1312166305RE,moon,coldspots,LRO/LROC NAC,17,17,0,0,325,zenodo:14250970/raw_data/coldspots/cpcrater1704; lroc_pds:M1312166305RE,verified
+M1316882498RE,moon,coldspots,LRO/LROC NAC,26,26,0,0,614,zenodo:14250970/raw_data/coldspots/cpcrater2273; lroc_pds:M1316882498RE,verified
+M1318344441RE,moon,coldspots,LRO/LROC NAC,31,31,0,0,585,zenodo:14250970/raw_data/coldspots/cpcrater2137; lroc_pds:M1318344441RE,verified
+M1341379336LE,moon,coldspots,LRO/LROC NAC,30,30,0,0,584,zenodo:14250970/raw_data/coldspots/cpcrater1912; lroc_pds:M1341379336LE,verified
+M1344387281,moon,coldspots,LRO/LROC NAC,38,38,0,0,525,"zenodo:14250970/raw_data/coldspots/cpcrater2004; lroc_pds:M1344387281LE,M1344387281RE",verified
+M1374871580LE,moon,coldspots,LRO/LROC NAC,15,15,0,2,77,zenodo:14250970/raw_data/coldspots/cpcrater1609; lroc_pds:M1374871580LE,verified
+M139694087LE,moon,moon_manual,LRO/LROC NAC,338,337,1,0,6402,zenodo:14250970/raw_data/moon/censorinus; lroc_pds:M139694087LE,verified
+M140765593,moon,coldspots,LRO/LROC NAC,49,49,0,1,365,"zenodo:14250970/raw_data/coldspots/cpcrater1940; lroc_pds:M140765593LE,M140765593RE",verified
+M141573316,moon,moon_manual,LRO/LROC NAC,13,13,0,0,513,"zenodo:14250970/raw_data/moon/crater2001; lroc_pds:M141573316LE,M141573316RE",verified
+M143458859,moon,coldspots,LRO/LROC NAC,56,56,0,0,1641,"zenodo:14250970/raw_data/coldspots/cpcrater1934; lroc_pds:M143458859LE,M143458859RE",verified
+M143594908LE,moon,coldspots,LRO/LROC NAC,65,65,0,0,1582,zenodo:14250970/raw_data/coldspots/cpcrater1707; lroc_pds:M143594908LE,verified
+M143819421LE,moon,coldspots,LRO/LROC NAC,41,41,0,1,530,zenodo:14250970/raw_data/coldspots/cpcrater1781; lroc_pds:M143819421LE,verified
+M150850264RE,moon,coldspots,LRO/LROC NAC,94,94,0,0,16492,zenodo:14250970/raw_data/coldspots/cpcrater1678; lroc_pds:M150850264RE,verified
+M152424055,moon,coldspots,LRO/LROC NAC,223,223,0,0,9892,"zenodo:14250970/raw_data/coldspots/cpcrater2055; lroc_pds:M152424055LE,M152424055RE",verified
+M153910794RE,moon,coldspots,LRO/LROC NAC,100,100,0,0,1426,zenodo:14250970/raw_data/coldspots/cpcrater1720; lroc_pds:M153910794RE,verified
+M157540427RE,moon,coldspots,LRO/LROC NAC,99,99,0,0,1052,zenodo:14250970/raw_data/coldspots/cpcrater1578; lroc_pds:M157540427RE,verified
+M159358731LE,moon,coldspots,LRO/LROC NAC,81,81,0,0,1873,zenodo:14250970/raw_data/coldspots/cpcrater1643; lroc_pds:M159358731LE,verified
+M166731977LE,moon,coldspots,LRO/LROC NAC,66,66,0,1,1488,zenodo:14250970/raw_data/coldspots/cpcrater1663; lroc_pds:M166731977LE,verified
+M168808669LE,moon,coldspots,LRO/LROC NAC,97,97,0,0,3927,zenodo:14250970/raw_data/coldspots/cpcrater2134; lroc_pds:M168808669LE,verified
+M168957617,moon,coldspots,LRO/LROC NAC,88,88,0,0,1768,"zenodo:14250970/raw_data/coldspots/cpcrater1610; lroc_pds:M168957617LE,M168957617RE",verified
+M169080251RE,moon,coldspots,LRO/LROC NAC,61,61,0,0,1075,zenodo:14250970/raw_data/coldspots/cpcrater2096; lroc_pds:M169080251RE,verified
+M169764515RE,moon,moon_manual,LRO/LROC NAC,18,18,0,0,1306,zenodo:14250970/raw_data/moon/cpcrater1701; lroc_pds:M169764515RE,verified
+M171027369LE,moon,coldspots,LRO/LROC NAC,61,61,0,0,1539,zenodo:14250970/raw_data/coldspots/cpcrater1623; lroc_pds:M171027369LE,verified
+M174285569LE,moon,moon_manual,LRO/LROC NAC,34,34,0,0,1479,zenodo:14250970/raw_data/moon/cpcrater1648; lroc_pds:M174285569LE,verified
+M176643067LE,moon,coldspots,LRO/LROC NAC,146,146,0,0,5888,zenodo:14250970/raw_data/coldspots/cpcrater1648; lroc_pds:M176643067LE,verified
+M183960297,moon,moon_manual,LRO/LROC NAC,10,10,0,0,1002,"zenodo:14250970/raw_data/moon/fresh14; lroc_pds:M183960297LE,M183960297RE",verified
+M186654867,moon,moon_manual,LRO/LROC NAC,18,18,0,0,624,"zenodo:14250970/raw_data/moon/crater0559; lroc_pds:M186654867LE,M186654867RE",verified
+M189700161,moon,coldspots,LRO/LROC NAC,112,112,0,0,3707,"zenodo:14250970/raw_data/coldspots/cpcrater1989; lroc_pds:M189700161LE,M189700161RE",verified
+M190294287,moon,moon_manual,LRO/LROC NAC,17,17,0,0,709,"zenodo:14250970/raw_data/moon/crater0335; lroc_pds:M190294287LE,M190294287RE",verified
+NAC_DTM_FRESH3_M143954642_60CM,moon,moon_manual,LRO/LROC NAC,21,21,0,0,1461,zenodo:14250970/raw_data/moon/fresh3; lroc_rdr:NAC_DTM_FRESH3_M143954642_60CM,verified
+courtright-reservoir-sept2022-morning,earth,earth_drone,Terrestrial UAS/Drone,180,179,1,0,5101,zenodo:14250970/raw_data/earth/courtright_reservoir_morning; doi:10.1029/2023JE008013; crs:GCS_WGS_1984,verified
+southdeadman,earth,earth_drone,Terrestrial UAS/Drone,3,3,0,0,1593,zenodo:14250970/raw_data/earth/southdeadman; doi:10.1029/2023JE008013; crs:GCS_WGS_1984,verified
+stonegarden,earth,earth_drone,Terrestrial UAS/Drone,65,65,0,0,6324,zenodo:14250970/raw_data/earth/stonegarden; doi:10.1029/2023JE008013; crs:GCS_WGS_1984,verified

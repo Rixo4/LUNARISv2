@@ -1,0 +1,53 @@
+{
+  "v1": {
+    "split_group_counts": {
+      "train": 42,
+      "val": 2,
+      "test": 11
+    },
+    "split_tile_counts_clean": {
+      "train": 4094,
+      "val": 342,
+      "test": 241
+    },
+    "split_instance_counts": {
+      "train": 128301,
+      "val": 6406,
+      "test": 18228
+    },
+    "manual_only_groups_in_train": 0
+  },
+  "v2": {
+    "split_group_counts": {
+      "train": 49,
+      "val": 3,
+      "test": 3
+    },
+    "split_tile_counts_clean": {
+      "train": 4579,
+      "val": 44,
+      "test": 54
+    },
+    "split_instance_counts": {
+      "train": 146596,
+      "val": 2803,
+      "test": 3536
+    },
+    "manual_only_group_counts": {
+      "train": 7,
+      "val": 3,
+      "test": 3
+    },
+    "manual_only_tile_counts": {
+      "train": 485,
+      "val": 44,
+      "test": 54
+    },
+    "manual_only_tile_fractions": {
+      "train": 0.8319,
+      "val": 0.0755,
+      "test": 0.0926
+    }
+  },
+  "rationale": "v1 placed 0 manual-only groups in train and only 2 groups in val. v2 allocates the 13 exclusively manual groups as 7 train / 3 val / 3 test (~70%/15%/15% of manual tiles), enabling EXP-A manual-only training while keeping all 42 coldspot-involved groups restricted to train."
+}

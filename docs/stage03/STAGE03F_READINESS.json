@@ -1,0 +1,52 @@
+{
+  "stage": "03F",
+  "codename": "LUNARIS HORIZON",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "scientifically_validated": false,
+  "branch": "feature/stage03-geospatial",
+  "prior_checkpoints": {
+    "stage03ab_commit": "382c3a3dd9da044e701fda533bb4a3ea11b5b87d",
+    "stage03c_commit": "3a3c2a32106bf03b799c4090f7a762e47f1820a7",
+    "stage03d_commit": "34e38e0fc2e296e68fcc008014de49077fab152c",
+    "stage03e_commit": "9f8ebc5d7ed89630afa4cf971c3f266cf40e0575"
+  },
+  "outstanding_stage03_substages": ["03G"],
+  "stage02_g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "g2_status": "NOT_PASSED",
+  "apollo17_population": {
+    "source_id": "apollo17_orthomosaic_60cm",
+    "survey_area_m2": 253706.748,
+    "observed_population_count": 237,
+    "mapped_fractional_area_pct": 1.5728,
+    "unioned_occupied_rock_area_m2": 3989.3341,
+    "unioned_occupied_fractional_area_pct": 1.5724,
+    "fitting_cutoff_m": 3.0,
+    "fitting_population_count": 175,
+    "completeness_model_status": "COMPLETENESS_UNESTABLISHED",
+    "validation_status": "DESCRIPTIVE_ONLY",
+    "best_in_sample_aic_family": "exponential",
+    "best_in_sample_aic": 566.2503,
+    "best_ks_pvalue": 0.281,
+    "ks_bootstrap_replicates": 120,
+    "estimated_unresolved_density_per_m2": null,
+    "estimated_unresolved_abundance": null,
+    "spatial_support_level": "REGION_LEVEL_ONLY",
+    "clustering_status": "CONSISTENT_WITH_CSR",
+    "hazard_grids_identical_to_base": true,
+    "demo_runtime_ms": 13102.44
+  },
+  "synthetic_validation": {
+    "cases_evaluated": 4,
+    "max_abs_param_error": 0.0341,
+    "scope": "mathematical_and_parameter_recovery_verification_only"
+  },
+  "tests": {
+    "stage03f_command": ".venv-ml/Scripts/python.exe -m pytest tests/test_stage03f_population.py -v",
+    "stage03f_passed": 8,
+    "stage03f_failed": 0,
+    "full_suite_command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "full_suite_passed": 111,
+    "full_suite_failed": 0,
+    "full_suite_skipped": 1
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "bundle_validation": {
+    "orthomosaic": {
+      "path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\imagery\\orthomosaic.tif",
+      "valid": true,
+      "checks": {
+        "non_empty_dimensions": true,
+        "has_valid_pixels": true,
+        "finite_valid_values": true,
+        "positive_finite_gsd": true,
+        "valid_lunar_crs": true
+      },
+      "errors": [],
+      "warnings": [],
+      "metadata": {
+        "tier": "tier_a_geotiff",
+        "width": 840,
+        "height": 840,
+        "count": 1,
+        "dtypes": [
+          "uint8"
+        ],
+        "gsd_x_m_per_px": 0.6,
+        "gsd_y_m_per_px": 0.6,
+        "semantic_role": "orthomosaic_imagery",
+        "numeric_physical_values": true,
+        "sha256": "0cb4a4ce8ad3fc9deda0bdcee0a672d711834d878737aed92e51bae711cddaf3"
+      }
+    },
+    "dem": {
+      "path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\terrain\\dem.tif",
+      "valid": true,
+      "checks": {
+        "non_empty_dimensions": true,
+        "has_valid_pixels": true,
+        "finite_valid_values": true,
+        "positive_finite_gsd": true,
+        "valid_lunar_crs": true
+      },
+      "errors": [],
+      "warnings": [
+        "Numeric elevation raster referenced to lunar sphere R=1,737,400 m (no individual boulder height inference)."
+      ],
+      "metadata": {
+        "tier": "tier_a_geotiff",
+        "width": 252,
+        "height": 252,
+        "count": 1,
+        "dtypes": [
+          "float32"
+        ],
+        "gsd_x_m_per_px": 2.0,
+        "gsd_y_m_per_px": 2.0,
+        "semantic_role": "dem_elevation_m",
+        "numeric_physical_values": true,
+        "sha256": "0bc33b8976b85d3420c2c4627854adbcd8c34f0f7ff3c90eb02fa26d969808fe"
+      }
+    },
+    "slope": {
+      "path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\terrain\\slope.tif",
+      "valid": true,
+      "checks": {
+        "non_empty_dimensions": true,
+        "has_valid_pixels": true,
+        "finite_valid_values": true,
+        "positive_finite_gsd": true,
+        "valid_lunar_crs": true
+      },
+      "errors": [],
+      "warnings": [
+        "3-band uint8 RGB color slope browse GeoTIFF detected (NOT numeric slope in degrees); numeric terrain slope must be derived from elevation DEM."
+      ],
+      "metadata": {
+        "tier": "tier_a_geotiff",
+        "width": 252,
+        "height": 252,
+        "count": 3,
+        "dtypes": [
+          "uint8",
+          "uint8",
+          "uint8"
+        ],
+        "gsd_x_m_per_px": 2.0,
+        "gsd_y_m_per_px": 2.0,
+        "semantic_role": "color_slope_visualization",
+        "numeric_physical_values": false,
+        "sha256": "e289d00c567c15d6b0e2aebff4be161838b303a36e74d7172d676ff2a91061ca"
+      }
+    },
+    "coverage": {
+      "path": "C:\\FILES\\LUNARIS\\scientific_data\\sample_regions\\apollo17\\masks\\coverage.tif",
+      "valid": true,
+      "checks": {
+        "non_empty_dimensions": true,
+        "has_valid_pixels": true,
+        "finite_valid_values": true,
+        "positive_finite_gsd": true,
+        "valid_lunar_crs": true
+      },
+      "errors": [],
+      "warnings": [
+        "Discrete coverage/confidence mask; resample only via nearest-neighbor."
+      ],
+      "metadata": {
+        "tier": "tier_a_geotiff",
+        "width": 252,
+        "height": 252,
+        "count": 1,
+        "dtypes": [
+          "uint8"
+        ],
+        "gsd_x_m_per_px": 2.0,
+        "gsd_y_m_per_px": 2.0,
+        "semantic_role": "discrete_coverage_mask",
+        "numeric_physical_values": true,
+        "sha256": "7759cb90e49098a0eaae18f55dcb3716f3039a4a016e5e7ffbe5a54002375fbd"
+      }
+    }
+  },
+  "summary": {
+    "source_image": "orthomosaic.tif",
+    "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+    "profile_id": "regional_scan",
+    "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+    "total_detections": 237,
+    "below_5px_provisional_floor_count": 37,
+    "boundary_clipped_count": 1,
+    "geometry_repaired_count": 0,
+    "survey_area_m2": 253706.748,
+    "density_per_100m2": 0.093415,
+    "equivalent_diameter_m_stats": {
+      "count": 237,
+      "min": 1.5868,
+      "median": 3.7368,
+      "mean": 4.2252,
+      "p90": 6.7663,
+      "max": 13.4645
+    },
+    "feret_max_m_stats": {
+      "count": 237,
+      "min": 2.1616,
+      "median": 5.0881,
+      "mean": 5.4699,
+      "p90": 8.5234,
+      "max": 17.7244
+    },
+    "confidence_raw_stats": {
+      "count": 237,
+      "min": 0.2506,
+      "median": 0.3906,
+      "mean": 0.4037,
+      "p90": 0.53,
+      "max": 0.66
+    },
+    "dem_elevation_m_stats": {
+      "count": 237,
+      "min": -2650.1674,
+      "median": -2625.8281,
+      "mean": -2626.5712,
+      "p90": -2621.7903,
+      "max": -2619.3309
+    },
+    "dem_slope_deg_stats": {
+      "count": 237,
+      "min": 0.2798,
+      "median": 2.8367,
+      "mean": 3.8828,
+      "p90": 9.0686,
+      "max": 17.8489
+    },
+    "height_m_populated_count": 0,
+    "runtime_sec": 7.2571
+  },
+  "exported_files": {
+    "boulder_catalogue_json": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\boulder_catalogue.json",
+    "boulder_catalogue_csv": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\boulder_catalogue.csv",
+    "lunar_feature_collection": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\boulder_features.lunar.geojson",
+    "metadata_and_quality_report_json": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\metadata_and_quality_report.json",
+    "visualizations": {
+      "overlay_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\apollo17_detection_overlay.png",
+      "georeferenced_map_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\apollo17_georeferenced_map.png",
+      "distributions_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_exp_c_regional_v1\\apollo17_distributions_uncertainty.png"
+    }
+  }
+}

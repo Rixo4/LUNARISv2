@@ -1,0 +1,32 @@
+{
+  "stage": "05",
+  "handover_from_stage": "04F",
+  "handover_status": "READY_FOR_STAGE_05_START",
+  "frontend_implemented": false,
+  "backend_api_base_url_local": "http://127.0.0.1:8000",
+  "frozen_contracts": {
+    "openapi_json": "docs/stage04/openapi.json",
+    "typescript_types": "docs/stage04/types.ts",
+    "openapi_paths": 52,
+    "openapi_schemas": 33
+  },
+  "offline_demo": {
+    "prepare_script": "scripts/prepare_offline_demo.ps1",
+    "start_script": "scripts/start_offline_demo.ps1",
+    "check_script": "scripts/check_services.ps1",
+    "stop_script": "scripts/stop_services.ps1",
+    "apollo17_layers_total": 19,
+    "apollo17_boulder_candidates": 237,
+    "fallback_model_id": "lunaris-v3-exp-c-yolo26s-seg"
+  },
+  "locked_scientific_invariants": {
+    "planetary_crs": "IAU_2015:30100",
+    "lunar_radius_m": 1737400.0,
+    "earth_crs_forbidden": true,
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "apollo17_boulder_heights_available": false,
+    "unvalidated_model_selection_disabled": true
+  },
+  "recommended_frontend_dir": "frontend"
+}

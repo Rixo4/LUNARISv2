@@ -1,0 +1,55 @@
+{
+  "source_id": "apollo17_orthomosaic_60cm",
+  "model_checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+  "inference_profile": "regional_scan",
+  "survey_area_m2": 253706.748,
+  "diameter_definition": "equivalent_diameter_m",
+  "observed_population_count": 237,
+  "fitting_population_count": 175,
+  "fitting_diameter_min_m": 3.0,
+  "fitting_diameter_max_m": null,
+  "distribution_type": "exponential",
+  "distribution_parameters": {
+    "params": {
+      "lambda_per_m": 0.542187,
+      "K0_at_0m": 0.003508
+    },
+    "n_ref_per_m2": 0.00068977,
+    "ks_statistic": 0.06297,
+    "ks_pvalue": 0.281,
+    "aic": 566.2503
+  },
+  "unresolved_diameter_interval_m": [
+    0.3,
+    3.0
+  ],
+  "estimated_unresolved_density_per_m2": null,
+  "estimated_unresolved_abundance": null,
+  "uncertainty_interval": null,
+  "uncertainty_type": "descriptive_sensitivity_only",
+  "completeness_model_status": "COMPLETENESS_UNESTABLISHED",
+  "validation_status": "DESCRIPTIVE_ONLY",
+  "assumptions": [
+    "Continuous domain MLE conditioned on [3.0000, inf) m.",
+    "Assumes detections within fitting range reflect independent draws from conditional distribution.",
+    "Profile 'regional_scan' has no direct benchmark record in Stage 02 validation registry (benchmarked methods: ['adaptive_multiscale', 'overlapping_tiled_256', 'sahi_256', 'standard_yolo']).",
+    "Detector G1 status='G1_NOT_PASSED_FALLBACK_ACTIVE' (scientifically_optimized=False): fallback checkpoint active.",
+    "Provisional 5 px screening threshold does NOT imply 100% completeness above 5 px."
+  ],
+  "quality_flags": [
+    "REGION_LEVEL_ONLY",
+    "COMPLETENESS_NOT_ESTABLISHED",
+    "NO_CO_LOCATED_EXTERNAL_VALIDATION",
+    "STAGE02_G1_PENDING_FALLBACK_ACTIVE"
+  ],
+  "provenance": {
+    "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+    "gsd_m_per_px": 0.6,
+    "eval_fingerprint_sha256": null,
+    "spatial_support_level": "REGION_LEVEL_ONLY",
+    "external_validation_available": false,
+    "best_in_sample_aic_family": "exponential",
+    "fabricated_individual_coordinates": false
+  },
+  "schema_version": "3.1.0-stage03f"
+}

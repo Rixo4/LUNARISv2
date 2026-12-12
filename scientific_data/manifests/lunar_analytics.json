@@ -1,0 +1,104 @@
+{
+  "lunar_images_total": 4678,
+  "lunar_images_clean": 4677,
+  "lunar_images_quarantined": 1,
+  "non_lunar_images_excluded": 298,
+  "lunar_boulder_annotations_clean": 152935,
+  "tile_pixel_dimensions": {
+    "500x500": 4677
+  },
+  "gsd_m_per_px_across_tiles": {
+    "count": 4677,
+    "min": 0.3635,
+    "p10": 0.4111,
+    "p25": 0.4531,
+    "median": 0.5031,
+    "mean": 0.5332,
+    "p75": 0.5673,
+    "p90": 0.6409,
+    "p95": 0.8623,
+    "max": 1.5559
+  },
+  "instances_per_image": {
+    "count": 4677,
+    "min": 0.0,
+    "p10": 2.0,
+    "p25": 4.0,
+    "median": 13.0,
+    "mean": 32.6994,
+    "p75": 33.0,
+    "p90": 87.0,
+    "p95": 148.0,
+    "max": 709.0
+  },
+  "bbox_max_dim_px": {
+    "count": 152935,
+    "min": 3.5,
+    "p10": 5.0,
+    "p25": 5.0,
+    "median": 6.0,
+    "mean": 7.368,
+    "p75": 8.0,
+    "p90": 11.0,
+    "p95": 14.0,
+    "max": 96.0
+  },
+  "bbox_max_dim_m": {
+    "count": 152935,
+    "min": 1.2722,
+    "p10": 2.1408,
+    "p25": 2.6187,
+    "median": 3.2112,
+    "mean": 3.8998,
+    "p75": 4.438,
+    "p90": 6.34,
+    "p95": 7.8,
+    "max": 57.6
+  },
+  "equivalent_diameter_m": {
+    "count": 152935,
+    "min": 1.0629,
+    "p10": 1.9113,
+    "p25": 2.3391,
+    "median": 2.977,
+    "mean": 3.4774,
+    "p75": 3.945,
+    "p90": 5.5393,
+    "p95": 6.8241,
+    "max": 50.0977
+  },
+  "density_per_100m2": {
+    "count": 4677,
+    "min": 0.0,
+    "p10": 0.0022,
+    "p25": 0.0062,
+    "median": 0.0198,
+    "mean": 0.0532,
+    "p75": 0.0535,
+    "p90": 0.1343,
+    "p95": 0.2237,
+    "max": 1.4556
+  },
+  "splits": {
+    "tile_counts_clean": {
+      "train": 4094,
+      "val": 342,
+      "test": 241
+    },
+    "tile_fractions": {
+      "train": 0.8753,
+      "val": 0.0731,
+      "test": 0.0515
+    },
+    "group_counts": {
+      "train": 42,
+      "val": 2,
+      "test": 11
+    },
+    "instance_counts": {
+      "train": 128301,
+      "val": 6406,
+      "test": 18228
+    }
+  }
+}

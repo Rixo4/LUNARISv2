@@ -1,0 +1,25 @@
+# LUNARIS Stage 02A — Baseline Training Configuration Template
+# Reference: docs/TECHNICAL_LOCK.md Section 3 (AI perception contract)
+# Note: Placeholders only. Do NOT run training in Stage 02A.
+
+task: segment
+model_candidates:
+  primary: yolo26s-seg
+  comparison: yolo11s-seg
+  research_comparator: bouldernet_mask_rcnn
+
+model_candidate: yolo26s-seg
+imgsz: 512
+tile_size: 512
+batch: null # Placeholder: auto GPU-appropriate batch size in Stage 02B
+optimizer: null # Placeholder: framework default initially in Stage 02B
+lr0: null # Placeholder: selected via Stage 02B validation
+epochs: 100
+patience: 20 # Early stopping
+seed: 42
+deterministic: true
+
+hardware_requirements:
+  recommended_device: cuda
+  min_vram_gb: 8
+  cpu_smoke_test_supported: true

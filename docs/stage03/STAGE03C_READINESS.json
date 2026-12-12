@@ -1,0 +1,42 @@
+{
+  "stage": "03C",
+  "title": "Dynamic Lunar Hazard Intelligence Engine",
+  "status": "STAGE03C_COMPLETE_AND_VERIFIED",
+  "stage03ab_checkpoint_commit": "382c3a3dd9da044e701fda533bb4a3ea11b5b87d",
+  "branch": "feature/stage03-geospatial",
+  "stage02_g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "g2_status": "PENDING_STAGE03D_AND_G1",
+  "stage03d_started": false,
+  "analysis_grid": {
+    "cell_size_m": 1.0,
+    "width": 504,
+    "height": 504,
+    "crs": "IAU_2015:30100",
+    "standard_parallel_1_deg": 20.0,
+    "central_meridian_deg": 180.0,
+    "observed_area_m2": 253706.748
+  },
+  "apollo17_evidence_metrics": {
+    "boulder_count": 237,
+    "density_per_100m2_mean": 0.093615,
+    "density_per_100m2_max": 3.003694,
+    "mapped_rock_area_m2": 3989.3341,
+    "global_mapped_rock_percent": 1.5724,
+    "clearance_mae_m": 0.2407,
+    "clearance_max_abs_error_m": 0.7062,
+    "clearance_theoretical_half_diag_m": 0.7071
+  },
+  "apollo17_scenarios": {
+    "scenario_a_default": {"high_pct": 16.252, "unknown_pct": 83.748, "recalc_ms": 14.04},
+    "scenario_b_conservative": {"high_pct": 24.369, "unknown_pct": 75.631, "recalc_ms": 14.534},
+    "scenario_c_permissive": {"high_pct": 5.248, "unknown_pct": 94.752, "recalc_ms": 13.34}
+  },
+  "warm_cache_threshold_recalculation_ms": 16.671,
+  "tests": {
+    "command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "passed": 94,
+    "failed": 0,
+    "skipped": 1,
+    "stage03c_new_tests_passed": 8
+  }
+}

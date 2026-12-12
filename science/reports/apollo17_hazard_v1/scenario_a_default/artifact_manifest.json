@@ -1,0 +1,104 @@
+{
+  "output_dir": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default",
+  "rasters": {
+    "boulder_density.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\boulder_density.tif",
+      "sha256": "2cfb01aa2d7eeaa72b7613d0071d042ad7fa349179474920aa5227822f4c9114",
+      "file_size_bytes": 47626,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "boulders_per_100m2"
+    },
+    "maximum_diameter.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\maximum_diameter.tif",
+      "sha256": "e667e6ad8f57308a3827f341901b6b56db26c14c009b5e75e8b2fbb539fe135b",
+      "file_size_bytes": 52002,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "metres_horizontal_feret_max"
+    },
+    "rock_abundance.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\rock_abundance.tif",
+      "sha256": "7014b682fec14a4b993b6f5a7bf131e1ab25700d98ccd43878588b6a329b9dda",
+      "file_size_bytes": 179930,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "percent_mapped_union_area"
+    },
+    "obstacle_occupancy.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\obstacle_occupancy.tif",
+      "sha256": "d2302959a95c09a1e99099e778052a3ddec78d83d50e59b075e2d3d351ece33a",
+      "file_size_bytes": 9126,
+      "dtype": "uint8",
+      "nodata": 255,
+      "width": 504,
+      "height": 504,
+      "CLASSES": "0=clear_of_mapped_obstacles,1=mapped_obstacle,2=forbidden,255=unobserved"
+    },
+    "clearance.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\clearance.tif",
+      "sha256": "87b49f0b3b0c049be8e807bde6a848a13b7f5b502e678c23c743feb07b395bbe",
+      "file_size_bytes": 518020,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "metres_to_nearest_mapped_obstacle_or_unknown"
+    },
+    "slope.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\slope.tif",
+      "sha256": "09ae0df362497bdfd429b3503fd3bfe7a9a48cc395eca7e7327f6c737083c757",
+      "file_size_bytes": 1156054,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "degrees_from_native_dem"
+    },
+    "coverage.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\coverage.tif",
+      "sha256": "534ba38cd25e1d827600b4d8827aaf31a3084670400eda3587304e2adedec2c1",
+      "file_size_bytes": 89774,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "width": 504,
+      "height": 504,
+      "UNITS": "fraction_valid_observed_area"
+    },
+    "hazard_classification.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_classification.tif",
+      "sha256": "2b1b3c64a071a81d4be35338715444b1cac1ddcf107da6ec5c0ae70db3102936",
+      "file_size_bytes": 11722,
+      "dtype": "uint8",
+      "nodata": 255,
+      "width": 504,
+      "height": 504,
+      "CLASSES": "{\"0\": \"LOW_MAPPED_HAZARD\", \"1\": \"CAUTION\", \"2\": \"HIGH_MAPPED_HAZARD\", \"3\": \"UNKNOWN\"}"
+    },
+    "hazard_reason_flags.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_reason_flags.tif",
+      "sha256": "9858ee4c8af3bd417e11e2ea04d58b48ab234660fef073af08a9f8d699f8fa1b",
+      "file_size_bytes": 80526,
+      "dtype": "uint32",
+      "nodata": 0,
+      "width": 504,
+      "height": 504,
+      "BIT_FLAGS": "{\"BOULDER_DIAMETER_EXCEEDED\": 1, \"BOULDER_DENSITY_EXCEEDED\": 2, \"TERRAIN_SLOPE_EXCEEDED\": 4, \"CLEARANCE_VIOLATED\": 8, \"BOULDER_DIAMETER_CAUTION\": 16, \"BOULDER_DENSITY_CAUTION\": 32, \"TERRAIN_SLOPE_CAUTION\": 64, \"CLEARANCE_CAUTION\": 128, \"MEASUREMENT_NEAR_THRESHOLD\": 256, \"INSUFFICIENT_COVERAGE\": 512, \"OUTSIDE_OBSERVED_AREA\": 1024, \"DETECTABILITY_UNSUPPORTED\": 2048, \"TERRAIN_DATA_UNAVAILABLE\": 4096, \"NO_MAPPED_BOULDERS_IN_WINDOW\": 8192, \"FORBIDDEN_GEOMETRY_OVERLAP\": 16384}"
+    }
+  },
+  "json_reports": {
+    "hazard_configuration": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_configuration.json",
+    "hazard_summary": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_summary.json"
+  },
+  "visualizations": {
+    "hazard_map_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\hazard_classification_map.png",
+    "evidence_layers_preview_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_hazard_v1\\scenario_a_default\\evidence_layers_preview.png"
+  },
+  "note": "Large *.tif GeoTIFF outputs are excluded from ordinary Git history via .gitignore."
+}

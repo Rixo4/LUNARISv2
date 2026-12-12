@@ -1,0 +1,63 @@
+{
+  "stage": "05D+05E+05F",
+  "codenames": ["LUNARIS INTEL", "LUNARIS TERRAIN", "LUNARIS CONTROL"],
+  "status": "ENGINEERING_COMPLETE_OFFLINE_VERIFIED",
+  "active_branch": "feature/stage05-command",
+  "predecessor_commit": "b273b36",
+  "consolidated_engineering_commit": "7dc38a1",
+  "consolidated_checkpoint_recorded_in": "docs/stage05/STAGE05G_READINESS.json",
+  "scientific_gates": {
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "g3_frontend_workstation_verified": true,
+    "g3_scientific_certification_passed": false,
+    "notes": "Engineering & browser workflows verified cleanly; scientific gates G1/G2/G3 certification remain NOT_PASSED pending Stage 02 GPU training (E01/E05), 25-tile adjudication, and scientific sign-off."
+  },
+  "stage05d_intel": {
+    "components": [
+      "frontend/components/scientific/BoulderCatalogueTable.tsx",
+      "frontend/components/scientific/EvidenceDashboardPanel.tsx"
+    ],
+    "features": [
+      "237-boulder searchable, sortable (Feret max, equiv diameter, raw confidence, ID) & size-band filtered catalogue syncing across Globe, 2D Canvas, and 3D Terrain",
+      "6-domain backend Evidence Dashboard with Recharts SFD histogram (isAnimationActive=false)",
+      "Model validation comparison card (EXP-C active fallback vs pending GPU E01/E05)",
+      "Uncertainty & Source Registry UNKNOWN reason breakdown (pixel counts)",
+      "Honest preservation of height_m = null (Unavailable: solar geometry missing) & combined_accuracy_or_safety_pct = null"
+    ]
+  },
+  "stage05e_terrain": {
+    "components": [
+      "frontend/components/viewer/LunarTerrain3DViewer.tsx"
+    ],
+    "features": [
+      "DEM-derived 126x126 WebGL mesh (native 2.0 m/px terrain resolution preserved) with finite-difference surface normals",
+      "Draped registered 2D raster layer textures (orthomosaic, terrain_slope, hazard_classification, unknown_reason_mask)",
+      "Projected flat boulder footprints & interactive raycast boulder/cell picking synced with Inspector",
+      "Orbit/zoom camera controls, 1x-5x visual vertical exaggeration slider (explicitly labeled as non-physical), and clean GPU buffer/texture disposal",
+      "Automatic 2D Relief Canvas WebGL fallback verified via Vitest unit suite"
+    ]
+  },
+  "stage05f_control": {
+    "components": [
+      "frontend/components/viewer/Regional2DCanvas.tsx",
+      "frontend/components/reviews/HumanVerificationPanel.tsx",
+      "frontend/components/jobs/JobsAndExportsPanel.tsx",
+      "backend/workers/tasks.py"
+    ],
+    "features": [
+      "Workflow B: Tier A / Tier B image upload modal (GSD metadata) -> analysis execution -> live job monitor",
+      "Workflow C: Interactive polygon editing, vertex drag, new missed-boulder drawing, Ctrl+Z/Ctrl+Shift+Z undo/redo capped at 512 vertices, expected_parent_revision_id concurrency guard, is_demonstration_only labeling, Revision Timeline & Restore",
+      "Workflow D: Background SSE EventSource + terminal-aware polling -> LUNARIS_ANALYSIS.zip export bundle + SHA-256 verification & download",
+      "Backend worker bugfix: non-primary jobs (GENERATE_EXPORT, APPLY_REVIEW_REVISION, RESTORE_REVISION, RECALCULATE_HAZARDS) preserve completed baseline execution_state rather than leaving COMPLETED analyses stuck in RUNNING"
+    ]
+  },
+  "verified_checks": {
+    "apollo17_catalogue_records": 237,
+    "union_rock_area_m2": 3989.33,
+    "summed_polygon_area_m2": 3990.41,
+    "terrain_grid_shape_stride2": "126x126",
+    "export_zip_verified_pkzip": true,
+    "export_zip_size_kib": 4660.8
+  }
+}

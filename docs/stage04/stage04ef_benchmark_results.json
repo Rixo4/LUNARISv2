@@ -1,0 +1,33 @@
+{
+  "host": "127.0.0.1",
+  "port": 8000,
+  "health_ms": 4.73,
+  "ready_cold_refresh_ms": 1155.52,
+  "ready_warm_min_ms": 2.52,
+  "ready_warm_median_ms": 2.58,
+  "apollo17_research_exec_ms": 9496.77,
+  "tile_miss_ms": 70.22,
+  "tile_hit_ms": 20.47,
+  "export_zip_bytes": 4771444,
+  "export_zip_sha256_verified": true,
+  "apollo17_fresh_quick_scan_ms": 13295.02,
+  "apollo17_fresh_quick_scan_detections": 124,
+  "server_memory_after_ai": {
+    "measured_pids": [
+      9632,
+      24236
+    ],
+    "working_set_mib": 692.17,
+    "peak_working_set_mib": 743.49,
+    "private_commit_mib": 1558.05
+  },
+  "post_restart_cached_recalc_ms": 2074.49,
+  "post_restart_cache_hit": true,
+  "post_restart_ai_reexecuted": false,
+  "warm_hazard_recalc_ms": 76.99,
+  "ops_counters": {
+    "evidence_cache_hits": 1,
+    "http_requests_total": 3,
+    "raster_cache_hits": 3
+  }
+}

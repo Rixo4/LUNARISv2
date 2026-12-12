@@ -1,0 +1,12 @@
+{
+  "generated_utc": "2026-12-06T11:37:00Z",
+  "command": ".\\.venv-train\\Scripts\\python.exe -m unittest discover -s tests -v",
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "skipped_details": [],
+  "duration_seconds": 40.887,
+  "all_passed": true
+}

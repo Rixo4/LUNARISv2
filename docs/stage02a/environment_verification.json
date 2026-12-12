@@ -1,0 +1,49 @@
+{
+  "generated_utc": "2026-12-03T08:34:23.508730+00:00",
+  "system": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "python_version": "3.11.9",
+    "cpu_count": 16,
+    "ram_gb": 31.31,
+    "gpu": {
+      "present": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "vram_mib": 8151,
+      "driver_version": "617.71"
+    }
+  },
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "ultralytics": "8.4.226",
+    "numpy": "2.4.6",
+    "opencv-python-headless": "5.1.0",
+    "pillow": "13.0.0",
+    "pyyaml": "6.0.4",
+    "scipy": "1.17.1",
+    "shapely": "2.2.0",
+    "rasterio": "1.4.4"
+  },
+  "import_errors": {},
+  "optional_import_errors": {},
+  "torch_checks": {
+    "cpu_tensor_ok": true,
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "cuda_tensor_ok": true,
+    "deterministic_seed_ok": true
+  },
+  "ultralytics_checks": {
+    "parser_import_ok": true,
+    "seg_label_parser_ok": true,
+    "yaml_parsing_ok": true,
+    "weights_downloaded": false,
+    "training_executed": false
+  },
+  "reproducible_non_training_checks_passed": true,
+  "gpu_training_capable": true,
+  "note": "Non-training compatibility verification only. No weights downloaded; no model training executed."
+}

@@ -1,0 +1,122 @@
+### LUNARIS V3.1 Stage 04A+04B (LUNARIS CORE) HTTP Examples
+@baseUrl = http://127.0.0.1:8000
+
+### 1. Root info
+GET {{baseUrl}}/
+
+### 2. Liveness & Multi-subsystem Readiness
+GET {{baseUrl}}/health
+
+###
+GET {{baseUrl}}/ready
+
+### 3. Model Registry (EXP-C available fallback; E01/E05 pending)
+GET {{baseUrl}}/v1/models
+
+###
+GET {{baseUrl}}/v1/models/lunaris-v3-exp-c-yolo26s-seg/capabilities
+
+### 4. Dataset Registry (Apollo 17 pre-registered + metadata + PNG preview)
+GET {{baseUrl}}/v1/datasets
+
+###
+GET {{baseUrl}}/v1/datasets/apollo17/metadata
+
+###
+GET {{baseUrl}}/v1/datasets/apollo17/preview?max_dim=512
+
+### 5. Create Asynchronous Apollo 17 Scientific Analysis (returns 202 + job_id)
+POST {{baseUrl}}/v1/analyses
+Content-Type: application/json
+
+{
+  "dataset_id": "apollo17",
+  "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+  "inference_profile": "regional_scan",
+  "execution_mode": "research",
+  "reuse_cached_detections": true
+}
+
+### 6. Poll Job Status & Analysis Overview (replace IDs from response above)
+GET {{baseUrl}}/v1/jobs/REPLACE_JOB_ID
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/capabilities
+
+### 7. Boulder Catalogue & Spatial GeoJSON
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/boulders?limit=25&offset=0&sort_by=equivalent_diameter_m&sort_dir=desc
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/boulders/statistics
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/boulders/spatial
+
+### 8. Fast Synchronous Cached Hazard Recalculation
+POST {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/hazards/recalculate
+Content-Type: application/json
+
+{
+  "config_version": "v3.1-custom-demo",
+  "mode": "terrain_inclusive",
+  "diameter_low_upper_m": 1.8,
+  "diameter_high_above_m": 3.5,
+  "density_low_upper_per_100m2": 2.0,
+  "density_high_above_per_100m2": 5.0,
+  "slope_low_upper_deg": 5.0,
+  "slope_high_above_deg": 10.0,
+  "async_if_rebuild_required": true
+}
+
+### 9. Inspect Hazard Cell & Mission Compatibility
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/hazards/inspect?row=10&col=10
+
+###
+POST {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/missions/assess
+Content-Type: application/json
+
+{
+  "mission_id": "custom_rover_check",
+  "display_name": "Custom Rover Compatibility Check (Illustrative)",
+  "min_hazardous_diameter_m": 1.0,
+  "max_acceptable_slope_deg": 12.0,
+  "min_observation_coverage_fraction": 0.9,
+  "min_required_recall": 0.65,
+  "require_terrain_products": true,
+  "require_obstacle_height": false
+}
+
+### 10. Human Verification Revision + History (use active_revision_id as expected_parent_revision_id)
+POST {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/reviews
+Content-Type: application/json
+
+{
+  "expected_parent_revision_id": "REPLACE_ACTIVE_REVISION_ID",
+  "summary_reason": "Verified boulder rim in Apollo 17 orthomosaic",
+  "actions": [
+    {
+      "action": "accept_detection",
+      "target_boulder_id": "B0001",
+      "reason": "Clear boulder shadow and sharp rim",
+      "notes": "Verified during Stage 04 demonstration"
+    }
+  ]
+}
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/revisions
+
+### 11. Export Scientific Bundle (202 Async Job) & Download ZIP
+POST {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/exports
+Content-Type: application/json
+
+{
+  "create_zip": true,
+  "include_visualizations": false
+}
+
+###
+GET {{baseUrl}}/v1/analyses/REPLACE_ANALYSIS_ID/exports?download_zip=true

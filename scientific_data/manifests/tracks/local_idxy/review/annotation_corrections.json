@@ -1,0 +1,12 @@
+[
+  {
+    "image": "boulder2024/train/images/NAC_DTM_FRESH3_M143954642_60CM_0936_image.png",
+    "source_id": "NAC_DTM_FRESH3_M143954642_60CM",
+    "reviewer_id": "idxy",
+    "timestamp_utc": "2026-12-07T17:40:48Z",
+    "incomplete_coverage": false,
+    "suspected_missing_boulders": false,
+    "questionable_annotations": true,
+    "correction_note": "still there are many missing detection"
+  }
+]

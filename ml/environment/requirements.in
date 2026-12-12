@@ -1,0 +1,12 @@
+# LUNARIS Stage 02A — AI Training Environment (Python 3.11)
+# Install PyTorch CUDA 12.8 wheels via --extra-index-url https://download.pytorch.org/whl/cu128
+torch>=2.10,<2.12
+torchvision>=0.21,<0.27
+ultralytics>=8.3,<9
+numpy>=2.0,<2.5
+opencv-python-headless>=4.10,<4.14
+pillow>=11,<14
+pyyaml>=6.0,<7
+scipy>=1.14,<1.18
+shapely>=2.0,<3
+rasterio>=1.4,<1.5

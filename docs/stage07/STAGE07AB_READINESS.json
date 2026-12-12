@@ -1,0 +1,111 @@
+{
+  "stage": "07A-07B",
+  "title": "LUNARIS CONVERGENCE & VALIDATION Readiness Manifest",
+  "workspace": "C:\\FILES\\LUNARIS",
+  "branch": "feature/stage07-final-approach",
+  "base_stage06_commit": "2df4056",
+  "stage07a_convergence_commit": "da08d55",
+  "overall_engineering_status": "STAGE07AB_OFFLINE_CONVERGED_FEATURE_FROZEN",
+  "overall_scientific_gate_status": "G1_TO_G7_NOT_PASSED",
+  "is_flight_certified": false,
+  "feature_freeze_active": true,
+  "model_selection": {
+    "selected_model_or_fallback": "lunaris-v3-exp-c-yolo26s-seg",
+    "role": "PROVISIONAL_FALLBACK_ACTIVE",
+    "checkpoint_path": "runs/stage02b/EXP-C_yolo26s-seg_20261208T133624Z/stage2_manual/weights/best.pt",
+    "checkpoint_sha256": "373073D0B41B710206278D541D7EDC17D552C3FDAF4989C537058FA4EA9FF645",
+    "e01_available": false,
+    "e05_available": false,
+    "annotation_adjudication": {
+      "eval_conflicts_total": 25,
+      "eval_conflicts_resolved": 0,
+      "train_conflicts_total": 15,
+      "train_conflicts_resolved": 0,
+      "reconciled_v2_exists": false
+    },
+    "independent_blind_test_available": false
+  },
+  "gates": {
+    "G0": "PASSED (data_only)",
+    "G1": "NOT_PASSED (EXP-C <90% recall @ >=70% precision target; E01/E05 pending RTX 5070; 1-3px empty; 25 eval conflicts open; no untouched blind test)",
+    "G2": "NOT_PASSED (blocked by G1 + SOLAR_GEOMETRY_UNAVAILABLE null heights + unvalidated unresolved population completeness)",
+    "G3": "NOT_PASSED (offline verified via Apollo 17 & Fresh3; blocked by G1/G2 & live Stage 07C cloud verification)",
+    "G4": "NOT_PASSED (exact SE(2), PCG64/Sobol, P(H union U), & abstention verified offline; blocked by G1 & null heights)",
+    "G5": "NOT_PASSED (Apollo 17 paired comparison verified; independent held-out reviewed terrain unavailable)",
+    "G6": "NOT_PASSED (DEM slope + circumscribed A* + synthetic 06F fixtures verified; real strips & ASP/ISIS/SPICE pending)",
+    "G7": "NOT_PASSED (offline converged & feature frozen; blocked by G1-G6 & Docker/cloud Stage 07C/07D verification)"
+  },
+  "verification": {
+    "python_full_suite": {
+      "command": ".venv-ml\\Scripts\\python.exe -m pytest tests/ science/tests/ backend/tests/ -v --tb=short",
+      "collected": 220,
+      "passed": 219,
+      "skipped": 1,
+      "failed": 0,
+      "duration_seconds": 1306.99
+    },
+    "frontend_vitest": {
+      "files": 5,
+      "passed": 24,
+      "failed": 0
+    },
+    "typescript_errors": 0,
+    "eslint_errors": 0,
+    "next_production_build": {
+      "home_kb": 140,
+      "workspace_kb": 211,
+      "workspace_first_load_kb": 348
+    },
+    "openapi": {
+      "paths": 68,
+      "schemas": 47,
+      "diff_vs_live_app": 0
+    },
+    "chrome_stage07_workflow": {
+      "browser": "Chrome 158.0.8127.108",
+      "workspace_open_ms": 8632,
+      "hazard_recalc_ms": 489,
+      "model_evidence_metrics_rendered": true,
+      "union_notation_verified": true,
+      "advanced_capabilities_0_of_6_shown": true,
+      "zip_download_status": 200,
+      "zip_header_sha256_exposed": "3ceb4caaf03afceb2ca8c5f3dbbc1d38fda67751022d523dd14930d06b49a11a",
+      "zip_size_bytes": 5068259,
+      "post_terminal_job_poll_count": 0,
+      "zero_external_requests_offline": true,
+      "console_errors": 0,
+      "failed_http_responses": 0,
+      "used_js_heap_mib": 37.4
+    },
+    "fresh_image_demo": {
+      "source_file": "scientific_data/prepared/shared_evaluation_v1/test/images/000005_NAC_DTM_FRESH3_M143954642_60CM_0924_image.png",
+      "classification": "APPLICATION_INPUT_ONLY_NOT_BLIND_UNSEEN_EVAL",
+      "tier": "tier_b_nongeoreferenced",
+      "dimensions_px": [500, 500],
+      "gsd_m_per_px": 0.6,
+      "detected_boulders": 56,
+      "hazard_recalc_ms": 106.36,
+      "ai_inference_reexecuted_on_hazard_recalc": false,
+      "zip_bytes": 43598,
+      "manifest_checksums_verified": "14/14",
+      "checksum_mismatches": 0
+    },
+    "apollo17_live_export": {
+      "zip_bytes": 5069239,
+      "zip_sha256": "135033cef0ec12387b4159e9dc2ae242eccf68ed9266d2394b9e13b8054558da",
+      "manifest_checksums_verified": "29/29",
+      "checksum_mismatches": 0
+    }
+  },
+  "stage07cd_handover": {
+    "status": "HANDOVER_READY_UNEXECUTED",
+    "deploy_authorized": false,
+    "remaining_external_prerequisites": [
+      "Execute E01, E05 (yolo11s-seg), E02, E04, E08 on RTX 5070 Laptop GPU",
+      "Complete third-reviewer adjudication for 25 eval & 15 train conflicts in ml/review_app/app.py",
+      "Ingest and independently annotate untouched held-out lunar terrain for G1/G5",
+      "Acquire single-orbit LROC strips & provision remote Linux ASP/ISIS/SPICE worker if G2 height / G6 stereo desired",
+      "Execute Stage 07C/07D Docker Compose & cloud staging (PostGIS, Supabase fail-closed JWT, R2, Redis/RQ, Vercel)"
+    ]
+  }
+}

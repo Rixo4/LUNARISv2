@@ -1,0 +1,360 @@
+{
+  "generated_utc": "2026-12-07T15:30:53.826818+00:00",
+  "repo_root": "C:\\Users\\Admin\\Desktop\\Lunaris",
+  "dataset_versions": {
+    "geographic_split_active": "v2",
+    "g0_report_stage": "01C",
+    "prepared_datasets_present": true
+  },
+  "sections": {
+    "documentation": [
+      {
+        "path": "README.md",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 4330,
+        "mtime_utc": "2026-12-02T17:55:05.649827+00:00"
+      },
+      {
+        "path": "docs/TECHNICAL_LOCK.md",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 29911,
+        "mtime_utc": "2026-12-02T17:55:05.653824+00:00"
+      },
+      {
+        "path": "docs/data_card.md",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 2165,
+        "mtime_utc": "2026-12-02T17:55:05.654823+00:00"
+      },
+      {
+        "path": "docs/decisions",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-02T17:55:05.655827+00:00"
+      }
+    ],
+    "dataset_implementation": [
+      {
+        "path": "ml/datasets/stage01.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 12167,
+        "mtime_utc": "2026-12-02T17:55:05.661107+00:00"
+      },
+      {
+        "path": "ml/datasets/stage01b.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 52361,
+        "mtime_utc": "2026-12-02T17:55:05.662116+00:00"
+      },
+      {
+        "path": "ml/datasets/stage01c.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 57456,
+        "mtime_utc": "2026-12-07T15:17:37.398019+00:00"
+      },
+      {
+        "path": "ml/datasets/apollo17.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 22373,
+        "mtime_utc": "2026-12-02T17:55:05.659824+00:00"
+      },
+      {
+        "path": "ml/geometry/lunar_crs.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 6899,
+        "mtime_utc": "2026-12-02T17:55:05.665117+00:00"
+      },
+      {
+        "path": "ml/review_app/app.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 18718,
+        "mtime_utc": "2026-12-07T14:50:55.935311+00:00"
+      }
+    ],
+    "scientific_metadata": [
+      {
+        "path": "scientific_data/metadata/sources.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1548,
+        "mtime_utc": "2026-12-03T08:57:44.490364+00:00"
+      },
+      {
+        "path": "scientific_data/metadata/zenodo_records.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 2896,
+        "mtime_utc": "2026-12-02T17:55:05.708735+00:00"
+      },
+      {
+        "path": "scientific_data/metadata/lroc_pds_metadata.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 219574,
+        "mtime_utc": "2026-12-02T17:55:05.702715+00:00"
+      },
+      {
+        "path": "scientific_data/metadata/hirise_pds_metadata.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 3610,
+        "mtime_utc": "2026-12-02T17:55:05.701716+00:00"
+      },
+      {
+        "path": "scientific_data/metadata/raw_archive_inventory.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 77580,
+        "mtime_utc": "2026-12-02T17:55:05.706728+00:00"
+      },
+      {
+        "path": "scientific_data/metadata/lunar_sources.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 93330,
+        "mtime_utc": "2026-12-02T17:55:05.704730+00:00"
+      }
+    ],
+    "manifests": [
+      {
+        "path": "scientific_data/manifests/audit_report.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 6279,
+        "mtime_utc": "2026-12-02T17:55:05.674120+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/tile_audit.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1350847,
+        "mtime_utc": "2026-12-02T17:55:05.698709+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/source_review.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 33727,
+        "mtime_utc": "2026-12-07T15:18:11.762219+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/source_classification.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 9597,
+        "mtime_utc": "2026-12-02T17:55:05.689244+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/planetary_statistics.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1464,
+        "mtime_utc": "2026-12-02T17:55:05.684124+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/unresolved_sources.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 160,
+        "mtime_utc": "2026-12-02T17:55:05.699717+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/lunar_source_metadata.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 50470,
+        "mtime_utc": "2026-12-02T17:55:05.683124+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/annotation_quality_report.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 9569,
+        "mtime_utc": "2026-12-02T17:55:05.672116+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/quarantine_manifest.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 2500,
+        "mtime_utc": "2026-12-02T17:55:05.685123+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/geographic_groups.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 9196,
+        "mtime_utc": "2026-12-02T17:55:05.681116+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/split_validation_report.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1472,
+        "mtime_utc": "2026-12-02T17:55:05.692243+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/lunar_analytics.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 2016,
+        "mtime_utc": "2026-12-02T17:55:05.682117+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/experiment_dataset_manifest.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 4576,
+        "mtime_utc": "2026-12-07T15:18:11.814672+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/geographic_groups_v2.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 9202,
+        "mtime_utc": "2026-12-07T15:18:11.759175+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/split_validation_report_v2.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1946,
+        "mtime_utc": "2026-12-07T15:18:11.764216+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/split_comparison.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 1270,
+        "mtime_utc": "2026-12-07T15:18:11.766218+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/review/review_queue.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 68334,
+        "mtime_utc": "2026-12-07T15:18:12.960528+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/review/review_decisions.csv",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 29360,
+        "mtime_utc": "2026-12-06T12:16:31.346343+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/review/review_progress.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 789,
+        "mtime_utc": "2026-12-07T15:18:12.974457+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/review/annotation_corrections.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 866911,
+        "mtime_utc": "2026-12-06T11:33:11.935609+00:00"
+      },
+      {
+        "path": "scientific_data/manifests/g0_readiness_report.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 619,
+        "mtime_utc": "2026-12-07T15:20:15.379810+00:00"
+      }
+    ],
+    "prepared_datasets": [
+      {
+        "path": "scientific_data/prepared",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-07T15:29:35.140701+00:00"
+      },
+      {
+        "path": "scientific_data/prepared/lunar_manual_v1",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-07T15:28:02.176524+00:00"
+      },
+      {
+        "path": "scientific_data/prepared/lunar_mixed_v1",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-07T15:29:04.590958+00:00"
+      },
+      {
+        "path": "scientific_data/prepared/lunar_finetune_v1",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-07T15:30:05.175850+00:00"
+      },
+      {
+        "path": "scientific_data/prepared/shared_evaluation_v1",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-07T15:27:52.008640+00:00"
+      }
+    ],
+    "raw_and_demo_data": [
+      {
+        "path": "scientific_data/downloads",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-03T08:58:03.057348+00:00"
+      },
+      {
+        "path": "scientific_data/extracted",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-03T09:06:04.532461+00:00"
+      },
+      {
+        "path": "scientific_data/sample_regions/apollo17",
+        "exists": true,
+        "type": "dir",
+        "mtime_utc": "2026-12-03T08:57:44.488364+00:00"
+      },
+      {
+        "path": "scientific_data/sample_regions/apollo17/validation_report.json",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 566,
+        "mtime_utc": "2026-12-03T08:57:44.488364+00:00"
+      }
+    ],
+    "tests": [
+      {
+        "path": "tests/test_stage01.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 2738,
+        "mtime_utc": "2026-12-02T17:55:05.711732+00:00"
+      },
+      {
+        "path": "tests/test_stage01b.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 11597,
+        "mtime_utc": "2026-12-02T17:55:05.712733+00:00"
+      },
+      {
+        "path": "tests/test_stage01c.py",
+        "exists": true,
+        "type": "file",
+        "size_bytes": 25553,
+        "mtime_utc": "2026-12-07T15:30:09.761729+00:00"
+      }
+    ]
+  },
+  "missing_prerequisites": []
+}

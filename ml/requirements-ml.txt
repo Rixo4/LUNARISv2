@@ -1,0 +1,28 @@
+# LUNARIS V3.1 Stage 02 ML Environment Requirements (Python 3.11)
+#
+# Local CPU workstation install (no NVIDIA GPU):
+#   uv venv .venv-ml --python 3.11 --seed
+#   uv pip install --python .venv-ml/Scripts/python.exe --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu -r ml/requirements-ml.txt
+#
+# CUDA GPU workstation / Google Colab install (CUDA 12.x):
+#   pip install -r ml/requirements-ml.txt
+#
+# Exact pinned lockfile of verified local .venv-ml packages: ml/requirements-lock.txt
+
+torch>=2.6.0
+torchvision>=0.21.0
+ultralytics>=8.4.0
+sahi>=0.14.0
+opencv-python>=4.10.0
+numpy>=2.0.0
+scipy>=1.14.0
+shapely>=2.0.0
+pillow>=11.0.0
+pandas>=2.2.0
+pyyaml>=6.0.0
+matplotlib>=3.9.0
+scikit-learn>=1.5.0
+scikit-image>=0.24.0
+tensorboard>=2.18.0
+pytest>=8.0.0
+psutil>=6.0.0

@@ -1,0 +1,318 @@
+{
+  "provenance": {
+    "image_id": "orthomosaic.tif",
+    "product_id": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM",
+    "solar_geometry": {
+      "available": false,
+      "status": "SOLAR_GEOMETRY_UNAVAILABLE",
+      "solar_incidence_deg": null,
+      "solar_elevation_deg": null,
+      "solar_azimuth_deg": null,
+      "shadow_azimuth_deg": null,
+      "emission_angle_deg": null,
+      "phase_angle_deg": null,
+      "azimuth_convention": "clockwise_from_north",
+      "incidence_reference": "reference_sphere",
+      "solar_incidence_uncertainty_deg": null,
+      "solar_azimuth_uncertainty_deg": null,
+      "acquisition_timestamp_utc": null,
+      "source_product_id": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM",
+      "is_multi_acquisition_mosaic": true,
+      "has_verified_pixel_seam_backplane": false,
+      "reason": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM is a 6-pair multi-orbit brightness-equalized mosaic (2010-07-28 to 2011-05-11; incidence 38.97..65.22 deg; mixed morning/afternoon azimuths) without a per-pixel acquisition/solar-geometry seam backplane."
+    },
+    "source_urls": [
+      "https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO17_2M",
+      "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/APOLLO17_2M/NAC_DTM_APOLLO17_2M_MOSAIC_60CM.TIF",
+      "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO17_2M/NAC_DTM_APOLLO17_2M_README.TXT"
+    ],
+    "acquisition_time_window_utc": [
+      "2010-07-28T19:35:36",
+      "2011-05-11T11:33:38"
+    ],
+    "is_controlled_mosaic": true,
+    "has_pixel_seam_backplane": false,
+    "missing_fields": [
+      "per_pixel_acquisition_seam_backplane",
+      "verified_local_solar_incidence_deg",
+      "verified_local_solar_azimuth_deg",
+      "verified_emission_angle_deg",
+      "verified_phase_angle_deg",
+      "radiometric_if_scale_offset"
+    ],
+    "constituent_acquisitions": [
+      {
+        "strip": "NAC_DTM_APOLLO17_1_M134985003",
+        "nac_pair": [
+          "M134985003 L/R",
+          "M134991788 L/R"
+        ],
+        "if_multiplier": 2.149944202,
+        "start_time_utc": "2010-07-28T19:35:36",
+        "left_incidence_deg": 63.73,
+        "emission_deg": 22.22,
+        "phase_deg": 85.6,
+        "north_azimuth_ccw_deg": 75.23,
+        "sub_solar_azimuth_ccw_deg": 195.98,
+        "approx_lon_span_e": [
+          30.72,
+          30.89
+        ],
+        "approx_lat_span_n": [
+          19.47,
+          20.42
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M134985003LC"
+      },
+      {
+        "strip": "NAC_DTM_APOLLO17_2_M137346262",
+        "nac_pair": [
+          "M137346262 L/R",
+          "M137353046 L/R"
+        ],
+        "if_multiplier": 1.242506123,
+        "start_time_utc": "2010-08-25T03:29:54",
+        "left_incidence_deg": 40.56,
+        "emission_deg": 19.87,
+        "phase_deg": 58.81,
+        "north_azimuth_ccw_deg": 76.66,
+        "sub_solar_azimuth_ccw_deg": 212.96,
+        "approx_lon_span_e": [
+          30.43,
+          30.52
+        ],
+        "approx_lat_span_n": [
+          19.46,
+          20.41
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M137346262LC"
+      },
+      {
+        "strip": "NAC_DTM_APOLLO17_3_M144415885",
+        "nac_pair": [
+          "M144415885 L/R",
+          "M144422670 L/R"
+        ],
+        "if_multiplier": 0.986878055,
+        "start_time_utc": "2010-11-14T23:16:58",
+        "left_incidence_deg": 50.21,
+        "emission_deg": 29.12,
+        "phase_deg": 24.43,
+        "north_azimuth_ccw_deg": 251.12,
+        "sub_solar_azimuth_ccw_deg": 162.16,
+        "approx_lon_span_e": [
+          31.08,
+          31.18
+        ],
+        "approx_lat_span_n": [
+          19.83,
+          20.77
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M144415885LC"
+      },
+      {
+        "strip": "NAC_DTM_APOLLO17_4_M150314689",
+        "nac_pair": [
+          "M150314689 L/R",
+          "M150321473 L/R"
+        ],
+        "if_multiplier": 2.121681353,
+        "start_time_utc": "2011-01-22T05:50:21",
+        "left_incidence_deg": 64.38,
+        "emission_deg": 23.78,
+        "phase_deg": 87.89,
+        "north_azimuth_ccw_deg": 74.59,
+        "sub_solar_azimuth_ccw_deg": 194.26,
+        "approx_lon_span_e": [
+          30.32,
+          30.48
+        ],
+        "approx_lat_span_n": [
+          19.8,
+          20.75
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M150314689LC"
+      },
+      {
+        "strip": "NAC_DTM_APOLLO17_5_M152669024",
+        "nac_pair": [
+          "M152669024 L/R",
+          "M152675807 L/R"
+        ],
+        "if_multiplier": 1.310521111,
+        "start_time_utc": "2011-02-18T11:49:16",
+        "left_incidence_deg": 38.97,
+        "emission_deg": 26.36,
+        "phase_deg": 63.72,
+        "north_azimuth_ccw_deg": 73.08,
+        "sub_solar_azimuth_ccw_deg": 212.57,
+        "approx_lon_span_e": [
+          30.86,
+          31.02
+        ],
+        "approx_lat_span_n": [
+          19.67,
+          20.62
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M152669024LC"
+      },
+      {
+        "strip": "NAC_DTM_APOLLO17_6_M159746082",
+        "nac_pair": [
+          "M159746082 L/R",
+          "M159752868 L/R"
+        ],
+        "if_multiplier": 0.984250856,
+        "start_time_utc": "2011-05-11T09:40:14",
+        "left_incidence_deg": 49.56,
+        "emission_deg": 19.98,
+        "phase_deg": 30.79,
+        "north_azimuth_ccw_deg": 257.02,
+        "sub_solar_azimuth_ccw_deg": 165.23,
+        "approx_lon_span_e": [
+          30.64,
+          30.73
+        ],
+        "approx_lat_span_n": [
+          19.53,
+          20.48
+        ],
+        "cdr_url": "https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M159746082LC"
+      }
+    ],
+    "notes": [
+      "Single solar angle intentionally withheld to avoid mosaic illumination fabrication.",
+      "README explicitly notes: 'ORTHOPHOTO NOTE: These orthophotos do not include scale and offset information.'"
+    ]
+  },
+  "shadow_detection_summary": {
+    "total_dark_components": 213,
+    "compact_candidate_shadows": 211,
+    "terrain_or_crater_scale_darks": 1,
+    "ambiguous_low_contrast_components": 1,
+    "solar_geometry_verified": false
+  },
+  "association_counts": {
+    "DIRECTION_CONSISTENT": 0,
+    "AMBIGUOUS": 0,
+    "SHADOW_NOT_FOUND": 0,
+    "MULTIPLE_CANDIDATES": 0,
+    "SHADOW_CLIPPED": 0,
+    "SOLAR_GEOMETRY_UNAVAILABLE": 237
+  },
+  "height_status_counts": {
+    "FLAT_TERRAIN_CONDITIONAL": 0,
+    "TERRAIN_CORRECTED_CONDITIONAL": 0,
+    "INSUFFICIENT_GEOMETRY": 0,
+    "UNAVAILABLE": 237
+  },
+  "height_screening_summary": {
+    "mission_id": "apollo17_vertical_clearance_check",
+    "max_allowable_height_m": 0.5,
+    "required_vertical_clearance_m": 0.5,
+    "max_height_uncertainty_m": null,
+    "screening_status": "ABSTAINED_HEIGHT_UNAVAILABLE",
+    "boulder_height_screening_counts": {
+      "WITHIN_ALLOWABLE_HEIGHT": 0,
+      "EXCEEDS_ALLOWABLE_HEIGHT": 0,
+      "UNCERTAINTY_EXCEEDS_LIMIT": 0,
+      "ABSTAINED_HEIGHT_UNAVAILABLE": 237
+    },
+    "note": "Unmeasured boulder heights NEVER classified as safe / within allowable height."
+  },
+  "ai_inference_reexecuted": false,
+  "runtime_ms": 1055.357,
+  "synthetic_validation_suite": [
+    {
+      "case": "flat_60inc_90az",
+      "true_height_m": 5.0,
+      "expected_shadow_m": 8.6603,
+      "measured_shadow_m": 8.7775,
+      "estimated_height_m": 5.0677,
+      "height_error_m": 0.0677,
+      "height_bounds_m": [
+        4.8246,
+        5.3176
+      ],
+      "method": "FLAT_TERRAIN_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    },
+    {
+      "case": "flat_75inc_210az",
+      "true_height_m": 3.5,
+      "expected_shadow_m": 13.0622,
+      "measured_shadow_m": 13.279,
+      "estimated_height_m": 3.5581,
+      "height_error_m": 0.0581,
+      "height_bounds_m": [
+        3.3695,
+        3.7519
+      ],
+      "method": "FLAT_TERRAIN_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    },
+    {
+      "case": "rotated_25deg",
+      "true_height_m": 4.2,
+      "expected_shadow_m": 9.0069,
+      "measured_shadow_m": 9.3306,
+      "estimated_height_m": 4.3509,
+      "height_error_m": 0.1509,
+      "height_bounds_m": [
+        4.1383,
+        4.5697
+      ],
+      "method": "FLAT_TERRAIN_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    },
+    {
+      "case": "nonsquare_px",
+      "true_height_m": 4.0,
+      "expected_shadow_m": 6.9282,
+      "measured_shadow_m": 7.46,
+      "estimated_height_m": 4.307,
+      "height_error_m": 0.307,
+      "height_bounds_m": [
+        4.0775,
+        4.5433
+      ],
+      "method": "FLAT_TERRAIN_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    },
+    {
+      "case": "uphill_slope",
+      "true_height_m": 6.0,
+      "expected_shadow_m": 9.6503,
+      "measured_shadow_m": 9.7775,
+      "estimated_height_m": 6.079,
+      "height_error_m": 0.079,
+      "height_bounds_m": [
+        5.8616,
+        6.3026
+      ],
+      "method": "TERRAIN_CORRECTED_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    },
+    {
+      "case": "downhill_slope",
+      "true_height_m": 5.0,
+      "expected_shadow_m": 13.9393,
+      "measured_shadow_m": 14.2775,
+      "estimated_height_m": 5.1213,
+      "height_error_m": 0.1213,
+      "height_bounds_m": [
+        4.8563,
+        5.3929
+      ],
+      "method": "TERRAIN_CORRECTED_CONDITIONAL",
+      "assoc_status": "DIRECTION_CONSISTENT"
+    }
+  ],
+  "enriched_catalogue_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_photometry_v1\\boulder_catalogue_stage03e.json",
+  "visualizations": {
+    "apollo17_candidate_dark_regions_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_photometry_v1\\apollo17_candidate_dark_regions.png",
+    "apollo17_unavailable_height_explanation_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_photometry_v1\\apollo17_unavailable_height_explanation.png",
+    "synthetic_photometry_validation_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_photometry_v1\\synthetic_photometry_validation.png"
+  },
+  "scientific_distinction": "Synthetic suite verifies mathematical height equations & affine/slope transformations; Apollo 17 orthomosaic returns SOLAR_GEOMETRY_UNAVAILABLE and preserves all 237 heights as null."
+}

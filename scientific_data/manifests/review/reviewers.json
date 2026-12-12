@@ -1,0 +1,14 @@
+{
+  "accounts": {
+    "oxo": {
+      "salt": "6b7d68883b7558a9aae8e9384b8d3643",
+      "passcode_hash": "8978bc0989d2624af4c1a36c4ca5ee1c4f5b68dfa928f35a15500de5ddb75e4a",
+      "role": "reviewer"
+    },
+    "rix": {
+      "salt": "855d10fc74ed4ce7b652ad8da33be244",
+      "passcode_hash": "c1a2713c0eda7ab634f45eecfa2a54ede8fbcbfc555845ed41715366cf2be816",
+      "role": "reviewer"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "chrome": {
+    "browser": "chrome",
+    "workflows": {
+      "workflowA_apollo17Exploration": true,
+      "workflowB_freshTierBInference": true,
+      "workflowC_reviewAndRestore": true,
+      "workflowD_exportVerified": true,
+      "workflowE_connectionRecovery": true
+    },
+    "checks": {
+      "terrain3dWebglRendered": true,
+      "exportZipVerified": true,
+      "postExportTerrain3dEnabled": true,
+      "terminalJobPollingStopped": true,
+      "postTerminalJobPollCount": 0,
+      "guidedDemo16StepsVerified": true,
+      "zeroExternalRequestsOffline": true
+    },
+    "timings": {
+      "entryLoad": {
+        "n": 3,
+        "medianMs": 2837,
+        "p95Ms": 3612,
+        "samplesMs": [
+          2837,
+          3612,
+          2712
+        ]
+      },
+      "workspaceInit": {
+        "n": 3,
+        "medianMs": 1147,
+        "p95Ms": 1174,
+        "samplesMs": [
+          1174,
+          1147,
+          566
+        ]
+      },
+      "regional2dSwitch": {
+        "n": 3,
+        "medianMs": 764,
+        "p95Ms": 1100,
+        "samplesMs": [
+          1100,
+          733,
+          764
+        ]
+      },
+      "terrain3dSwitch": {
+        "n": 3,
+        "medianMs": 1016,
+        "p95Ms": 1049,
+        "samplesMs": [
+          1049,
+          1016,
+          1013
+        ]
+      },
+      "boulderSelectMs": 349,
+      "hazardRecalcMs": 457,
+      "exportGenerateMs": 25540
+    },
+    "memory": {
+      "usedJSHeapMiB": 62.5,
+      "totalJSHeapMiB": 82.1
+    },
+    "consoleErrors": [],
+    "failedHttpResponses": [],
+    "externalNetworkRequests": [],
+    "screenshots": {
+      "01_entry": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\01_entry.png",
+      "02_workspace_main": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\02_workspace_main.png",
+      "03_discovery_globe": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\03_discovery_globe.png",
+      "04_regional_2d": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\04_regional_2d.png",
+      "10_terrain_3d_apollo17": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\10_terrain_3d_apollo17.png",
+      "11_terrain_3d_slope_overlay": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\11_terrain_3d_slope_overlay.png",
+      "05_boulder_inspection": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\05_boulder_inspection.png",
+      "06_hazard_controls": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\06_hazard_controls.png",
+      "07_scientific_intel_dashboard": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\07_scientific_intel_dashboard.png",
+      "08_model_evidence_panel": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\08_model_evidence_panel.png",
+      "09_uncertainty_intelligence": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\09_uncertainty_intelligence.png",
+      "12_analysis_upload_wizard": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\12_analysis_upload_wizard.png",
+      "13_processing_job_stream": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\13_processing_job_stream.png",
+      "14_polygon_editor": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\14_polygon_editor.png",
+      "15_revision_timeline": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\15_revision_timeline.png",
+      "16_scientific_export": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\16_scientific_export.png",
+      "17_command_palette": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\17_command_palette.png",
+      "18_presentation_mode": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\18_presentation_mode.png",
+      "19_light_theme": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\19_light_theme.png",
+      "20_compact_laptop_1366x768": "C:\\Users\\shrih\\.gemini\\antigravity\\brain\\d82a0582-9175-4bb4-bfd5-a7e7f25517b1\\scratch\\stage05g_screenshots\\20_compact_laptop_1366x768.png"
+    },
+    "simulatedOutageExpectedErrors": 2
+  },
+  "edge": {
+    "browser": "msedge",
+    "terrainMode": "webgl",
+    "passed": true,
+    "errors": [],
+    "failed": []
+  },
+  "http429Count": 0,
+  "generatedUtc": "2026-12-09T16:23:49.318Z"
+}

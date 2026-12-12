@@ -1,0 +1,84 @@
+{
+  "generated_utc": "2026-12-06T11:26:00Z",
+  "mode": "verification_only_no_automatic_remediation",
+  "final_status": "G0_BLOCKED_EXPORT_FAILURE",
+  "evaluation_audit": {
+    "evaluation_tiles_verified": 98,
+    "approved_tiles_recalculated": 98,
+    "pending_tiles_recalculated": 0,
+    "correction_requested_recalculated": 0,
+    "unresolved_recalculated": 0,
+    "rejected_recalculated": 0,
+    "total_unique_queued_tiles_approved": 192,
+    "csv_total_rows": 192,
+    "csv_unique_images": 192,
+    "reviewers": {
+      "rix": 129,
+      "oxo": 63
+    },
+    "reviewer_identity_limitation": "Reviewer IDs ('rix', 'oxo') are freely entered strings in the local review app without cryptographic authentication.",
+    "stale_manifest_detected": {
+      "review_progress_json_approved": 133,
+      "experiment_dataset_manifest_approved_for_evaluation": false
+    }
+  },
+  "correction_audit": {
+    "polygon_correction_records": 1,
+    "corrected_tile": "boulder2024/train/images/M104827900_0637_image.png",
+    "correction_author": "rix",
+    "independent_reviewer": "oxo",
+    "author_differs_from_reviewer": true,
+    "polygon_geometry_valid": true,
+    "changed_polygons": {
+      "added": 0,
+      "removed": 0
+    },
+    "overlay_file": "scientific_data/manifests/review/corrected_labels/M104827900_0637_image_v1.txt",
+    "recorded_polygons_sha256": "91c345d5c2bc9258668a05986044bece288aaaf74bf3ee29be4d558aa6ded8b2",
+    "overlay_file_sha256_matches_recorded": false,
+    "sha256_mismatch_reason": "Overlay file on disk was written with Windows CRLF (\\r\\n) at 2026-12-06T10:46:31Z before the LF write_bytes fix, causing digest mismatch against LF-hashed polygons_sha256.",
+    "tiles_reapproved_without_polygon_correction_record": 58
+  },
+  "source_integrity": {
+    "extracted_files_verified": 4976,
+    "checksum_mismatches": 0,
+    "original_sources_modified": false,
+    "geographic_leakage_free": true,
+    "cross_split_leaks": 0
+  },
+  "stage01c_export_verification": {
+    "prepared_dir_exists": false,
+    "exported_label_count": 0,
+    "temp_export_dry_run_passed": false,
+    "temp_export_error": "ValueError: Correction overlay SHA-256 mismatch: corrected_labels/M104827900_0637_image_v1.txt"
+  },
+  "automated_tests": {
+    "command": ".\\.venv-train\\Scripts\\python.exe -m unittest discover -s tests -v",
+    "total": 44,
+    "passed": 44,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 18.447
+  },
+  "g0_checks": {
+    "1_all_planetary_sources_classified": true,
+    "2_lunar_source_metadata_verified": true,
+    "3_dataset_licensing_documented_and_approved": true,
+    "4_invalid_and_quarantined_annotations_accounted_for": true,
+    "5_geographic_groups_validated": true,
+    "6_training_val_test_spatially_independent": true,
+    "7_evaluation_labels_human_approved": false,
+    "8_coverage_completeness_reviewed": true,
+    "9_mixed_provenance_identified": true,
+    "10_approved_yolo_datasets_exported": false,
+    "11_dataset_files_match_manifests": true,
+    "12_apollo17_imagery_and_dem_validated": true
+  },
+  "readiness_status": "BLOCKED",
+  "outstanding_blockers": [
+    "Correction overlay SHA-256 mismatch on M104827900_0637_image_v1.txt (CRLF vs LF) blocks Stage01C export.",
+    "scientific_data/manifests/experiment_dataset_manifest.json and review_progress.json on disk are stale (pre-re-review).",
+    "scientific_data/prepared/{shared_evaluation_v1,lunar_manual_v1,lunar_mixed_v1,lunar_finetune_v1} have not been exported."
+  ]
+}

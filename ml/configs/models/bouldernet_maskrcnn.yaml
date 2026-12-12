@@ -1,0 +1,31 @@
+# Scientific Reference: Original BoulderNet (2023) vs Updated BOULDERING2024 YOLO Benchmark
+#
+# Important Scientific Distinction:
+# 1. Original BoulderNet (Nils et al., 2023, JGR Planets, doi:10.1029/2023JE008013,
+#    Zenodo 8171052) used Mask R-CNN (ResNet-50-FPN) in Detectron2/PyTorch.
+# 2. Updated BOULDERING 2024 (Zenodo 14250874, github.com/astroNils/YOLOv8-BeyondEarth)
+#    is a YOLO-based (YOLOv8-seg) planetary boulder segmentation benchmark.
+#
+# E09 runs the updated YOLO-based BOULDERING2024 benchmark (yolov8s-seg.pt) via the
+# Ultralytics pipeline while recording the original Mask R-CNN BoulderNet reference
+# (torchvision maskrcnn_resnet50_fpn_v2) for architectural provenance.
+
+model_id: bouldernet-yolo-vs-maskrcnn-ref
+weights: yolov8s-seg.pt
+family: yolov8_bouldering2024_benchmark
+original_bouldernet_arch: maskrcnn_resnet50_fpn_v2
+original_bouldernet_record: https://zenodo.org/records/8171052
+original_bouldernet_doi: https://doi.org/10.1029/2023JE008013
+updated_bouldering_record: https://zenodo.org/records/14250874
+updated_bouldering_repo: https://github.com/astroNils/YOLOv8-BeyondEarth
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+default_mask_ratio: 2
+max_det_target: 1000
+architecture_notes:
+  - Never conflate original Mask R-CNN BoulderNet (2023) with updated YOLOv8-seg BOULDERING2024 (2024).
+  - Never treat regions overlapping Zenodo 8171052 as independent test data without leakage audit.
+license: AGPL-3.0 (Ultralytics) / CC-BY-4.0 (Zenodo references)

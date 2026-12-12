@@ -1,0 +1,1797 @@
+{
+  "apollo17_population": {
+    "schema_record": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "model_checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+      "inference_profile": "regional_scan",
+      "survey_area_m2": 253706.748,
+      "diameter_definition": "equivalent_diameter_m",
+      "observed_population_count": 237,
+      "fitting_population_count": 175,
+      "fitting_diameter_min_m": 3.0,
+      "fitting_diameter_max_m": null,
+      "distribution_type": "exponential",
+      "distribution_parameters": {
+        "params": {
+          "lambda_per_m": 0.542187,
+          "K0_at_0m": 0.003508
+        },
+        "n_ref_per_m2": 0.00068977,
+        "ks_statistic": 0.06297,
+        "ks_pvalue": 0.281,
+        "aic": 566.2503
+      },
+      "unresolved_diameter_interval_m": [
+        0.3,
+        3.0
+      ],
+      "estimated_unresolved_density_per_m2": null,
+      "estimated_unresolved_abundance": null,
+      "uncertainty_interval": null,
+      "uncertainty_type": "descriptive_sensitivity_only",
+      "completeness_model_status": "COMPLETENESS_UNESTABLISHED",
+      "validation_status": "DESCRIPTIVE_ONLY",
+      "assumptions": [
+        "Continuous domain MLE conditioned on [3.0000, inf) m.",
+        "Assumes detections within fitting range reflect independent draws from conditional distribution.",
+        "Profile 'regional_scan' has no direct benchmark record in Stage 02 validation registry (benchmarked methods: ['adaptive_multiscale', 'overlapping_tiled_256', 'sahi_256', 'standard_yolo']).",
+        "Detector G1 status='G1_NOT_PASSED_FALLBACK_ACTIVE' (scientifically_optimized=False): fallback checkpoint active.",
+        "Provisional 5 px screening threshold does NOT imply 100% completeness above 5 px."
+      ],
+      "quality_flags": [
+        "REGION_LEVEL_ONLY",
+        "COMPLETENESS_NOT_ESTABLISHED",
+        "NO_CO_LOCATED_EXTERNAL_VALIDATION",
+        "STAGE02_G1_PENDING_FALLBACK_ACTIVE"
+      ],
+      "provenance": {
+        "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+        "gsd_m_per_px": 0.6,
+        "eval_fingerprint_sha256": null,
+        "spatial_support_level": "REGION_LEVEL_ONLY",
+        "external_validation_available": false,
+        "best_in_sample_aic_family": "exponential",
+        "fabricated_individual_coordinates": false
+      },
+      "schema_version": "3.1.0-stage03f"
+    },
+    "observed_sfd_equivalent_diameter": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "diameter_definition": "equivalent_diameter_m",
+      "survey_area_m2": 253706.748,
+      "nominal_raster_area_m2": 254016.0,
+      "mapped_count": 237,
+      "rejected_or_excluded_counts": {
+        "invalid_or_missing_diameter": 0,
+        "excluded_invalid_coverage": 0,
+        "below_min_confidence": 0,
+        "outside_diameter_bounds": 0
+      },
+      "equivalent_diameter_summary_m": {
+        "count": 237,
+        "min": 1.5868,
+        "p10": 2.3439,
+        "q25": 2.9879,
+        "median": 3.7368,
+        "mean": 4.2252,
+        "q75": 4.712,
+        "p90": 6.7932,
+        "max": 13.4645,
+        "std": 1.8976
+      },
+      "feret_max_summary_m": {
+        "count": 237,
+        "min": 2.1616,
+        "p10": 2.9987,
+        "q25": 3.8401,
+        "median": 5.0881,
+        "mean": 5.4699,
+        "q75": 5.9975,
+        "p90": 8.5234,
+        "max": 17.7244,
+        "std": 2.3495
+      },
+      "mapped_polygon_area_m2": 3990.4129,
+      "mapped_fractional_area": 0.015728,
+      "mapped_fractional_area_pct": 1.5728,
+      "unioned_occupied_rock_area_m2": 3989.3341,
+      "unioned_occupied_fractional_area": 0.015724,
+      "unioned_occupied_fractional_area_pct": 1.5724,
+      "area_definition_note": "mapped_polygon_area_m2 is summed per-boulder polygon area (before overlap union); unioned_occupied_rock_area_m2 deduplicates adjacent overlaps & clips to observed AOI (Stage 03C unary_union).",
+      "circular_equivalent_area_m2": 3990.4071,
+      "circular_fractional_area": 0.015728,
+      "total_density_per_m2": 0.00093415,
+      "total_density_per_100m2": 0.093415,
+      "total_density_per_km2": 934.15,
+      "bin_ratio": 1.2589254117941673,
+      "non_empty_bin_count": 10,
+      "log_bins": [
+        {
+          "d_low_m": 1.58489,
+          "d_high_m": 1.99526,
+          "d_mid_geom_m": 1.77828,
+          "bin_width_m": 0.41037,
+          "count": 9,
+          "cumulative_count_ge_d_low": 237,
+          "differential_density_per_m2_per_m": 8.644e-05,
+          "cumulative_density_per_m2": 0.00093415,
+          "cumulative_density_per_100m2": 0.093415,
+          "bin_mapped_polygon_area_m2": 23.19247,
+          "cumulative_mapped_fractional_area": 0.015728,
+          "cumulative_circular_fractional_area": 0.015728,
+          "poisson_count_sigma": 3.0
+        },
+        {
+          "d_low_m": 1.99526,
+          "d_high_m": 2.51189,
+          "d_mid_geom_m": 2.23872,
+          "bin_width_m": 0.51662,
+          "count": 21,
+          "cumulative_count_ge_d_low": 228,
+          "differential_density_per_m2_per_m": 0.00016022,
+          "cumulative_density_per_m2": 0.00089868,
+          "cumulative_density_per_100m2": 0.089868,
+          "bin_mapped_polygon_area_m2": 84.31713,
+          "cumulative_mapped_fractional_area": 0.015637,
+          "cumulative_circular_fractional_area": 0.015637,
+          "poisson_count_sigma": 4.5826
+        },
+        {
+          "d_low_m": 2.51189,
+          "d_high_m": 3.16228,
+          "d_mid_geom_m": 2.81838,
+          "bin_width_m": 0.65039,
+          "count": 37,
+          "cumulative_count_ge_d_low": 207,
+          "differential_density_per_m2_per_m": 0.00022423,
+          "cumulative_density_per_m2": 0.0008159,
+          "cumulative_density_per_100m2": 0.08159,
+          "bin_mapped_polygon_area_m2": 235.33331,
+          "cumulative_mapped_fractional_area": 0.015305,
+          "cumulative_circular_fractional_area": 0.015305,
+          "poisson_count_sigma": 6.0828
+        },
+        {
+          "d_low_m": 3.16228,
+          "d_high_m": 3.98107,
+          "d_mid_geom_m": 3.54813,
+          "bin_width_m": 0.81879,
+          "count": 62,
+          "cumulative_count_ge_d_low": 170,
+          "differential_density_per_m2_per_m": 0.00029846,
+          "cumulative_density_per_m2": 0.00067006,
+          "cumulative_density_per_100m2": 0.067006,
+          "bin_mapped_polygon_area_m2": 589.13648,
+          "cumulative_mapped_fractional_area": 0.014377,
+          "cumulative_circular_fractional_area": 0.014377,
+          "poisson_count_sigma": 7.874
+        },
+        {
+          "d_low_m": 3.98107,
+          "d_high_m": 5.01187,
+          "d_mid_geom_m": 4.46684,
+          "bin_width_m": 1.0308,
+          "count": 55,
+          "cumulative_count_ge_d_low": 108,
+          "differential_density_per_m2_per_m": 0.00021031,
+          "cumulative_density_per_m2": 0.00042569,
+          "cumulative_density_per_100m2": 0.042569,
+          "bin_mapped_polygon_area_m2": 835.26059,
+          "cumulative_mapped_fractional_area": 0.012055,
+          "cumulative_circular_fractional_area": 0.012055,
+          "poisson_count_sigma": 7.4162
+        },
+        {
+          "d_low_m": 5.01187,
+          "d_high_m": 6.30957,
+          "d_mid_geom_m": 5.62341,
+          "bin_width_m": 1.2977,
+          "count": 20,
+          "cumulative_count_ge_d_low": 53,
+          "differential_density_per_m2_per_m": 6.075e-05,
+          "cumulative_density_per_m2": 0.0002089,
+          "cumulative_density_per_100m2": 0.02089,
+          "bin_mapped_polygon_area_m2": 501.77069,
+          "cumulative_mapped_fractional_area": 0.008763,
+          "cumulative_circular_fractional_area": 0.008763,
+          "poisson_count_sigma": 4.4721
+        },
+        {
+          "d_low_m": 6.30957,
+          "d_high_m": 7.94328,
+          "d_mid_geom_m": 7.07946,
+          "bin_width_m": 1.63371,
+          "count": 21,
+          "cumulative_count_ge_d_low": 33,
+          "differential_density_per_m2_per_m": 5.067e-05,
+          "cumulative_density_per_m2": 0.00013007,
+          "cumulative_density_per_100m2": 0.013007,
+          "bin_mapped_polygon_area_m2": 813.33519,
+          "cumulative_mapped_fractional_area": 0.006785,
+          "cumulative_circular_fractional_area": 0.006785,
+          "poisson_count_sigma": 4.5826
+        },
+        {
+          "d_low_m": 7.94328,
+          "d_high_m": 10.0,
+          "d_mid_geom_m": 8.91251,
+          "bin_width_m": 2.05672,
+          "count": 9,
+          "cumulative_count_ge_d_low": 12,
+          "differential_density_per_m2_per_m": 1.725e-05,
+          "cumulative_density_per_m2": 4.73e-05,
+          "cumulative_density_per_100m2": 0.00473,
+          "bin_mapped_polygon_area_m2": 557.31651,
+          "cumulative_mapped_fractional_area": 0.003579,
+          "cumulative_circular_fractional_area": 0.003579,
+          "poisson_count_sigma": 3.0
+        },
+        {
+          "d_low_m": 10.0,
+          "d_high_m": 12.58925,
+          "d_mid_geom_m": 11.22018,
+          "bin_width_m": 2.58925,
+          "count": 1,
+          "cumulative_count_ge_d_low": 3,
+          "differential_density_per_m2_per_m": 1.52e-06,
+          "cumulative_density_per_m2": 1.182e-05,
+          "cumulative_density_per_100m2": 0.001182,
+          "bin_mapped_polygon_area_m2": 80.35983,
+          "cumulative_mapped_fractional_area": 0.001383,
+          "cumulative_circular_fractional_area": 0.001383,
+          "poisson_count_sigma": 1.0
+        },
+        {
+          "d_low_m": 12.58925,
+          "d_high_m": 15.84893,
+          "d_mid_geom_m": 14.12538,
+          "bin_width_m": 3.25968,
+          "count": 2,
+          "cumulative_count_ge_d_low": 2,
+          "differential_density_per_m2_per_m": 2.42e-06,
+          "cumulative_density_per_m2": 7.88e-06,
+          "cumulative_density_per_100m2": 0.000788,
+          "bin_mapped_polygon_area_m2": 270.39074,
+          "cumulative_mapped_fractional_area": 0.001066,
+          "cumulative_circular_fractional_area": 0.001066,
+          "poisson_count_sigma": 1.4142
+        }
+      ],
+      "notes": [
+        "Survey densities normalized by valid surveyed area 253706.748 m^2 (not uncorrected nominal raster extent).",
+        "Active diameter definition='equivalent_diameter_m'; equivalent circular and Feret diameters reported separately without mixing.",
+        "Cumulative fractional area computed from mapped polygons (summed without union) alongside circular equivalent comparison."
+      ]
+    },
+    "observed_sfd_feret_max": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "diameter_definition": "feret_max_m",
+      "survey_area_m2": 253706.748,
+      "nominal_raster_area_m2": 254016.0,
+      "mapped_count": 237,
+      "rejected_or_excluded_counts": {
+        "invalid_or_missing_diameter": 0,
+        "excluded_invalid_coverage": 0,
+        "below_min_confidence": 0,
+        "outside_diameter_bounds": 0
+      },
+      "equivalent_diameter_summary_m": {
+        "count": 237,
+        "min": 1.5868,
+        "p10": 2.3439,
+        "q25": 2.9879,
+        "median": 3.7368,
+        "mean": 4.2252,
+        "q75": 4.712,
+        "p90": 6.7932,
+        "max": 13.4645,
+        "std": 1.8976
+      },
+      "feret_max_summary_m": {
+        "count": 237,
+        "min": 2.1616,
+        "p10": 2.9987,
+        "q25": 3.8401,
+        "median": 5.0881,
+        "mean": 5.4699,
+        "q75": 5.9975,
+        "p90": 8.5234,
+        "max": 17.7244,
+        "std": 2.3495
+      },
+      "mapped_polygon_area_m2": 3990.4129,
+      "mapped_fractional_area": 0.015728,
+      "mapped_fractional_area_pct": 1.5728,
+      "unioned_occupied_rock_area_m2": 3989.3341,
+      "unioned_occupied_fractional_area": 0.015724,
+      "unioned_occupied_fractional_area_pct": 1.5724,
+      "area_definition_note": "mapped_polygon_area_m2 is summed per-boulder polygon area (before overlap union); unioned_occupied_rock_area_m2 deduplicates adjacent overlaps & clips to observed AOI (Stage 03C unary_union).",
+      "circular_equivalent_area_m2": 6592.3759,
+      "circular_fractional_area": 0.025984,
+      "total_density_per_m2": 0.00093415,
+      "total_density_per_100m2": 0.093415,
+      "total_density_per_km2": 934.15,
+      "bin_ratio": 1.2589254117941673,
+      "non_empty_bin_count": 10,
+      "log_bins": [
+        {
+          "d_low_m": 1.99526,
+          "d_high_m": 2.51189,
+          "d_mid_geom_m": 2.23872,
+          "bin_width_m": 0.51662,
+          "count": 3,
+          "cumulative_count_ge_d_low": 237,
+          "differential_density_per_m2_per_m": 2.289e-05,
+          "cumulative_density_per_m2": 0.00093415,
+          "cumulative_density_per_100m2": 0.093415,
+          "bin_mapped_polygon_area_m2": 6.29258,
+          "cumulative_mapped_fractional_area": 0.015728,
+          "cumulative_circular_fractional_area": 0.025984,
+          "poisson_count_sigma": 1.7321
+        },
+        {
+          "d_low_m": 2.51189,
+          "d_high_m": 3.16228,
+          "d_mid_geom_m": 2.81838,
+          "bin_width_m": 0.65039,
+          "count": 23,
+          "cumulative_count_ge_d_low": 234,
+          "differential_density_per_m2_per_m": 0.00013939,
+          "cumulative_density_per_m2": 0.00092232,
+          "cumulative_density_per_100m2": 0.092232,
+          "bin_mapped_polygon_area_m2": 82.69982,
+          "cumulative_mapped_fractional_area": 0.015704,
+          "cumulative_circular_fractional_area": 0.025941,
+          "poisson_count_sigma": 4.7958
+        },
+        {
+          "d_low_m": 3.16228,
+          "d_high_m": 3.98107,
+          "d_mid_geom_m": 3.54813,
+          "bin_width_m": 0.81879,
+          "count": 41,
+          "cumulative_count_ge_d_low": 211,
+          "differential_density_per_m2_per_m": 0.00019737,
+          "cumulative_density_per_m2": 0.00083167,
+          "cumulative_density_per_100m2": 0.083167,
+          "bin_mapped_polygon_area_m2": 253.85052,
+          "cumulative_mapped_fractional_area": 0.015378,
+          "cumulative_circular_fractional_area": 0.025382,
+          "poisson_count_sigma": 6.4031
+        },
+        {
+          "d_low_m": 3.98107,
+          "d_high_m": 5.01187,
+          "d_mid_geom_m": 4.46684,
+          "bin_width_m": 1.0308,
+          "count": 49,
+          "cumulative_count_ge_d_low": 170,
+          "differential_density_per_m2_per_m": 0.00018737,
+          "cumulative_density_per_m2": 0.00067006,
+          "cumulative_density_per_100m2": 0.067006,
+          "bin_mapped_polygon_area_m2": 441.3577,
+          "cumulative_mapped_fractional_area": 0.014377,
+          "cumulative_circular_fractional_area": 0.023652,
+          "poisson_count_sigma": 7.0
+        },
+        {
+          "d_low_m": 5.01187,
+          "d_high_m": 6.30957,
+          "d_mid_geom_m": 5.62341,
+          "bin_width_m": 1.2977,
+          "count": 62,
+          "cumulative_count_ge_d_low": 121,
+          "differential_density_per_m2_per_m": 0.00018832,
+          "cumulative_density_per_m2": 0.00047693,
+          "cumulative_density_per_100m2": 0.047693,
+          "bin_mapped_polygon_area_m2": 872.83474,
+          "cumulative_mapped_fractional_area": 0.012637,
+          "cumulative_circular_fractional_area": 0.020629,
+          "poisson_count_sigma": 7.874
+        },
+        {
+          "d_low_m": 6.30957,
+          "d_high_m": 7.94328,
+          "d_mid_geom_m": 7.07946,
+          "bin_width_m": 1.63371,
+          "count": 26,
+          "cumulative_count_ge_d_low": 59,
+          "differential_density_per_m2_per_m": 6.273e-05,
+          "cumulative_density_per_m2": 0.00023255,
+          "cumulative_density_per_100m2": 0.023255,
+          "bin_mapped_polygon_area_m2": 621.50347,
+          "cumulative_mapped_fractional_area": 0.009197,
+          "cumulative_circular_fractional_area": 0.01471,
+          "poisson_count_sigma": 5.099
+        },
+        {
+          "d_low_m": 7.94328,
+          "d_high_m": 10.0,
+          "d_mid_geom_m": 8.91251,
+          "bin_width_m": 2.05672,
+          "count": 21,
+          "cumulative_count_ge_d_low": 33,
+          "differential_density_per_m2_per_m": 4.025e-05,
+          "cumulative_density_per_m2": 0.00013007,
+          "cumulative_density_per_100m2": 0.013007,
+          "bin_mapped_polygon_area_m2": 803.80704,
+          "cumulative_mapped_fractional_area": 0.006747,
+          "cumulative_circular_fractional_area": 0.010751,
+          "poisson_count_sigma": 4.5826
+        },
+        {
+          "d_low_m": 10.0,
+          "d_high_m": 12.58925,
+          "d_mid_geom_m": 11.22018,
+          "bin_width_m": 2.58925,
+          "count": 9,
+          "cumulative_count_ge_d_low": 12,
+          "differential_density_per_m2_per_m": 1.37e-05,
+          "cumulative_density_per_m2": 4.73e-05,
+          "cumulative_density_per_100m2": 0.00473,
+          "bin_mapped_polygon_area_m2": 569.18099,
+          "cumulative_mapped_fractional_area": 0.003579,
+          "cumulative_circular_fractional_area": 0.005804,
+          "poisson_count_sigma": 3.0
+        },
+        {
+          "d_low_m": 12.58925,
+          "d_high_m": 15.84893,
+          "d_mid_geom_m": 14.12538,
+          "bin_width_m": 3.25968,
+          "count": 1,
+          "cumulative_count_ge_d_low": 3,
+          "differential_density_per_m2_per_m": 1.21e-06,
+          "cumulative_density_per_m2": 1.182e-05,
+          "cumulative_density_per_100m2": 0.001182,
+          "bin_mapped_polygon_area_m2": 68.49535,
+          "cumulative_mapped_fractional_area": 0.001336,
+          "cumulative_circular_fractional_area": 0.002312,
+          "poisson_count_sigma": 1.0
+        },
+        {
+          "d_low_m": 15.84893,
+          "d_high_m": 19.95262,
+          "d_mid_geom_m": 17.78279,
+          "bin_width_m": 4.10369,
+          "count": 2,
+          "cumulative_count_ge_d_low": 2,
+          "differential_density_per_m2_per_m": 1.92e-06,
+          "cumulative_density_per_m2": 7.88e-06,
+          "cumulative_density_per_100m2": 0.000788,
+          "bin_mapped_polygon_area_m2": 270.39074,
+          "cumulative_mapped_fractional_area": 0.001066,
+          "cumulative_circular_fractional_area": 0.001802,
+          "poisson_count_sigma": 1.4142
+        }
+      ],
+      "notes": [
+        "Survey densities normalized by valid surveyed area 253706.748 m^2 (not uncorrected nominal raster extent).",
+        "Active diameter definition='feret_max_m'; equivalent circular and Feret diameters reported separately without mixing.",
+        "Cumulative fractional area computed from mapped polygons (summed without union) alongside circular equivalent comparison."
+      ]
+    },
+    "completeness": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "model_id": "lunaris-v3-exp-c-yolo26s-seg",
+      "checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+      "profile_id": "regional_scan",
+      "benchmark_method": null,
+      "eval_fingerprint_sha256": null,
+      "source_gsd_m_per_px": 0.6,
+      "provisional_5px_floor_m": 3.0,
+      "g1_passed": false,
+      "completeness_status": "COMPLETENESS_UNESTABLISHED",
+      "empirical_completeness_established": false,
+      "completeness_curve_supported": false,
+      "operating_confidence_threshold": null,
+      "confidence_min_observed": 0.2506,
+      "annotation_completeness_notes": [
+        "Stage 01/02 shared_evaluation_v1/val contains 44 tiles across 3 crater groups with 25 disputed evaluation tiles flagged for third-reviewer adjudication.",
+        "Zero GT labels exist below ~2.0 m / 1-3 px in shared_evaluation_v1/val; empirical completeness curves cannot be fitted below ~3 px.",
+        "Wilson binomial CIs in Stage 03D detectability registry do not adjust for spatial cluster correlation."
+      ],
+      "geographic_group_count": null,
+      "visibility_summary": {
+        "is_provisional_proxy": true,
+        "adaptive_dark_threshold_dn": 27.0,
+        "adaptive_contrast_threshold_std": 3.5,
+        "candidate_shadow_component_count": 213,
+        "observed_cells": 254016,
+        "clearly_observable_cells": 239368,
+        "clearly_observable_pct": 94.233,
+        "candidate_shadow_cells": 14610,
+        "candidate_shadow_pct": 5.752,
+        "low_contrast_cells": 38,
+        "low_contrast_pct": 0.015
+      },
+      "detection_population_taxonomy": {
+        "1_directly_mapped_detections": {
+          "count": 237,
+          "ge_provisional_5px_floor_count": 175,
+          "lt_provisional_5px_floor_count": 62,
+          "status": "OBSERVED_CANDIDATES"
+        },
+        "2_potential_false_positive_detections": {
+          "count_estimated": null,
+          "benchmark_precision_context": null,
+          "note": "No Stage 02 validation precision record for profile 'regional_scan'; FP rate on local terrain unquantified."
+        },
+        "3_missed_potentially_resolvable_objects": {
+          "count_estimated": null,
+          "benchmark_recall_gt_5px": null,
+          "note": "Even above 5 px, empirical recall on Stage 02 benchmarked methods is ~0.59-0.64 (never 1.00); 5 px is ONLY a provisional screening threshold, NOT proof of completeness."
+        },
+        "4_objects_below_supported_detection_capability": {
+          "provisional_5px_floor_m": 3.0,
+          "subpixel_limit_1px_m": 0.6,
+          "note": "Stage 02 validation contains 0 GT boulders in 1-3 px and lt_1m/1_to_2m physical bands; recall below capability floor is empirically unknown."
+        },
+        "5_objects_hidden_by_visibility_limitations": {
+          "candidate_shadow_pct_area": 5.752,
+          "low_contrast_pct_area": 0.015,
+          "note": "Stage 03D visibility proxy identifies 5.752% shadow-suspect & 0.015% low-contrast area where true boulders may be unresolvable."
+        }
+      },
+      "pixel_band_evidence": {},
+      "physical_band_evidence": {},
+      "recommended_descriptive_cutoff_m": 3.0,
+      "cutoff_candidates": [
+        {
+          "d_min_m": 3.0,
+          "pixel_equivalent": 5.0,
+          "sample_count": 175,
+          "fraction_of_mapped": 0.7384,
+          "rationale": "Provisional 5 px floor (3.00 m; NOT completeness proof)"
+        },
+        {
+          "d_min_m": 3.6,
+          "pixel_equivalent": 6.0,
+          "sample_count": 127,
+          "fraction_of_mapped": 0.5359,
+          "rationale": "6 px sensitivity cutoff (3.60 m)"
+        },
+        {
+          "d_min_m": 3.7464,
+          "pixel_equivalent": 6.244,
+          "sample_count": 118,
+          "fraction_of_mapped": 0.4979,
+          "rationale": "Empirical histogram turnaround upper edge (3.75 m)"
+        },
+        {
+          "d_min_m": 4.2,
+          "pixel_equivalent": 7.0,
+          "sample_count": 96,
+          "fraction_of_mapped": 0.4051,
+          "rationale": "7 px conservative tail sensitivity (4.20 m)"
+        }
+      ],
+      "limitations": [
+        "Profile 'regional_scan' has no direct benchmark record in Stage 02 validation registry (benchmarked methods: ['adaptive_multiscale', 'overlapping_tiled_256', 'sahi_256', 'standard_yolo']).",
+        "Detector G1 status='G1_NOT_PASSED_FALLBACK_ACTIVE' (scientifically_optimized=False): fallback checkpoint active.",
+        "Provisional 5 px screening threshold does NOT imply 100% completeness above 5 px."
+      ]
+    },
+    "spatial_heterogeneity": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "diameter_definition": "equivalent_diameter_m",
+      "sample_count": 237,
+      "survey_area_m2": 253706.748,
+      "grid_rows_x_cols": [
+        3,
+        3
+      ],
+      "quadrat_counts": [
+        22,
+        28,
+        17,
+        41,
+        24,
+        32,
+        25,
+        25,
+        23
+      ],
+      "dispersion_index_var_to_mean": 1.7848,
+      "quadrat_csr_chi2": 14.2785,
+      "quadrat_csr_pvalue": 0.07479,
+      "clark_evans_nearest_neighbor_r": 1.0177,
+      "mean_nearest_neighbor_m": 16.649,
+      "clustering_detected": false,
+      "clustering_status": "CONSISTENT_WITH_CSR",
+      "spatial_support_level": "REGION_LEVEL_ONLY",
+      "strata": [
+        {
+          "stratum_id": "block_r0_c0",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 22,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.00078,
+          "density_per_100m2": 0.078,
+          "median_diameter_m": 4.1285,
+          "p90_diameter_m": 5.7561,
+          "mean_slope_deg": 2.285,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r0_c1",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 28,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000993,
+          "density_per_100m2": 0.0993,
+          "median_diameter_m": 3.3146,
+          "p90_diameter_m": 6.7865,
+          "mean_slope_deg": 7.737,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r0_c2",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 17,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000603,
+          "density_per_100m2": 0.0603,
+          "median_diameter_m": 4.1434,
+          "p90_diameter_m": 6.6791,
+          "mean_slope_deg": 1.719,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r1_c0",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 41,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.001454,
+          "density_per_100m2": 0.1454,
+          "median_diameter_m": 4.0314,
+          "p90_diameter_m": 7.2873,
+          "mean_slope_deg": 2.548,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r1_c1",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 24,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000851,
+          "density_per_100m2": 0.0851,
+          "median_diameter_m": 3.2449,
+          "p90_diameter_m": 5.8507,
+          "mean_slope_deg": 2.982,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r1_c2",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 32,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.001135,
+          "density_per_100m2": 0.1135,
+          "median_diameter_m": 4.3441,
+          "p90_diameter_m": 8.5327,
+          "mean_slope_deg": 2.441,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r2_c0",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 25,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000887,
+          "density_per_100m2": 0.0887,
+          "median_diameter_m": 3.5803,
+          "p90_diameter_m": 4.9691,
+          "mean_slope_deg": 3.124,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r2_c1",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 25,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000887,
+          "density_per_100m2": 0.0887,
+          "median_diameter_m": 4.0877,
+          "p90_diameter_m": 7.4506,
+          "mean_slope_deg": 4.734,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "block_r2_c2",
+          "stratum_type": "spatial_quadrant_block",
+          "sample_count": 23,
+          "approx_area_m2": 28189.639,
+          "density_per_m2": 0.000816,
+          "density_per_100m2": 0.0816,
+          "median_diameter_m": 3.5802,
+          "p90_diameter_m": 5.7123,
+          "mean_slope_deg": 7.544,
+          "sample_sufficient_for_independent_fit": false
+        }
+      ],
+      "slope_strata": [
+        {
+          "stratum_id": "slope_lt_5deg",
+          "stratum_type": "terrain_slope_band",
+          "sample_count": 193,
+          "approx_area_m2": null,
+          "density_per_m2": null,
+          "density_per_100m2": null,
+          "median_diameter_m": 3.8275,
+          "p90_diameter_m": 6.8328,
+          "mean_slope_deg": 2.515,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "slope_5_to_15deg",
+          "stratum_type": "terrain_slope_band",
+          "sample_count": 39,
+          "approx_area_m2": null,
+          "density_per_m2": null,
+          "density_per_100m2": null,
+          "median_diameter_m": 3.6751,
+          "p90_diameter_m": 6.7798,
+          "mean_slope_deg": 9.011,
+          "sample_sufficient_for_independent_fit": false
+        },
+        {
+          "stratum_id": "slope_ge_15deg",
+          "stratum_type": "terrain_slope_band",
+          "sample_count": 5,
+          "approx_area_m2": null,
+          "density_per_m2": null,
+          "density_per_100m2": null,
+          "median_diameter_m": 2.0299,
+          "p90_diameter_m": 4.0071,
+          "mean_slope_deg": 16.662,
+          "sample_sufficient_for_independent_fit": false
+        }
+      ],
+      "warnings": [
+        "Spatial statistical fitting is NEVER performed on individual 1 m hazard cells.",
+        "Smooth extrapolated boulder-density rasters are NOT produced; sparse strata retain region-level support.",
+        "Coarse spatial blocks average 26.3 mapped objects (< 50 threshold); retaining REGION_LEVEL_ONLY statistical support."
+      ]
+    },
+    "cutoff_sensitivity": [
+      {
+        "d_min_m": 3.0,
+        "sample_count": 175,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "params": {
+          "b": 2.364297016254682,
+          "K_at_1m_equiv": 0.009263228754224603
+        },
+        "parameter_se": {
+          "b": 0.17872405515719786
+        },
+        "ks_statistic": 0.11417,
+        "ks_pvalue": 0.0123,
+        "ks_bootstrap_replicates": 80,
+        "aic": 583.382
+      },
+      {
+        "d_min_m": 3.6,
+        "sample_count": 127,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "params": {
+          "b": 2.742400137440789,
+          "K_at_1m_equiv": 0.0167909688885386
+        },
+        "parameter_se": {
+          "b": 0.24334866133817293
+        },
+        "ks_statistic": 0.11514,
+        "ks_pvalue": 0.0123,
+        "ks_bootstrap_replicates": 80,
+        "aic": 417.733
+      },
+      {
+        "d_min_m": 3.7464,
+        "sample_count": 118,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "params": {
+          "b": 2.846400953800621,
+          "K_at_1m_equiv": 0.019965759594742456
+        },
+        "parameter_se": {
+          "b": 0.262032447043043
+        },
+        "ks_statistic": 0.10514,
+        "ks_pvalue": 0.0247,
+        "ks_bootstrap_replicates": 80,
+        "aic": 385.75
+      },
+      {
+        "d_min_m": 4.2,
+        "sample_count": 96,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "params": {
+          "b": 3.303412372860002,
+          "K_at_1m_equiv": 0.04332999428306971
+        },
+        "parameter_se": {
+          "b": 0.3371531134793173
+        },
+        "ks_statistic": 0.10168,
+        "ks_pvalue": 0.1481,
+        "ks_bootstrap_replicates": 80,
+        "aic": 298.226
+      }
+    ],
+    "model_comparison": {
+      "d_min_m": 3.0,
+      "d_max_m": null,
+      "common_sample_size": 175,
+      "candidates": [
+        {
+          "family": "power_law",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 175,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -290.6908,
+          "aic": 583.3816,
+          "delta_aic": 17.1313,
+          "aicc": 583.4047,
+          "bic": 586.5464,
+          "ks_statistic": 0.11417,
+          "ks_pvalue": 0.0083,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -1.66691,
+          "residual_max_abs_cum_density_diff": 7.875e-05,
+          "params": {
+            "b": 2.364297,
+            "K_at_1m_equiv": 0.009263
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.158899,
+          "extrap_abundance_03_to_3m_fraction": 0.041568
+        },
+        {
+          "family": "exponential",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 175,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -282.1252,
+          "aic": 566.2503,
+          "delta_aic": 0.0,
+          "aicc": 566.2735,
+          "bic": 569.4151,
+          "ks_statistic": 0.06297,
+          "ks_pvalue": 0.281,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -1.6225,
+          "residual_max_abs_cum_density_diff": 4.222e-05,
+          "params": {
+            "lambda_per_m": 0.542187,
+            "K0_at_0m": 0.003508
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.002292,
+          "extrap_abundance_03_to_3m_fraction": 0.004179
+        },
+        {
+          "family": "truncated_power_law",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 175,
+          "d_min_m": 3.0,
+          "d_max_m": 14.137725,
+          "log_likelihood": -284.9365,
+          "aic": 573.8729,
+          "delta_aic": 7.6226,
+          "aicc": 573.9427,
+          "bic": 580.2025,
+          "ks_statistic": 0.08414,
+          "ks_pvalue": 0.0496,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "data_dependent_bounded_upper_1.05x_maxD",
+          "mean_heldout_spatial_ll_per_sample": -1.63627,
+          "residual_max_abs_cum_density_diff": 5.804e-05,
+          "params": {
+            "b": 2.030212,
+            "d_max_m": 14.137725
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.076546,
+          "extrap_abundance_03_to_3m_fraction": 0.024664
+        },
+        {
+          "family": "weibull",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 175,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -282.1189,
+          "aic": 568.2378,
+          "delta_aic": 1.9875,
+          "aicc": 568.3076,
+          "bic": 574.5674,
+          "ks_statistic": 0.06476,
+          "ks_pvalue": 0.0661,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -1.62594,
+          "residual_max_abs_cum_density_diff": 4.161e-05,
+          "params": {
+            "k_shape": 1.026489,
+            "scale_m": 1.936817
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.002163,
+          "extrap_abundance_03_to_3m_fraction": 0.004045
+        }
+      ],
+      "best_in_sample_aic_family": "exponential",
+      "best_ks_family": "exponential",
+      "best_heldout_spatial_family": "exponential",
+      "most_stable_conditional_family": "exponential",
+      "validated_for_unresolved_family": null,
+      "warnings": [
+        "Goodness-of-fit over [d_min_m, inf) does NOT validate extrapolated behavior below d_min_m (no empirical unresolved ground truth).",
+        "SUPPORT COMPARABILITY NOTE: `truncated_power_law` was fitted on data-dependent upper bound `[d_min_m, 1.05*max(D)]` (constraining tail mass inside observed support), whereas `power_law`/`exponential`/`weibull` integrate to infinity; direct AIC/BIC comparison against right-unbounded models includes boundary-support effects."
+      ],
+      "interpretation": "Compared 4 candidate families over N=175 objects (>= 3.00 m): best in-sample AIC=exponential, best KS=exponential, conditional finite-extrapolation candidate=exponential; empirically validated unresolved model=None."
+    },
+    "fit_results": {
+      "power_law": {
+        "family": "power_law",
+        "converged": true,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "fitting_sample_size": 175,
+        "d_min_m": 3.0,
+        "d_max_m": null,
+        "survey_area_m2": 253706.748,
+        "method": "continuous_mle",
+        "completeness_corrected": false,
+        "params": {
+          "b": 2.364297,
+          "K_at_1m_equiv": 0.009263
+        },
+        "n_ref_per_m2": 0.00068977,
+        "parameter_se": {
+          "b": 0.178724
+        },
+        "log_likelihood": -290.6908,
+        "aic": 583.3816,
+        "aicc": 583.4047,
+        "bic": 586.5464,
+        "ks_statistic": 0.11417,
+        "ks_pvalue": 0.0083,
+        "ks_bootstrap_replicates": 120,
+        "diag_cum_loglog_ols_b": 2.9937,
+        "assumptions": [
+          "Continuous domain MLE conditioned on [3.0000, inf) m.",
+          "Assumes detections within fitting range reflect independent draws from conditional distribution."
+        ],
+        "warnings": [
+          "Diagnostic cumulative log-log OLS slope (2.994) reported strictly for comparison; cumulative points are dependent."
+        ]
+      },
+      "exponential": {
+        "family": "exponential",
+        "converged": true,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "fitting_sample_size": 175,
+        "d_min_m": 3.0,
+        "d_max_m": null,
+        "survey_area_m2": 253706.748,
+        "method": "continuous_mle",
+        "completeness_corrected": false,
+        "params": {
+          "lambda_per_m": 0.542187,
+          "K0_at_0m": 0.003508
+        },
+        "n_ref_per_m2": 0.00068977,
+        "parameter_se": {
+          "lambda_per_m": 0.040986
+        },
+        "log_likelihood": -282.1252,
+        "aic": 566.2503,
+        "aicc": 566.2735,
+        "bic": 569.4151,
+        "ks_statistic": 0.06297,
+        "ks_pvalue": 0.281,
+        "ks_bootstrap_replicates": 120,
+        "diag_cum_loglog_ols_b": 2.9937,
+        "assumptions": [
+          "Continuous domain MLE conditioned on [3.0000, inf) m.",
+          "Assumes detections within fitting range reflect independent draws from conditional distribution."
+        ],
+        "warnings": [
+          "Diagnostic cumulative log-log OLS slope (2.994) reported strictly for comparison; cumulative points are dependent."
+        ]
+      },
+      "truncated_power_law": {
+        "family": "truncated_power_law",
+        "converged": true,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "fitting_sample_size": 175,
+        "d_min_m": 3.0,
+        "d_max_m": 14.13772,
+        "survey_area_m2": 253706.748,
+        "method": "truncated_mle",
+        "completeness_corrected": false,
+        "params": {
+          "b": 2.030212,
+          "d_max_m": 14.137725
+        },
+        "n_ref_per_m2": 0.00068977,
+        "parameter_se": {
+          "b": 0.209759
+        },
+        "log_likelihood": -284.9365,
+        "aic": 573.8729,
+        "aicc": 573.9427,
+        "bic": 580.2025,
+        "ks_statistic": 0.08414,
+        "ks_pvalue": 0.0496,
+        "ks_bootstrap_replicates": 120,
+        "diag_cum_loglog_ols_b": 2.9937,
+        "assumptions": [
+          "Continuous domain MLE conditioned on [3.0000, inf) m.",
+          "Assumes detections within fitting range reflect independent draws from conditional distribution."
+        ],
+        "warnings": [
+          "Diagnostic cumulative log-log OLS slope (2.994) reported strictly for comparison; cumulative points are dependent.",
+          "d_max_m not specified; truncated power-law upper limit set to 1.05 * max(D) = 14.138 m."
+        ]
+      },
+      "weibull": {
+        "family": "weibull",
+        "converged": true,
+        "accepted_fit": true,
+        "rejection_reason": null,
+        "fitting_sample_size": 175,
+        "d_min_m": 3.0,
+        "d_max_m": null,
+        "survey_area_m2": 253706.748,
+        "method": "truncated_mle",
+        "completeness_corrected": false,
+        "params": {
+          "k_shape": 1.026489,
+          "scale_m": 1.936817
+        },
+        "n_ref_per_m2": 0.00068977,
+        "parameter_se": {
+          "k_shape": null,
+          "scale_m": null
+        },
+        "log_likelihood": -282.1189,
+        "aic": 568.2378,
+        "aicc": 568.3076,
+        "bic": 574.5674,
+        "ks_statistic": 0.06476,
+        "ks_pvalue": 0.0661,
+        "ks_bootstrap_replicates": 120,
+        "diag_cum_loglog_ols_b": 2.9937,
+        "assumptions": [
+          "Continuous domain MLE conditioned on [3.0000, inf) m.",
+          "Assumes detections within fitting range reflect independent draws from conditional distribution."
+        ],
+        "warnings": [
+          "Diagnostic cumulative log-log OLS slope (2.994) reported strictly for comparison; cumulative points are dependent."
+        ]
+      }
+    },
+    "extrapolation": {
+      "d_low_m": 0.3,
+      "d_high_m": 3.0,
+      "distribution_family": "exponential",
+      "completeness_established": false,
+      "output_semantics": "MODEL_EXTRAPOLATED_TOTAL_IN_INTERVAL",
+      "survey_area_m2": 253706.748,
+      "mapped_count_in_interval": 62,
+      "mapped_density_in_interval_per_m2": 0.00024438,
+      "modelled_total_density_per_m2": 0.00229198,
+      "modelled_total_count_in_area": 581.49,
+      "incremental_unseen_density_per_m2": null,
+      "incremental_unseen_count_in_area": null,
+      "abundance": {
+        "d_low_m": 0.3,
+        "d_high_m": 3.0,
+        "survey_area_m2": 253706.748,
+        "mapped_polygon_area_in_band_m2": 306.7066,
+        "mapped_polygon_fractional_area": 0.001209,
+        "modelled_summed_projected_area_fraction": 0.0041786,
+        "modelled_poisson_surface_occupation_fraction": 0.00416988,
+        "physically_consistent": true,
+        "flags": [],
+        "explanation": "Over [0.300, 3.000] m: summed projected area F_sum=0.4179% (Poisson random-overlap surface occupation=0.4170%). PHYSICALLY CONSISTENT."
+      },
+      "extrapolation_distance_ratio": 10.0,
+      "fabricated_individual_coordinates": false,
+      "warnings": [
+        "No synthetic individual boulder coordinates generated (`fabricated_individual_coordinates=False`).",
+        "Detection completeness is UNESTABLISHED/INCOMPLETE; modelled density represents an unvalidated model-extrapolated total over [d_low_m, d_high_m], NOT an empirically verified incremental unseen count.",
+        "Model extrapolated 10.00x below lower fit cutoff (3.00 m -> 0.30 m); strongly dependent on parametric family."
+      ],
+      "explanation": "Conditional exponential over [0.30, 3.00] m: modelled total=0.0023 /m^2 (581.5 over 253706.7 m^2), already mapped in band=62, incremental above mapped=519.5, summed area=0.418%. Semantics=MODEL_EXTRAPOLATED_TOTAL_IN_INTERVAL."
+    },
+    "uncertainty": {
+      "family": "exponential",
+      "d_min_m": 3.0,
+      "d_max_m": null,
+      "interval_type": "model_conditional_spatial_block_bootstrap",
+      "empirically_validated_predictive_interval": null,
+      "n_bootstrap_replicates": 100,
+      "n_bootstrap_successful": 100,
+      "seed": 42,
+      "param_bootstrap_summary": {
+        "lambda_per_m": {
+          "median": 0.54742,
+          "p05": 0.48368,
+          "p95": 0.66608,
+          "std": 0.05881
+        },
+        "K0_at_0m": {
+          "median": 0.00349,
+          "p05": 0.00273,
+          "p95": 0.00493,
+          "std": 0.00075
+        }
+      },
+      "extrap_density_03_3m_per_m2_interval": [
+        0.001786,
+        0.003389
+      ],
+      "extrap_abundance_03_3m_fraction_interval": [
+        0.00325,
+        0.005802
+      ],
+      "measurement_perturbation_sensitivity": {
+        "lower_bound_minus_0p5px": {
+          "n_fit": 120,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.54048,
+            "K0_at_0m": 0.00239
+          }
+        },
+        "nominal": {
+          "n_fit": 175,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.54219,
+            "K0_at_0m": 0.00351
+          }
+        },
+        "upper_bound_plus_0p5px": {
+          "n_fit": 215,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.46744,
+            "K0_at_0m": 0.00344
+          }
+        }
+      },
+      "cutoff_sensitivity_span": {
+        "d_min_2.40m": {
+          "n_fit": 210,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.47609,
+            "K0_at_0m": 0.00259
+          }
+        },
+        "d_min_3.00m": {
+          "n_fit": 175,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.54219,
+            "K0_at_0m": 0.00351
+          }
+        },
+        "d_min_3.60m": {
+          "n_fit": 127,
+          "accepted": true,
+          "params": {
+            "lambda_per_m": 0.54728,
+            "K0_at_0m": 0.00359
+          }
+        }
+      },
+      "model_choice_sensitivity_span": {
+        "power_law": {
+          "accepted": true,
+          "extrap_density_03_3m_per_m2": 0.158899,
+          "extrap_abundance_03_3m_fraction": 0.041568
+        },
+        "exponential": {
+          "accepted": true,
+          "extrap_density_03_3m_per_m2": 0.002292,
+          "extrap_abundance_03_3m_fraction": 0.004179
+        },
+        "truncated_power_law": {
+          "accepted": true,
+          "extrap_density_03_3m_per_m2": 0.076546,
+          "extrap_abundance_03_3m_fraction": 0.024664
+        },
+        "weibull": {
+          "accepted": true,
+          "extrap_density_03_3m_per_m2": 0.002163,
+          "extrap_abundance_03_3m_fraction": 0.004045
+        }
+      },
+      "quantified_uncertainty_sources": [
+        "Finite sample & spatial clustering variance via 9-block spatial bootstrap (seed=42)",
+        "Deterministic +/-0.5 px + registration diameter measurement bound sensitivity",
+        "Lower fitting cutoff d_min_m perturbation sensitivity",
+        "Cross-family model specification divergence (power-law vs exponential vs truncated power-law vs Weibull)"
+      ],
+      "unquantified_uncertainty_sources": [
+        "Unknown detection completeness & false-positive contamination rate for unbenchmarked/G1-pending detector",
+        "Unknown unresolved SFD slope below optical resolution limit (potential break in power-law slope)",
+        "Boulders occluded within shadows or low-contrast regolith regions (~5.8% area on Apollo 17)",
+        "Height-dependent tipping/clearance risk (boulder height_m = null in mosaic photometry)"
+      ],
+      "caveat": "Intervals reflect model-conditional sampling/measurement sensitivity ONLY; they are NOT empirically validated predictive confidence intervals for true unresolved terrain rocks."
+    },
+    "encounter_estimates": [
+      {
+        "footprint_id": "illustrative_small_rover_center_only",
+        "density_per_m2": 0.00229198,
+        "nominal_footprint_area_m2": 3.0,
+        "effective_footprint_area_m2": 3.0,
+        "representative_obstacle_diameter_m": 0.0,
+        "obstacle_radius_expansion_m": 0.0,
+        "spacecraft_clearance_buffer_m": 0.0,
+        "total_radial_buffer_m": 0.0,
+        "expected_mean_count_mu": 0.006876,
+        "p_at_least_one_encounter": 0.00685235,
+        "p_zero_encounters": 0.99314765,
+        "point_process_assumption": "homogeneous_poisson_spatial_point_process",
+        "clustering_detected": false,
+        "completeness_established": false,
+        "status": "HYPOTHETICAL_POISSON_ASSUMPTION_ONLY",
+        "is_certified_landing_failure_probability": false,
+        "combined_with_visible_hazards": false,
+        "caveats": [
+          "Assumes homogeneous spatial Poisson point process `P(>=1) = 1 - exp(-lambda * A_eff)`.",
+          "This is a conditional statistical encounter index, NOT a measured spacecraft landing-failure probability.",
+          "Kept strictly separate from directly mapped visible hazards; never assumes blind statistical independence.",
+          "representative_obstacle_diameter_m=0.0 -> obstacle-center encounter model only (ignores finite obstacle radius intersection).",
+          "Input unresolved density relies on unvalidated/incomplete statistical extrapolation."
+        ]
+      },
+      {
+        "footprint_id": "illustrative_small_rover_obs_d0p5m_r0p25m",
+        "density_per_m2": 0.00229198,
+        "nominal_footprint_area_m2": 3.0,
+        "effective_footprint_area_m2": 4.9463,
+        "representative_obstacle_diameter_m": 0.5,
+        "obstacle_radius_expansion_m": 0.25,
+        "spacecraft_clearance_buffer_m": 0.0,
+        "total_radial_buffer_m": 0.25,
+        "expected_mean_count_mu": 0.011337,
+        "p_at_least_one_encounter": 0.01127291,
+        "p_zero_encounters": 0.98872709,
+        "point_process_assumption": "homogeneous_poisson_spatial_point_process",
+        "clustering_detected": false,
+        "completeness_established": false,
+        "status": "HYPOTHETICAL_POISSON_ASSUMPTION_ONLY",
+        "is_certified_landing_failure_probability": false,
+        "combined_with_visible_hazards": false,
+        "caveats": [
+          "Assumes homogeneous spatial Poisson point process `P(>=1) = 1 - exp(-lambda * A_eff)`.",
+          "This is a conditional statistical encounter index, NOT a measured spacecraft landing-failure probability.",
+          "Kept strictly separate from directly mapped visible hazards; never assumes blind statistical independence.",
+          "Input unresolved density relies on unvalidated/incomplete statistical extrapolation."
+        ]
+      },
+      {
+        "footprint_id": "illustrative_small_rover_obs_d0p5m_plus_0p25m_clr",
+        "density_per_m2": 0.00229198,
+        "nominal_footprint_area_m2": 3.0,
+        "effective_footprint_area_m2": 7.2854,
+        "representative_obstacle_diameter_m": 0.5,
+        "obstacle_radius_expansion_m": 0.25,
+        "spacecraft_clearance_buffer_m": 0.25,
+        "total_radial_buffer_m": 0.5,
+        "expected_mean_count_mu": 0.016698,
+        "p_at_least_one_encounter": 0.01655935,
+        "p_zero_encounters": 0.98344065,
+        "point_process_assumption": "homogeneous_poisson_spatial_point_process",
+        "clustering_detected": false,
+        "completeness_established": false,
+        "status": "HYPOTHETICAL_POISSON_ASSUMPTION_ONLY",
+        "is_certified_landing_failure_probability": false,
+        "combined_with_visible_hazards": false,
+        "caveats": [
+          "Assumes homogeneous spatial Poisson point process `P(>=1) = 1 - exp(-lambda * A_eff)`.",
+          "This is a conditional statistical encounter index, NOT a measured spacecraft landing-failure probability.",
+          "Kept strictly separate from directly mapped visible hazards; never assumes blind statistical independence.",
+          "Input unresolved density relies on unvalidated/incomplete statistical extrapolation."
+        ]
+      },
+      {
+        "footprint_id": "illustrative_lander_4m_pad_obs_d0p5m_r0p25m",
+        "density_per_m2": 0.00229198,
+        "nominal_footprint_area_m2": 12.5664,
+        "effective_footprint_area_m2": 15.9043,
+        "representative_obstacle_diameter_m": 0.5,
+        "obstacle_radius_expansion_m": 0.25,
+        "spacecraft_clearance_buffer_m": 0.0,
+        "total_radial_buffer_m": 0.25,
+        "expected_mean_count_mu": 0.036452,
+        "p_at_least_one_encounter": 0.03579598,
+        "p_zero_encounters": 0.96420402,
+        "point_process_assumption": "homogeneous_poisson_spatial_point_process",
+        "clustering_detected": false,
+        "completeness_established": false,
+        "status": "HYPOTHETICAL_POISSON_ASSUMPTION_ONLY",
+        "is_certified_landing_failure_probability": false,
+        "combined_with_visible_hazards": false,
+        "caveats": [
+          "Assumes homogeneous spatial Poisson point process `P(>=1) = 1 - exp(-lambda * A_eff)`.",
+          "This is a conditional statistical encounter index, NOT a measured spacecraft landing-failure probability.",
+          "Kept strictly separate from directly mapped visible hazards; never assumes blind statistical independence.",
+          "Input unresolved density relies on unvalidated/incomplete statistical extrapolation."
+        ]
+      }
+    ],
+    "external_validation": {
+      "target_region_id": "apollo17_orthomosaic_60cm",
+      "has_validated_external_reference": false,
+      "external_references_checked": [
+        {
+          "reference_id": "higher_res_lroc_nac_imagery",
+          "reference_type": "Orbital NAC sub-0.5 m/px single-frame optical verification",
+          "geographic_overlap_verified": false,
+          "compatible_resolution_and_footprint": false,
+          "individual_rock_ground_truth": false,
+          "available_in_workspace": false,
+          "usable_for_unresolved_validation": false,
+          "limitations": [
+            "Workspace Apollo 17 bundle contains 0.6 m/px mosaic (`NAC_DTM_APOLLO17_2M_MOSAIC_60CM`) only; no higher-resolution single-frame NAC image or co-located <0.3 m/px check image is bundled locally."
+          ]
+        },
+        {
+          "reference_id": "human_reviewed_local_catalogue",
+          "reference_type": "Independent local human boulder survey inside target AOI",
+          "geographic_overlap_verified": false,
+          "compatible_resolution_and_footprint": false,
+          "individual_rock_ground_truth": false,
+          "available_in_workspace": false,
+          "usable_for_unresolved_validation": false,
+          "limitations": [
+            "Stage 01/02 human review tiles come from cratered dataset tiles (`shared_evaluation_v1`, with 25 disputed tiles pending); none overlap the Apollo 17 504x504 m Taurus-Littrow AOI."
+          ]
+        },
+        {
+          "reference_id": "apollo17_surface_traverse_or_descent",
+          "reference_type": "Apollo 17 surface traverse / descent close-up rock counts",
+          "geographic_overlap_verified": false,
+          "compatible_resolution_and_footprint": false,
+          "individual_rock_ground_truth": false,
+          "available_in_workspace": false,
+          "usable_for_unresolved_validation": false,
+          "limitations": [
+            "No co-registered Apollo 17 traverse surface pebble survey or descent image footprint file exists locally for the 504x504 m AOI; literature Apollo/Chang'e sites cannot validate local terrain without geographic & footprint matching."
+          ]
+        },
+        {
+          "reference_id": "lro_diviner_bandfield_2011",
+          "reference_type": "Bandfield, J. L., Ghent, R. R., Vasavada, A. R., Paige, D. A., Lawrence, S. J., & Robinson, M. S. (2011). Lunar surface rock abundance and regolith fines temperatures derived from LRO Diviner Radiometer data. JGR: Planets, 116(E12).",
+          "geographic_overlap_verified": false,
+          "compatible_resolution_and_footprint": false,
+          "individual_rock_ground_truth": false,
+          "available_in_workspace": false,
+          "usable_for_unresolved_validation": false,
+          "limitations": [
+            "Bandfield et al. (2011) Diviner RA has ~120-240 m/px footprint and measures nighttime thermal areal fraction ONLY; Diviner products MUST NOT be treated as individual boulder ground truth and cannot validate <2 m count distributions."
+          ]
+        },
+        {
+          "reference_id": "published_watkins_2019_and_wang_wu_2018",
+          "reference_type": "Published LROC / descent rock SFDs (different regions)",
+          "geographic_overlap_verified": false,
+          "compatible_resolution_and_footprint": false,
+          "individual_rock_ground_truth": false,
+          "available_in_workspace": true,
+          "usable_for_unresolved_validation": false,
+          "limitations": [
+            "Published parameters (Watkins et al. 2019 crater rims; Wang/Wu 2018 Chang'e-3 / Luna sites) come from geographically distinct terrains, resolutions, and diameter definitions; NEVER valid as proof of local Apollo 17 accuracy."
+          ]
+        }
+      ],
+      "conclusion": "NO overlapping independent external rock counts available for this region; any extrapolated unresolved population remains EXPERIMENTAL / UNVALIDATED.",
+      "validation_status_allowed": "EXPERIMENTAL_CONDITIONAL"
+    },
+    "literature_references": [
+      {
+        "ref_id": "watkins_2019",
+        "citation": "Watkins, R. N., Jolliff, B. L., Mistick, K., Fogerty, C., Lawrence, S. J., Singer, K. N., & Ghent, R. R. (2019). Boulder Distributions Around Young, Small Lunar Impact Craters and Implications for Regolith Production Rates and Landing Site Safety. JGR: Planets, 124(11), 2754-2771.",
+        "doi": "10.1029/2019JE005963",
+        "publication_year": 2019,
+        "model_families_used": [
+          "power_law",
+          "truncated_or_steepened_power_law"
+        ],
+        "physical_processes": "Impact excavation/fragmentation producing power-law boulder size-frequency distributions (BSFDs) that degrade via micrometeorite gardening over ~40-80 Ma boulder half-life timescales.",
+        "mathematical_assumptions": [
+          "Piecewise/interval power-law scaling N(>=D) = K * D^(-b) above image completeness cutoff.",
+          "Boulder diameter definitions measured manually from orbital NAC orthophotos/frames.",
+          "Spatial radial dependence with distance from crater rim (BRFD)."
+        ],
+        "applicable_geological_conditions": "Young (<200 Ma), small (<1 km diameter) lunar impact crater ejecta blankets (Surveyor, Cone, North Ray, South Ray, Camelot, Zi Wei).",
+        "observation_resolution": "LROC NAC ~0.5-2.0 m/px manual boulder mapping (~2-3 px visual interpretability).",
+        "supported_size_range_m": "Meter-scale (~1.5-2.0 m minimum complete mapping up to tens of metres).",
+        "limitations": [
+          "Parameters measured on young crater ejecta rims do NOT transfer directly to intercrater mare/regolith.",
+          "Slope/exponent depends strongly on target rock vs regolith thickness and crater age.",
+          "Below optical resolution cutoff (~3-5 px for automated models), manual and automated completeness diverge."
+        ],
+        "external_validation_methods": [
+          "Manual human crater-rim boulder counts across multiple illumination geometries.",
+          "Comparison against historical landing-site boulder surveys (Surveyor, Apollo 14/16)."
+        ],
+        "safe_transfer_notes": "NEVER import Watkins et al. (2019) ejecta power-law slopes to uncratered inter-rim regions without documenting geological transfer assumptions and resolution mismatch."
+      },
+      {
+        "ref_id": "bandfield_2011",
+        "citation": "Bandfield, J. L., Ghent, R. R., Vasavada, A. R., Paige, D. A., Lawrence, S. J., & Robinson, M. S. (2011). Lunar surface rock abundance and regolith fines temperatures derived from LRO Diviner Radiometer data. JGR: Planets, 116(E12).",
+        "doi": "10.1029/2011JE003866",
+        "publication_year": 2011,
+        "model_families_used": [
+          "thermal_two_component_areal_fraction",
+          "exponential_literature_reference"
+        ],
+        "physical_processes": "Differential nighttime radiative cooling between high-thermal-inertia competent rocks (typically >~0.5-1 m thermal skin scale) and fine low-inertia regolith.",
+        "mathematical_assumptions": [
+          "Sub-pixel two-component anisothermal blackbody radiative mixing within ~200-500 m Diviner footprints.",
+          "Rocks modeled with assumed vesicular basalt thermal inertia and planar exposed areal fraction RA."
+        ],
+        "applicable_geological_conditions": "Global lunar mare and highlands between +/-80 deg latitude across nighttime thermal orbits.",
+        "observation_resolution": "LRO Diviner spatial binning ~128-256 px/deg (~120-240 m/px at equator).",
+        "supported_size_range_m": "Thermal model responds broadly to exposed decimeter-to-meter+ rocks (>~0.3-1.0 m scale).",
+        "limitations": [
+          "Outputs sub-pixel areal rock fraction (RA), NOT individual boulder counts, sizes, or locations.",
+          "Cannot be treated as individual rock ground truth for detector recall/precision validation.",
+          "Compacted regolith/high-inertia fines or steep unresolved slopes bias apparent RA."
+        ],
+        "external_validation_methods": [
+          "Cross-comparison with LROC NAC crater-rim rock counts (e.g. Surveyor, Apollo) aggregated over footprints."
+        ],
+        "safe_transfer_notes": "ONLY valid as coarse footprint-averaged areal rock-abundance consistency bound; strictly forbidden as individual object ground truth."
+      },
+      {
+        "ref_id": "wang_wu_2018",
+        "citation": "Wang, J., Wu, B., et al. (2018) / Di et al. (2018) \u2014 Analysis of Rock Abundance on Lunar Surface From Orbital and Descent Images Using Automatic Rock Detection. JGR: Planets, 2018.",
+        "doi": "10.1029/2017JE005496",
+        "publication_year": 2018,
+        "model_families_used": [
+          "exponential",
+          "fractional_area_exponential"
+        ],
+        "physical_processes": "Mature lunar regolith rock populations shaped by multi-scale comminution and optical shadow-gradient manifestation across descent (~0.02-0.17 m/px) and LROC NAC (~0.3-1.5 m/px) scales.",
+        "mathematical_assumptions": [
+          "Exponential cumulative fractional-area parameterization F(>=D) = k * exp(-q * D) inspired by Golombek & Rapp / Surveyor-scale exponential rock abundance conventions (note fractional area != number density!).",
+          "Automatic detection based on illumination-direction gradient differences."
+        ],
+        "applicable_geological_conditions": "Landing sites and maria surveyed jointly by descent & orbital imagery (Chang'e-3, Luna 17/23, Procellarum).",
+        "observation_resolution": "Chang'e-3 descent (0.02-0.17 m/px), LROC NAC frames (0.3-1.1 m/px) & mosaics (1.5 m/px).",
+        "supported_size_range_m": "Decimeter-scale (descent imagery) to meter-scale (LROC NAC).",
+        "limitations": [
+          "Cumulative fractional area F(>=D) and cumulative number density N(>=D) have different units and shapes; parameters are NOT directly interchangeable.",
+          "Gradient-based detection accuracy varies strongly with solar incidence angle and illumination SNR."
+        ],
+        "external_validation_methods": [
+          "Chang'e-3 rover surface & descent imagery ground-truth checks.",
+          "Comparison against LRO Diviner thermal rock abundance products."
+        ],
+        "safe_transfer_notes": "Always keep cumulative fractional area F(>=D) distinct from cumulative number density N(>=D); require empirical calibration before claiming sub-meter descent-scale agreement from orbital imagery alone."
+      },
+      {
+        "ref_id": "fragmentation_mechanics",
+        "citation": "Shoemaker, E. M. (1969), Melosh, H. J. (1989) Impact Cratering, & Bart, G. D. / Melosh, H. J. (2010) \u2014 Brittle Impact Fragmentation and Lunar Block Survival Physics.",
+        "doi": "10.1016/j.icarus.2010.03.007",
+        "publication_year": 2010,
+        "model_families_used": [
+          "power_law",
+          "truncated_power_law",
+          "weibull"
+        ],
+        "physical_processes": "Single-event hypervelocity shock fragmentation tends toward scale-invariant fractal/power-law fragments up to a maximum excavation block size D_max; prolonged regolith gardening & fatigue steepens or truncates tails.",
+        "mathematical_assumptions": [
+          "Scale invariance holds only over bounded intermediate diameter intervals [D_min, D_max].",
+          "Infinite extrapolation as D -> 0 violates physical mass/area bounds (divergent integral when b >= 2)."
+        ],
+        "applicable_geological_conditions": "Freshly excavated crater ejecta through evolved regolith terrains over Gyr exposure histories.",
+        "observation_resolution": "Multi-scale (in situ Apollo/Surveyor decimeter counts to 0.5-2 m orbital NAC).",
+        "supported_size_range_m": "Physically bounded above regolith grain scale and below finite target bedrock layer thickness.",
+        "limitations": [
+          "A good power-law fit over [3 m, 13 m] does NOT prove the same slope continues to 0.3 m (regime change / break in slope)."
+        ],
+        "external_validation_methods": [
+          "Co-located orbital NAC + surface/descent rock counts (Surveyor I/III/V/VI/VII, Apollo 11-17 traverses)."
+        ],
+        "safe_transfer_notes": "Enforce finite integration intervals [D_low, D_high] and check surface-area divergence guards (b >= 2 as D -> 0)."
+      }
+    ],
+    "runtime_ms": 884.904
+  },
+  "apollo17_feret_max_comparison_summary": {
+    "schema_record": {
+      "source_id": "apollo17_orthomosaic_60cm",
+      "model_checkpoint_sha256": "373073d0b41b710206278d541d7edc17d552c3fdaf4989c537058fa4ea9ff645",
+      "inference_profile": "regional_scan",
+      "survey_area_m2": 253706.748,
+      "diameter_definition": "feret_max_m",
+      "observed_population_count": 237,
+      "fitting_population_count": 211,
+      "fitting_diameter_min_m": 3.0,
+      "fitting_diameter_max_m": null,
+      "distribution_type": "weibull",
+      "distribution_parameters": {
+        "params": {
+          "k_shape": 1.700988,
+          "scale_m": 4.946406
+        },
+        "n_ref_per_m2": 0.00083167,
+        "ks_statistic": 0.12847,
+        "ks_pvalue": 0.0083,
+        "aic": 846.6662
+      },
+      "unresolved_diameter_interval_m": [
+        0.3,
+        3.0
+      ],
+      "estimated_unresolved_density_per_m2": null,
+      "estimated_unresolved_abundance": null,
+      "uncertainty_interval": null,
+      "uncertainty_type": "descriptive_sensitivity_only",
+      "completeness_model_status": "COMPLETENESS_UNESTABLISHED",
+      "validation_status": "DESCRIPTIVE_ONLY",
+      "assumptions": [
+        "Continuous domain MLE conditioned on [3.0000, inf) m.",
+        "Assumes detections within fitting range reflect independent draws from conditional distribution.",
+        "Profile 'regional_scan' has no direct benchmark record in Stage 02 validation registry (benchmarked methods: ['adaptive_multiscale', 'overlapping_tiled_256', 'sahi_256', 'standard_yolo']).",
+        "Detector G1 status='G1_NOT_PASSED_FALLBACK_ACTIVE' (scientifically_optimized=False): fallback checkpoint active.",
+        "Provisional 5 px screening threshold does NOT imply 100% completeness above 5 px."
+      ],
+      "quality_flags": [
+        "REGION_LEVEL_ONLY",
+        "COMPLETENESS_NOT_ESTABLISHED",
+        "NO_CO_LOCATED_EXTERNAL_VALIDATION",
+        "STAGE02_G1_PENDING_FALLBACK_ACTIVE"
+      ],
+      "provenance": {
+        "g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+        "gsd_m_per_px": 0.6,
+        "eval_fingerprint_sha256": null,
+        "spatial_support_level": "REGION_LEVEL_ONLY",
+        "external_validation_available": false,
+        "best_in_sample_aic_family": "weibull",
+        "fabricated_individual_coordinates": false
+      },
+      "schema_version": "3.1.0-stage03f"
+    },
+    "model_comparison": {
+      "d_min_m": 3.0,
+      "d_max_m": null,
+      "common_sample_size": 211,
+      "candidates": [
+        {
+          "family": "power_law",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 211,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -462.0618,
+          "aic": 926.1235,
+          "delta_aic": 79.4573,
+          "aicc": 926.1427,
+          "bic": 929.4754,
+          "ks_statistic": 0.26554,
+          "ks_pvalue": 0.0083,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -2.19147,
+          "residual_max_abs_cum_density_diff": 0.00022084,
+          "params": {
+            "b": 1.664502,
+            "K_at_1m_equiv": 0.005177
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.037579,
+          "extrap_abundance_03_to_3m_fraction": 0.015696
+        },
+        {
+          "family": "exponential",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 211,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -428.904,
+          "aic": 859.808,
+          "delta_aic": 13.1418,
+          "aicc": 859.8271,
+          "bic": 863.1599,
+          "ks_statistic": 0.18711,
+          "ks_pvalue": 0.0083,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -2.03672,
+          "residual_max_abs_cum_density_diff": 0.00015562,
+          "params": {
+            "lambda_per_m": 0.356037,
+            "K0_at_0m": 0.00242
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.001343,
+          "extrap_abundance_03_to_3m_fraction": 0.002791
+        },
+        {
+          "family": "truncated_power_law",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 211,
+          "d_min_m": 3.0,
+          "d_max_m": 18.61062,
+          "log_likelihood": -447.1766,
+          "aic": 898.3532,
+          "delta_aic": 51.687,
+          "aicc": 898.4109,
+          "bic": 905.0569,
+          "ks_statistic": 0.21895,
+          "ks_pvalue": 0.0083,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "data_dependent_bounded_upper_1.05x_maxD",
+          "mean_heldout_spatial_ll_per_sample": -2.12192,
+          "residual_max_abs_cum_density_diff": 0.00018209,
+          "params": {
+            "b": 1.211687,
+            "d_max_m": 18.61062
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.014272,
+          "extrap_abundance_03_to_3m_fraction": 0.008495
+        },
+        {
+          "family": "weibull",
+          "accepted_fit": true,
+          "rejection_reason": null,
+          "fitting_sample_size": 211,
+          "d_min_m": 3.0,
+          "d_max_m": null,
+          "log_likelihood": -421.3331,
+          "aic": 846.6662,
+          "delta_aic": 0.0,
+          "aicc": 846.7239,
+          "bic": 853.3699,
+          "ks_statistic": 0.12847,
+          "ks_pvalue": 0.0083,
+          "ks_bootstrap_replicates": 120,
+          "support_regime": "right_unbounded_[3.00, inf)",
+          "mean_heldout_spatial_ll_per_sample": -2.01159,
+          "residual_max_abs_cum_density_diff": 0.00010684,
+          "params": {
+            "k_shape": 1.700988,
+            "scale_m": 4.946406
+          },
+          "extrap_ratio_03_to_3m_density_per_m2": 0.000432,
+          "extrap_abundance_03_to_3m_fraction": 0.001326
+        }
+      ],
+      "best_in_sample_aic_family": "weibull",
+      "best_ks_family": "weibull",
+      "best_heldout_spatial_family": "weibull",
+      "most_stable_conditional_family": "weibull",
+      "validated_for_unresolved_family": null,
+      "warnings": [
+        "Goodness-of-fit over [d_min_m, inf) does NOT validate extrapolated behavior below d_min_m (no empirical unresolved ground truth).",
+        "SUPPORT COMPARABILITY NOTE: `truncated_power_law` was fitted on data-dependent upper bound `[d_min_m, 1.05*max(D)]` (constraining tail mass inside observed support), whereas `power_law`/`exponential`/`weibull` integrate to infinity; direct AIC/BIC comparison against right-unbounded models includes boundary-support effects."
+      ],
+      "interpretation": "Compared 4 candidate families over N=211 objects (>= 3.00 m): best in-sample AIC=weibull, best KS=weibull, conditional finite-extrapolation candidate=weibull; empirically validated unresolved model=None."
+    }
+  },
+  "synthetic_validation_suite": {
+    "scope": "mathematical_and_parameter_recovery_verification_only",
+    "note": "Synthetic recovery tests mathematical MLE & completeness-weighting implementations; NOT Apollo 17 empirical validation.",
+    "cases": [
+      {
+        "case": "synthetic_power_law_b2p4",
+        "true_params": {
+          "b": 2.4
+        },
+        "fitted_params": {
+          "b": 2.387328087312639,
+          "K_at_1m_equiv": 0.06278250065043542
+        },
+        "abs_error_b": 0.0127,
+        "ks_pvalue": 0.7761,
+        "n_fit": 600
+      },
+      {
+        "case": "synthetic_exponential_lam0p75",
+        "true_params": {
+          "lambda_per_m": 0.75
+        },
+        "fitted_params": {
+          "lambda_per_m": 0.7841382650719758,
+          "K0_at_0m": 0.05758045458137975
+        },
+        "abs_error_lambda": 0.0341,
+        "ks_pvalue": 0.1841,
+        "n_fit": 600
+      },
+      {
+        "case": "synthetic_truncated_power_law_b1p9",
+        "true_params": {
+          "b": 1.9,
+          "d_max_m": 16.0
+        },
+        "fitted_params": {
+          "b": 1.8841307446564954,
+          "d_max_m": 16.0
+        },
+        "abs_error_b": 0.0159,
+        "ks_pvalue": 0.7313,
+        "n_fit": 600
+      },
+      {
+        "case": "synthetic_completeness_thinned_power_law_b2p2",
+        "true_params": {
+          "b": 2.2
+        },
+        "true_n": 1000,
+        "observed_n": 336,
+        "naive_biased_b": 1.2374,
+        "corrected_b": 2.2149,
+        "abs_error_corrected_b": 0.0149,
+        "true_density_per_m2": 0.02,
+        "corrected_density_per_m2": 0.020904
+      }
+    ]
+  },
+  "stage03d_integration": {
+    "population_model_status_exposed": "DESCRIPTIVE_ONLY",
+    "certified_landing_safety_score": null,
+    "hazard_grids_identical_to_base": true,
+    "area_stats_preserved": {
+      "total_grid_area_m2": 253706.748,
+      "observed_area_m2": 253706.748,
+      "LOW_MAPPED_HAZARD": {
+        "cell_count": 0,
+        "area_m2": 0.0,
+        "pct_of_grid": 0.0,
+        "pct_of_observed": 0.0
+      },
+      "CAUTION": {
+        "cell_count": 0,
+        "area_m2": 0.0,
+        "pct_of_grid": 0.0,
+        "pct_of_observed": 0.0
+      },
+      "HIGH_MAPPED_HAZARD": {
+        "cell_count": 16548,
+        "area_m2": 16527.801,
+        "pct_of_grid": 6.515,
+        "pct_of_observed": 6.515
+      },
+      "UNKNOWN": {
+        "cell_count": 237468,
+        "area_m2": 237178.948,
+        "pct_of_grid": 93.485,
+        "pct_of_observed": 93.485
+      }
+    }
+  },
+  "visualizations": {
+    "apollo17_sfd_and_model_comparison_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_population_v1\\apollo17_sfd_and_model_comparison.png",
+    "apollo17_completeness_and_uncertainty_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_population_v1\\apollo17_completeness_and_uncertainty.png",
+    "synthetic_horizon_validation_and_encounter_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_population_v1\\synthetic_horizon_validation_and_encounter.png"
+  },
+  "total_demo_runtime_ms": 13102.44
+}

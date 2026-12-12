@@ -1,0 +1,61 @@
+{
+  "stage": "03G",
+  "codename": "LUNARIS VERIFY",
+  "status": "COMPLETE_AND_VERIFIED_SOFTWARE_HANDOVER_READY",
+  "scientifically_validated": false,
+  "branch": "feature/stage03-geospatial",
+  "checkpoints": {
+    "stage03ab_commit": "382c3a3dd9da044e701fda533bb4a3ea11b5b87d",
+    "stage03c_commit": "3a3c2a32106bf03b799c4090f7a762e47f1820a7",
+    "stage03d_commit": "34e38e0fc2e296e68fcc008014de49077fab152c",
+    "stage03e_commit": "9f8ebc5d7ed89630afa4cf971c3f266cf40e0575",
+    "stage03f_commit": "61f0020dd2c46fc073b904730e924fbb13c05d11"
+  },
+  "stage03_audit_matrix": {
+    "03A_geospatial": "COMPLETE_AND_VERIFIED",
+    "03B_measurements": "COMPLETE_AND_VERIFIED",
+    "03C_hazards": "IMPLEMENTED_WITH_LIMITATIONS",
+    "03D_uncertainty": "IMPLEMENTED_WITH_LIMITATIONS",
+    "03E_photometry": "IMPLEMENTED_NOT_SCIENTIFICALLY_VALIDATED",
+    "03F_population": "IMPLEMENTED_NOT_SCIENTIFICALLY_VALIDATED",
+    "03G_integration_and_verification": "COMPLETE_AND_VERIFIED"
+  },
+  "stage02_g1_status": "NOT_PASSED",
+  "stage03_g2_status": "NOT_PASSED",
+  "stage04_backend_handover_authorized": true,
+  "apollo17_end_to_end": {
+    "ai_inference_runs_executed": 0,
+    "research_state": "COMPLETED_WITH_LIMITATIONS",
+    "mission_small_rover_0p3m": "UNSUPPORTED",
+    "mission_large_lander_4p0m": "INSUFFICIENT_EVIDENCE",
+    "verification_demo_revision": "rev_0001_def420cb",
+    "restored_count": 237,
+    "baseline_immutable_intact": true,
+    "export_artifact_count": 24,
+    "all_sha256_checksums_verified": true,
+    "benchmarks_host_ms": {
+      "engine_init_ms": 18.815,
+      "essential_cold_ms": 9265.527,
+      "scientific_cold_ms": 9313.912,
+      "scientific_warm_cache_ms": 6762.277,
+      "research_ms": 13865.776,
+      "threshold_recalculation_ms": 115.382,
+      "mission_compatibility_switch_ms": 133.653,
+      "boulder_inspect_ms": 1.868,
+      "cell_inspect_ms": 0.302,
+      "revision_recalculation_ms": 10811.339,
+      "revision_restore_ms": 10937.07,
+      "export_bundle_ms": 17190.79
+    },
+    "python_tracemalloc_peak_mb": 269.443
+  },
+  "tests": {
+    "stage03g_command": ".venv-ml/Scripts/python.exe -m pytest tests/test_stage03g_verify.py -v",
+    "stage03g_passed": 5,
+    "stage03g_failed": 0,
+    "full_suite_command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "full_suite_passed": 116,
+    "full_suite_failed": 0,
+    "full_suite_skipped": 1
+  }
+}

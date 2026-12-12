@@ -1,0 +1,31 @@
+{
+  "freeze_version": "V3.1-Finals-Stage07AB",
+  "frozen_utc": "2026-12-10T09:20:00Z",
+  "workspace": "C:\\FILES\\LUNARIS",
+  "branch": "feature/stage07-final-approach",
+  "freeze_status": "ACTIVE_CORE_APPLICATION_FROZEN",
+  "permitted_post_freeze_changes": [
+    "Verified defect or security fixes",
+    "Scientific validation completion (E01/E05 GPU training, 25-tile third-reviewer adjudication, held-out G1/G5 evaluation)",
+    "Stage 07C/07D deployment hardening (Docker Compose, Supabase/PostGIS/R2/Redis/Vercel)",
+    "Offline reliability polish and finals presentation materials"
+  ],
+  "prohibited_post_freeze_changes": [
+    "New AI model architectures beyond locked Stage 02 registry",
+    "New 3D visualization or frontend frameworks",
+    "Unnecessary new mission planning algorithms or scope expansion"
+  ],
+  "locked_baseline": {
+    "fallback_model_id": "lunaris-v3-exp-c-yolo26s-seg",
+    "fallback_checkpoint_sha256": "373073D0B41B710206278D541D7EDC17D552C3FDAF4989C537058FA4EA9FF645",
+    "starter_search_spacing": {
+      "position_step_m": 1.0,
+      "orientation_step_deg": 15.0
+    },
+    "openapi_paths": 68,
+    "openapi_schemas": 47,
+    "is_flight_certified": false,
+    "gates_passed": ["G0"],
+    "gates_not_passed": ["G1", "G2", "G3", "G4", "G5", "G6", "G7"]
+  }
+}

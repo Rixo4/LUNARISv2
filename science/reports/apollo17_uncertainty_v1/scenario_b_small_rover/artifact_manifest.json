@@ -1,0 +1,92 @@
+{
+  "output_dir": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover",
+  "rasters": {
+    "observation_coverage.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\observation_coverage.tif",
+      "sha256": "b80e8eca61ff659246a20e93333e6827958450b0f5ee7e84e346a4b2c59296ea",
+      "file_size_bytes": 6626,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "0=missing,1=valid_raster"
+    },
+    "visibility_proxy.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\visibility_proxy.tif",
+      "sha256": "ae3a81f8acc5aa31d176035d01decf6c951e1f358ca9f89f66710847a584dc5b",
+      "file_size_bytes": 10722,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "{\"OUTSIDE_VALID_COVERAGE\": 0, \"CLEARLY_OBSERVABLE\": 1, \"CANDIDATE_SHADOW_OBSCURED\": 2, \"LOW_CONTRAST_AMBIGUOUS\": 3}",
+      "PROVISIONAL": "True"
+    },
+    "visibility_quality.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\visibility_quality.tif",
+      "sha256": "1279aef889e61f1bd29d284d2c7bfb171a149cbd0888bbeac0c5fb5f1a56a4da",
+      "file_size_bytes": 1080850,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "UNITS": "normalized_local_contrast_proxy_0_to_1"
+    },
+    "resolution_limit.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\resolution_limit.tif",
+      "sha256": "6b448bdadb737cc4bede16728f27a93d687e0c37394aafa26bac4c668f65f5a7",
+      "file_size_bytes": 39552,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "UNITS": "metres_provisional_5px_floor"
+    },
+    "detectability_status.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\detectability_status.tif",
+      "sha256": "3dc36692914cb55fefc18338a222afe048f63bd8d764b5f3f008d4eefeecf993",
+      "file_size_bytes": 6840,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "{\"UNSUPPORTED_RESOLUTION\": 0, \"UNSUPPORTED_OBJECT_SIZE\": 1, \"RECALL_INSUFFICIENT_OR_G1_PENDING\": 2, \"DETECTABILITY_SUPPORTED\": 3, \"UNOBSERVED\": 255}"
+    },
+    "measurement_quality.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\measurement_quality.tif",
+      "sha256": "144f0b2e0e190de397c1474fb80671d9ef988247fafa4aefbd0a6c1bd96d8c2b",
+      "file_size_bytes": 40696,
+      "dtype": "float32",
+      "nodata": -9999.0,
+      "UNITS": "descriptive_geometric_precision_0_to_1"
+    },
+    "terrain_evidence_quality.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\terrain_evidence_quality.tif",
+      "sha256": "fbe7cd256e351e628bcca7a5b8bb99737be57172b07787fff6f179d5ec5de627",
+      "file_size_bytes": 6780,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "{\"UNAVAILABLE_MISSING\": 0, \"COARSE_TERRAIN_CONTEXT_VALID\": 1, \"FINE_TERRAIN_VALID\": 2, \"OUTSIDE_GRID\": 255}"
+    },
+    "mission_compatibility.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\mission_compatibility.tif",
+      "sha256": "cc07cb901be414abdc97184e7444ba7505195e4cb664415c81f0750e9813a8d4",
+      "file_size_bytes": 6750,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "{\"SUPPORTED\": 0, \"LIMITED\": 1, \"UNSUPPORTED\": 2, \"INSUFFICIENT_EVIDENCE\": 3}"
+    },
+    "unknown_reason_flags.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\unknown_reason_flags.tif",
+      "sha256": "ad6d1db3f05a9aa870335a19f6c19cca95441ea090e96af7413179a3597583fe",
+      "file_size_bytes": 48028,
+      "dtype": "uint32",
+      "nodata": 0,
+      "BIT_FLAGS": "{\"MODEL_VALIDATION_PENDING\": 1, \"DETECTION_RECALL_INSUFFICIENT\": 2, \"UNSUPPORTED_OBJECT_SIZE\": 4, \"UNSUPPORTED_RESOLUTION\": 8, \"SHADOW_SUSPECTED\": 16, \"LOW_LOCAL_CONTRAST\": 32, \"OBSERVATION_MISSING\": 64, \"TERRAIN_EVIDENCE_MISSING\": 128, \"HEIGHT_ESTIMATE_UNAVAILABLE\": 256, \"MEASUREMENT_THRESHOLD_OVERLAP\": 512, \"CALIBRATION_NOT_APPLICABLE\": 1024, \"INSUFFICIENT_EVALUATION_SAMPLES\": 2048}"
+    },
+    "hazard_classification.tif": {
+      "out_path": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\hazard_classification.tif",
+      "sha256": "0ac2285fe31e7c5a578a9b65ec5a32f6d5f4543b1489662fa93b2c4d3939b6cd",
+      "file_size_bytes": 12662,
+      "dtype": "uint8",
+      "nodata": 255,
+      "CODES": "0=LOW,1=CAUTION,2=HIGH,3=UNKNOWN"
+    }
+  },
+  "summary_json": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\uncertainty_summary.json",
+  "visualizations": {
+    "visibility_detectability_compatibility_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\visibility_detectability_compatibility.png",
+    "uncertainty_diagnostics_sensitivity_png": "C:\\FILES\\LUNARIS\\science\\reports\\apollo17_uncertainty_v1\\scenario_b_small_rover\\uncertainty_diagnostics_and_sensitivity.png"
+  },
+  "note": "Large *.tif GeoTIFF outputs are excluded from ordinary Git history via .gitignore."
+}

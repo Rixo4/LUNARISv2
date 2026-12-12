@@ -1,0 +1,27 @@
+experiment_id: EXP-A
+model_candidate: yolo26s-seg
+imgsz: 512
+batch: 4
+optimizer: auto
+lr0: null
+epochs: 2
+patience: 20
+seed: 42
+deterministic: true
+amp: true
+cache: false
+workers: 4
+weights_path: null
+training_mode: from_scratch_yaml
+weights_source: yolo26s-seg.yaml
+hardware:
+  device: cuda:0
+  cuda_available: true
+  gpu_name: NVIDIA GeForce RTX 5070 Laptop GPU
+  vram_total_mb: 8123.44
+  vram_allocated_mb: 0.0
+  vram_reserved_mb: 0.0
+seed_state:
+  seed: 42
+  deterministic: true
+  cuda_seeded: true

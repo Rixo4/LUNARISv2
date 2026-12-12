@@ -1,0 +1,31 @@
+experiment_id: E00
+name: smoke_test_yolo26n
+description: >
+  Stage 02A pipeline smoke test using YOLO26n-seg pretrained weights.
+  Verifies model init, preprocessing, mask/polygon extraction, empty-result
+  handling, dense-instance config, and checkpoint save/load. Never report
+  smoke-test metrics as scientific accuracy.
+stage: smoke_test
+requires_g0: false
+allow_synthetic_when_g0_blocked: true
+dataset_key: synthetic_smoke
+data_yaml: null
+model_config: ml/configs/models/yolo26n_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: cpu_or_gpu
+training:
+  task: segment
+  model: yolo26n-seg.pt
+  imgsz: 640
+  epochs: 2
+  patience: 2
+  batch: 2
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: false
+  pretrained: true
+  single_cls: true
+  overlap_mask: false
+  workers: 0

@@ -1,0 +1,15 @@
+{
+  "generated_utc": "2026-12-08T13:28:14.625943+00:00",
+  "shared_evaluation_dataset": "shared_evaluation_v1",
+  "fingerprint_sha256": "9285211dbf30e3620b5e2aa7594d8bbf77f8e48c8859381720d17e01d063b407",
+  "val_count": 44,
+  "test_count": 54,
+  "total_eval_tiles": 98,
+  "verified_datasets": [
+    "shared_evaluation_v1",
+    "lunar_manual_v1",
+    "lunar_mixed_v1",
+    "lunar_finetune_v1"
+  ],
+  "matches_all_exports": true
+}

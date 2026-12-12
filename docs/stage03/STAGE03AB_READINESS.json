@@ -1,0 +1,48 @@
+{
+  "stage": "03A_03B",
+  "title": "Lunar Geospatial & Physical Measurement Engine",
+  "status": "COMPLETE_AND_VERIFIED",
+  "branch": "feature/stage03-geospatial",
+  "stage02_g1_status": "G1_NOT_PASSED_FALLBACK_ACTIVE",
+  "fallback_model_id": "lunaris-v3-exp-c-yolo26s-seg",
+  "stage03c_hazard_scoring_started": false,
+  "environments": {
+    "venv_ml": {
+      "python": "3.11.15",
+      "torch": "2.15.0+cpu",
+      "ultralytics": "8.4.230",
+      "shapely": "2.2.0",
+      "scipy": "1.17.1",
+      "cv2": "5.1.0",
+      "matplotlib": "3.11.2",
+      "pytest": "9.2.0"
+    },
+    "venv_geo": {
+      "rasterio": "1.5.2",
+      "pyproj": "3.8.0",
+      "numpy": "2.5.5",
+      "PIL": "13.0.0"
+    },
+    "bridge_module": "science/geospatial/geo_bridge.py"
+  },
+  "apollo17_demo": {
+    "profile": "regional_scan",
+    "total_detections": 237,
+    "below_5px_provisional_floor_count": 37,
+    "survey_area_m2": 253706.748,
+    "density_per_100m2": 0.093415,
+    "median_equivalent_diameter_m": 3.7368,
+    "max_equivalent_diameter_m": 13.4645,
+    "dem_slope_deg_range": [0.2798, 17.8489],
+    "height_m_populated_count": 0,
+    "runtime_sec": 7.2571,
+    "slope_browse_excluded": true
+  },
+  "tests": {
+    "command": ".venv-ml/Scripts/python.exe -m pytest tests/ -v",
+    "passed": 86,
+    "failed": 0,
+    "skipped": 1,
+    "stage03_new_tests_passed": 9
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "generated_utc": "2026-12-06T11:36:00Z",
+  "total_previously_correction_requested": 59,
+  "tiles_with_polygon_correction": 1,
+  "tiles_without_polygon_correction": 58,
+  "no_change_adjudication_records_present": 0,
+  "independent_second_reviewer_confirmations": 0,
+  "status": "BLOCKED_MISSING_NO_CHANGE_ADJUDICATIONS",
+  "notes": "58 evaluation tiles previously marked correction_requested by 'rix' were re-approved in review_decisions.csv without recorded no_change_adjudication rationales or original_label_sha256 bindings. Per scientific-integrity rules, no retrospective decisions or rationales were fabricated.",
+  "required_action": "A human reviewer must inspect each of the 58 tiles and record an explicit no_change_adjudication (or polygon_correction) followed by independent second-reviewer confirmation."
+}

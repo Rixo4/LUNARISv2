@@ -1,0 +1,13 @@
+{
+  "generated_utc": "2026-12-06T11:36:00Z",
+  "auth_infrastructure_implemented": "ml/review_app/auth.py (ReviewerAuthManager with PBKDF2 passcode hashing and server-validated session tokens)",
+  "historical_decisions_total": 192,
+  "historical_reviewers": {
+    "rix": 128,
+    "oxo": 64
+  },
+  "historical_auth_mode": "unauthenticated_typed_strings",
+  "authenticated_session_approvals_count": 0,
+  "status": "UNVERIFIED_HISTORICAL_IDENTITIES",
+  "limitation": "All 192 historical decisions in review_decisions.csv were recorded before authenticated reviewer sessions were enabled; typed IDs ('rix', 'oxo') cannot cryptographically prove two distinct individuals performed independent reviews."
+}

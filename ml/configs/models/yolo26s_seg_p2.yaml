@@ -1,0 +1,19 @@
+# Model configuration: Experimental YOLO26s-seg P2 Small-Object Architecture (E10)
+model_id: yolo26s-seg-p2
+weights: yolo26s-seg.pt
+architecture_yaml: yolo26s-seg-p2.yaml
+family: yolo26_p2_experimental
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+supported_imgsz: [512, 640, 1024]
+default_mask_ratio: 1
+supported_mask_ratios: [1, 2]
+max_det_target: 1000
+architecture_notes:
+  - Adds high-resolution P2 (stride-4) feature-pyramid detection & segmentation branch
+    to better resolve <=5 px lunar boulders (dataset median max dim = 6 px).
+  - Higher memory footprint and slower inference than E01; experimental until val-verified.
+license: AGPL-3.0 (Ultralytics open-source path per TECHNICAL_LOCK.md)

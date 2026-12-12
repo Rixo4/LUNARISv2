@@ -1,0 +1,19 @@
+# Model configuration: YOLO26n-seg (Smoke test / E00 lightweight baseline)
+model_id: yolo26n-seg
+weights: yolo26n-seg.pt
+family: yolo26
+task: segment
+num_classes: 1
+class_names:
+  0: boulder
+default_imgsz: 640
+supported_imgsz: [512, 640, 1024]
+default_mask_ratio: 2
+supported_mask_ratios: [1, 2, 4]
+max_det_target: 1000
+architecture_notes:
+  - End-to-end NMS-free or post-NMS head depending on end2end flag in Ultralytics YOLO26.
+  - Default Ultralytics max_det=300; for end2end models, verify actual pre/post-head top-k capacity when max_det=1000.
+  - Mask prototype tensor scales as (B, proto_ch, imgsz/mask_ratio, imgsz/mask_ratio).
+  - For mask_ratio=1 at imgsz=1024, mask proto grid is 1024x1024; monitor VRAM carefully.
+license: AGPL-3.0 (Ultralytics open-source path per TECHNICAL_LOCK.md)

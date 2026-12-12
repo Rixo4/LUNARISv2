@@ -1,0 +1,27 @@
+experiment_id: E01
+name: manual_baseline_yolo26s_640
+description: >
+  Primary V3.1 baseline: YOLO26s-seg trained exclusively on approved manual-only
+  lunar groups (EXP-A / lunar_manual_v1) at 640x640, mask_ratio=2, max_det=1000.
+stage: baseline
+requires_g0: true
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/yolo26s_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: nvidia_rtx_5070_or_colab_gpu
+training:
+  task: segment
+  model: yolo26s-seg.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 4
+  optimizer: auto
+  seed: 42
+  max_det: 1000
+  mask_ratio: 2
+  amp: true
+  pretrained: true
+  single_cls: true
+  overlap_mask: false

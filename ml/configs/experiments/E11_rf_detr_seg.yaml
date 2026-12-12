@@ -1,0 +1,29 @@
+experiment_id: E11
+name: comparator_rf_detr_seg
+description: >
+  RF-DETR-Seg transformer instance segmentation architecture comparison on EXP-A
+  and shared_evaluation_v1 to benchmark DETR-style set prediction against YOLO26s-seg.
+stage: architecture_comparison
+priority: experimental_comparator
+dataset_track: manual_only
+requires_g0: true
+dataset_key: EXP-A
+data_yaml: scientific_data/prepared/lunar_manual_v1/data.yaml
+model_config: ml/configs/models/rf_detr_seg.yaml
+augmentation_config: ml/configs/augmentations/lunar_starter.yaml
+recommended_hardware: google_colab_gpu
+framework: rfdetr
+training:
+  task: segment
+  model: rf-detr-seg
+  imgsz: 672
+  epochs: 60
+  patience: 15
+  batch: 8
+  optimizer: AdamW
+  lr0: 0.0001
+  seed: 42
+  max_det: 1000
+  amp: true
+  pretrained: true
+  single_cls: true

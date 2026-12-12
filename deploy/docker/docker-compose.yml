@@ -1,0 +1,84 @@
+# LUNARIS V3.1 Stage 04F Docker Compose Reference Stack (Cloud/Postgres/Redis Profile)
+# NOTE: Blueprint only; Docker Engine & Redis are not installed/verified on the Windows dev host.
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: lunaris
+      POSTGRES_USER: lunaris
+      POSTGRES_PASSWORD: ${LUNARIS_POSTGRES_PASSWORD:-change_me_before_deploy}
+    ports:
+      - "5432:5432"
+    volumes:
+      - lunaris_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lunaris -d lunaris"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.api
+    environment:
+      LUNARIS_DEPLOYMENT_PROFILE: CLOUD
+      LUNARIS_ENVIRONMENT: production
+      LUNARIS_HOST: 0.0.0.0
+      LUNARIS_PORT: 8000
+      LUNARIS_DATABASE_BACKEND: postgres
+      LUNARIS_DATABASE_URL: postgresql://lunaris:${LUNARIS_POSTGRES_PASSWORD:-change_me_before_deploy}@postgres:5432/lunaris
+      LUNARIS_QUEUE_BACKEND: redis
+      LUNARIS_REDIS_URL: redis://redis:6379/0
+      LUNARIS_AUTH_MODE: ${LUNARIS_AUTH_MODE:-token}
+      LUNARIS_API_TOKEN: ${LUNARIS_API_TOKEN:-}
+      LUNARIS_SUPABASE_JWT_SECRET: ${LUNARIS_SUPABASE_JWT_SECRET:-}
+      LUNARIS_STORAGE_BACKEND: ${LUNARIS_STORAGE_BACKEND:-local}
+    volumes:
+      - lunaris_shared_artifacts:/app/backend/runtime_data
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.worker
+    environment:
+      LUNARIS_DEPLOYMENT_PROFILE: CLOUD
+      LUNARIS_ENVIRONMENT: production
+      LUNARIS_DATABASE_BACKEND: postgres
+      LUNARIS_DATABASE_URL: postgresql://lunaris:${LUNARIS_POSTGRES_PASSWORD:-change_me_before_deploy}@postgres:5432/lunaris
+      LUNARIS_QUEUE_BACKEND: redis
+      LUNARIS_REDIS_URL: redis://redis:6379/0
+      LUNARIS_AUTH_MODE: ${LUNARIS_AUTH_MODE:-token}
+      LUNARIS_API_TOKEN: ${LUNARIS_API_TOKEN:-}
+      LUNARIS_SUPABASE_JWT_SECRET: ${LUNARIS_SUPABASE_JWT_SECRET:-}
+      LUNARIS_STORAGE_BACKEND: ${LUNARIS_STORAGE_BACKEND:-local}
+    volumes:
+      - lunaris_shared_artifacts:/app/backend/runtime_data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  lunaris_pg_data:
+  lunaris_shared_artifacts:
+

@@ -1,0 +1,93 @@
+{
+  "stage": "06A-06C",
+  "name": "LUNARIS LANDING + LUNARIS FOOTPRINT + LUNARIS PATHFINDER",
+  "branch": "feature/stage06-navigator",
+  "status": "IMPLEMENTED_AND_VERIFIED_OFFLINE",
+  "commits": {
+    "stage05_baseline": "2f0fa7d",
+    "stage06a_landing": "c07500c",
+    "stage06b_footprint": "ea5e9ee",
+    "stage06c_pathfinder_and_navigator": "d70a262"
+  },
+  "scientific_gates": {
+    "g1_detector_passed": false,
+    "g2_scientific_release_passed": false,
+    "g3_passed": false,
+    "g4_passed": false,
+    "g5_passed": false,
+    "g6_passed": false
+  },
+  "safety_and_flight_disclosures": {
+    "is_flight_certified": false,
+    "is_traversability_guaranteed": false,
+    "individual_boulder_heights_available": false,
+    "monte_carlo_touchdown_risk_implemented": false,
+    "multi_illumination_and_stereo_implemented": false,
+    "ai_inference_reexecuted_during_mission": false
+  },
+  "verification_results": {
+    "python_tests_suite": {
+      "passed": 151,
+      "failed": 0,
+      "skipped": 1,
+      "skipped_test": "tests/test_training_pipeline.py::TrainingPipelineTests::test_11_exp_c_checkpoint_reuse_and_skipped_stage1"
+    },
+    "science_stage03_tests_suite": {
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python_total_observed": {
+      "passed": 190,
+      "failed": 0,
+      "skipped": 1
+    },
+    "stage06_mission_science_tests": 13,
+    "stage06_mission_api_tests": 2,
+    "frontend_vitest_files": 5,
+    "frontend_vitest_passed": 21,
+    "frontend_typecheck_errors": 0,
+    "frontend_eslint_errors": 0,
+    "e2e_stage06_navigator_chrome": {
+      "browser": "chrome 158.0.8127.108",
+      "exit_code": 0,
+      "landing_strict_abstention": true,
+      "landing_exploratory_footprint": true,
+      "baseline_comparison_switched": true,
+      "rover_route_planned": true,
+      "terrain_3d_mission_overlay_rendered": true,
+      "polygon_committed_and_restored": true,
+      "export_zip_bytes": 4772581,
+      "export_sha256_matched": true,
+      "post_terminal_job_poll_count": 0,
+      "zero_external_requests_offline": true,
+      "console_errors": 0,
+      "failed_http_responses": 0
+    }
+  },
+  "openapi_contract": {
+    "path": "docs/stage04/openapi.json",
+    "typescript_path": "docs/stage04/types.ts",
+    "paths_count": 58,
+    "schemas_count": 41
+  },
+  "apollo17_benchmark_summary": {
+    "evidence_cold_ms": 10231.065,
+    "evidence_warm_cache_ms": 0.101,
+    "exact_footprint_checks_per_sec": 168.7,
+    "exploratory_landing_cold_ms": 7604.289,
+    "exploratory_landing_cached_ms": 32.705,
+    "baseline_b_false_acceptances": 9787,
+    "lunaris_exact_false_acceptances": 0,
+    "rover_astar_ms": 616.661,
+    "rover_astar_expanded_nodes": 33260,
+    "rover_dijkstra_expanded_nodes": 182293,
+    "rover_astar_dijkstra_cost_parity": 428.640979,
+    "tracemalloc_peak_mib": 20.76
+  },
+  "deferred_to_stage06de_and_stage07": [
+    "Stage 06D Monte Carlo / Sobol dispersion touchdown risk P(H) and P(U)",
+    "Stage 06E multi-illumination photometry, stereo geometry, and hardware/mission validation",
+    "Live cloud PostgreSQL/PostGIS, Supabase Auth, and Cloudflare R2 verification"
+  ]
+}
