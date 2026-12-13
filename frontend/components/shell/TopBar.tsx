@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Command, Loader2, Moon, PanelRight, Sun } from "lucide-react";
-import { useAnalysesQuery, useJobStatusQuery } from "@/hooks/useLunarisQueries";
+import { Command, Loader2, Moon, PanelRight, ShieldAlert, Sun } from "lucide-react";
+import { useAnalysesQuery, useDatasetMetadataQuery, useJobStatusQuery } from "@/hooks/useLunarisQueries";
 import { cn } from "@/lib/utilities/cn";
 import { type ExperienceLevel, useWorkspaceStore } from "@/stores/workspaceStore";
 
@@ -15,7 +15,7 @@ const TOP_NAV_LINKS = [
   { label: "Analysis", href: "/analysis" },
   { label: "Hazards", href: "/hazards" },
   { label: "Mission", href: "/mission" },
-  { label: "Reports", href: "/reports" },
+  { label: "Performance", href: "/reports" },
 ] as const;
 
 export function TopBar({
@@ -42,8 +42,15 @@ export function TopBar({
   } = useWorkspaceStore();
 
   const analyses = useAnalysesQuery();
+  const activeDatasetQuery = useDatasetMetadataQuery(activeDatasetId);
   const jobStatus = useJobStatusQuery(activeJobId);
   const activeAnalysis = analyses.data?.find((a) => a.analysis_id === activeAnalysisId) ?? analyses.data?.[0];
+  const rawDatasetLabel = activeDatasetQuery.data?.name || activeDatasetId;
+  const friendlyDatasetLabel = rawDatasetLabel
+    .replace(/^\d{6}_/, "")
+    .replace(/_image$/i, "");
+  const isPresent = experienceLevel === "presentation";
+  const isPro = experienceLevel === "professional";
   const jobRunning =
     activeJobId &&
     jobStatus.data &&
@@ -61,15 +68,29 @@ export function TopBar({
         <h1 className="font-display truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
           {title}
         </h1>
-        {subtitle && (
+        {subtitle && !isPresent && (
           <>
             <span className="hidden text-[var(--text-muted)] 2xl:inline">/</span>
             <span className="hidden truncate text-xs text-[var(--text-secondary)] 2xl:inline">{subtitle}</span>
           </>
         )}
-        <span className="font-mono-tech hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] 2xl:inline-flex">
-          {activeDatasetId} · {activeAnalysis?.active_revision_id ?? "rev_0000"}
+        <span
+          title={isPro ? `${activeDatasetId} · ${activeAnalysis?.active_revision_id ?? "rev_0000"}` : friendlyDatasetLabel}
+          className="font-mono-tech hidden max-w-[240px] shrink-0 items-center truncate whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] 2xl:inline-flex"
+        >
+          {isPro
+            ? `${friendlyDatasetLabel} · ${activeAnalysis?.active_revision_id ?? "rev_0000"}`
+            : friendlyDatasetLabel}
         </span>
+        {isPresent && (
+          <span
+            title="Provisional AI screening — not flight-certified"
+            className="hidden shrink-0 items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-[var(--status-amber-text)] sm:inline-flex"
+          >
+            <ShieldAlert className="h-3 w-3" />
+            Provisional AI
+          </span>
+        )}
         {jobRunning && (
           <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-secondary)]/50 bg-[var(--accent-secondary)]/12 px-2.5 py-0.5 text-[11px] text-[var(--accent-secondary)] shadow-[0_0_10px_rgba(129,140,248,0.3)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-live)] lunaris-live-pulse" />

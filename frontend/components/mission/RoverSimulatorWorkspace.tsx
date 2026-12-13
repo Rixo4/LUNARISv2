@@ -97,6 +97,7 @@ export function RoverSimulatorWorkspace() {
     roverPickTarget,
     setRoverPickTarget,
     setActiveJobId,
+    experienceLevel,
   } = useWorkspaceStore();
 
   useEffect(() => {
@@ -557,7 +558,7 @@ export function RoverSimulatorWorkspace() {
   return (
     <AppShell
       title="Mission Simulator"
-      subtitle="Lunar Surface Rover Navigation & A* Traverse Simulation"
+      subtitle="Autonomous Rover Traverse"
       topBarActions={
         <Link href="/mission">
           <Button size="xs" variant="ghost">
@@ -620,9 +621,15 @@ export function RoverSimulatorWorkspace() {
                   {allowExploratory ? "Exploratory simulation" : "Strict scientific simulation"}
                 </span>
                 <span className="text-[var(--text-muted)]">·</span>
-                <span className="font-mono-tech text-[11px] text-[var(--status-amber-text)]">
-                  G1 provisional
-                </span>
+                <span>{datasetMeta.data?.has_dem ? "Measured DEM terrain" : "Approximate terrain (no DEM)"}</span>
+                {experienceLevel === "professional" && (
+                  <>
+                    <span className="text-[var(--text-muted)]">·</span>
+                    <span className="font-mono-tech text-[11px] text-[var(--status-amber-text)]">
+                      G1 provisional
+                    </span>
+                  </>
+                )}
                 {revisionMismatchWarning && (
                   <span className="font-mono-tech text-[11px] text-amber-300">
                     · {revisionMismatchWarning}
@@ -1116,9 +1123,13 @@ export function RoverSimulatorWorkspace() {
                   title="Mission Telemetry"
                   subtitle={
                     timeline && validRoute
-                      ? `${validRoute.result_id} · ${
-                          allowExploratory ? "Exploratory (Simulated)" : "Strict Scientific"
-                        }`
+                      ? experienceLevel === "professional"
+                        ? `${validRoute.result_id} · ${
+                            allowExploratory ? "Exploratory (Simulated)" : "Strict Scientific"
+                          }`
+                        : allowExploratory
+                          ? "Exploratory Traverse (Simulated)"
+                          : "Strict Scientific Traverse"
                       : "Pick a destination to compute telemetry"
                   }
                   action={
@@ -1245,7 +1256,11 @@ export function RoverSimulatorWorkspace() {
               <PanelCard>
                 <SectionHeader
                   title="Landing Site (Start)"
-                  subtitle={`${selectedCandidate.candidate_id} · Rank #${selectedCandidate.rank ?? "—"}`}
+                  subtitle={
+                    experienceLevel === "professional"
+                      ? `${selectedCandidate.candidate_id} · Rank #${selectedCandidate.rank ?? "—"}`
+                      : `Candidate Rank #${selectedCandidate.rank ?? "—"}`
+                  }
                   action={
                     <AvailabilityBadge
                       status={
@@ -1258,7 +1273,9 @@ export function RoverSimulatorWorkspace() {
                   }
                 />
                 <div className="p-3 space-y-1">
-                  <MetricRow label="Analysis ID" value={activeAnalysis?.analysis_id ?? "—"} mono />
+                  {experienceLevel === "professional" && (
+                    <MetricRow label="Analysis ID" value={activeAnalysis?.analysis_id ?? "—"} mono />
+                  )}
                   <MetricRow
                     label="Start Pixel"
                     value={

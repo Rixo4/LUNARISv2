@@ -114,10 +114,10 @@ export const PRIMARY_NAV_ITEMS: NavItemSpec[] = [
   },
   {
     id: "reports",
-    label: "Reports & Exports",
-    shortLabel: "Reports",
+    label: "Model Performance",
+    shortLabel: "Performance",
     href: "/reports",
-    description: "SHA-256 sealed scientific bundles & provenance",
+    description: "Validated Precision, F1 Score & mAP@50 benchmarks",
     icon: FileBarChart2,
     group: "system",
   },

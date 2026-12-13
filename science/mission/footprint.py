@@ -5,12 +5,16 @@ import math
 from typing import Sequence
 
 import numpy as np
+import shapely
 from shapely.geometry import Polygon
+from shapely.prepared import prep
 
 from science.mission.contracts import CandidateConstraintEvaluation, TerrainSampleStats
 from science.mission.evidence import MissionEvidenceBundle
-from science.mission.geometry import SpacecraftPoseGeometry, build_spacecraft_geometry
+from science.mission.geometry import SpacecraftPoseGeometry, build_pose_envelopes, build_spacecraft_geometry
 from science.mission.profiles import SpacecraftProfile
+
+_PREPARED_OBS_CACHE: dict[int, tuple[object, object]] = {}
 
 # Strict numerical tolerance for exact boundary contact classification (meters / sq meters)
 CONTACT_DISTANCE_TOL_M = 1e-6
@@ -129,11 +133,16 @@ def evaluate_footprint_constraints(
     pose_geom: SpacecraftPoseGeometry | None = None,
 ) -> CandidateConstraintEvaluation:
     """Exact STRtree & terrain evaluation of one candidate pose `(x_m, y_m, theta_deg)`."""
-    pg = pose_geom or build_spacecraft_geometry(profile, x_m, y_m, theta_deg)
+    if pose_geom is not None:
+        nominal_union = pose_geom.nominal_union_m
+        buf = pose_geom.buffered_envelope_m
+        feet_world = pose_geom.foot_polygons_m
+        rot_feet = None
+    else:
+        _, nominal_union, buf, rot_feet = build_pose_envelopes(profile, x_m, y_m, theta_deg)
+        feet_world = None
     cid = candidate_id or f"cand_{x_m:.2f}_{y_m:.2f}_{theta_deg:.1f}"
 
-    nominal_union = pg.nominal_union_m
-    buf = pg.buffered_envelope_m
     nom_area = max(1e-9, float(nominal_union.area))
     buf_area = max(1e-9, float(buf.area))
 
@@ -173,7 +182,10 @@ def evaluate_footprint_constraints(
                 if "MAPPED_OBSTACLE_INTERSECTION" not in reasons:
                     reasons.append("MAPPED_OBSTACLE_INTERSECTION")
 
-                for fid, fpoly in pg.foot_polygons_m:
+                if feet_world is None and rot_feet is not None:
+                    offset = np.array([x_m, y_m], dtype=np.float64)
+                    feet_world = tuple((fid, shapely.transform(rf, lambda coords: coords + offset)) for fid, rf in rot_feet)
+                for fid, fpoly in (feet_world or ()):
                     if fpoly.intersects(obs_poly) or float(fpoly.distance(obs_poly)) <= CONTACT_DISTANCE_TOL_M:
                         foot_hits.append(fid)
                         if "LANDING_FOOT_INTERSECTION" not in reasons:
@@ -191,16 +203,29 @@ def evaluate_footprint_constraints(
 
     mapped_exposure_frac = min(1.0, mapped_overlap_m2 / nom_area)
 
-    # 2. Exact observed region boundary check
+    # 2. Exact observed region boundary check (using cached prepared geometry)
     obs_geom = evidence.observed_region_poly_m
     if obs_geom.is_empty:
         outside_area_m2 = buf_area
         obs_cov_frac = 0.0
     else:
-        # Difference outside observed region (with tiny boundary tolerance)
-        covered_area = float(buf.intersection(obs_geom).area)
-        outside_area_m2 = max(0.0, buf_area - covered_area)
-        obs_cov_frac = max(0.0, min(1.0, covered_area / buf_area))
+        obs_key = id(obs_geom)
+        cached_prep = _PREPARED_OBS_CACHE.get(obs_key)
+        if cached_prep is None or cached_prep[0] is not obs_geom:
+            if len(_PREPARED_OBS_CACHE) > 64:
+                _PREPARED_OBS_CACHE.clear()
+            prep_geom = prep(obs_geom)
+            _PREPARED_OBS_CACHE[obs_key] = (obs_geom, prep_geom)
+        else:
+            prep_geom = cached_prep[1]
+
+        if prep_geom.covers(buf):
+            outside_area_m2 = 0.0
+            obs_cov_frac = 1.0
+        else:
+            covered_area = float(buf.intersection(obs_geom).area)
+            outside_area_m2 = max(0.0, buf_area - covered_area)
+            obs_cov_frac = max(0.0, min(1.0, covered_area / buf_area))
 
     obs_boundary_ok = outside_area_m2 <= 1e-4 and obs_cov_frac >= (profile.min_observation_coverage_fraction - 1e-6)
     if not obs_boundary_ok:

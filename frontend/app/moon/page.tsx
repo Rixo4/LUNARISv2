@@ -43,7 +43,19 @@ export default function GlobalMoonPage() {
 
   const [layerPopoverOpen, setLayerPopoverOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [explorationLayer, setExplorationLayer] = useState<ExplorationViewLayer>("photorealistic");
+  const [explorationLayer, setExplorationLayer] = useState<ExplorationViewLayer>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = window.localStorage.getItem("lunaris.moon.explorationLayer");
+        if (saved === "scientific" || saved === "satellite") return saved;
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return "satellite";
+  });
+  const activeExplorationLayer: ExplorationViewLayer =
+    explorationLayer === "photorealistic" ? "satellite" : explorationLayer;
   const [showMaria, setShowMaria] = useState(true);
   const [showCraters, setShowCraters] = useState(true);
   const [showLandingSites, setShowLandingSites] = useState(true);
@@ -88,6 +100,14 @@ export default function GlobalMoonPage() {
   };
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem("lunaris.moon.explorationLayer", activeExplorationLayer);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeExplorationLayer]);
+
+  useEffect(() => {
     if (!fullscreen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setFullscreen(false);
@@ -105,7 +125,7 @@ export default function GlobalMoonPage() {
       }
     >
       <ExplorationDynamicHost
-        viewLayer={explorationLayer}
+        viewLayer={activeExplorationLayer}
         cameraCommand={cameraCommand}
         flyToTarget={flyToTarget}
         selectedLandmarkId={selectedLandmark?.id ?? null}
@@ -153,7 +173,7 @@ export default function GlobalMoonPage() {
         </div>
       </div>
 
-      {/* Top-Center: 3-Tab Exploration Selector */}
+      {/* Top-Center: 2-Tab Exploration Selector */}
       <div
         role="tablist"
         aria-label="Exploration visualization views"
@@ -161,42 +181,29 @@ export default function GlobalMoonPage() {
       >
           <button
             role="tab"
-            aria-selected={explorationLayer === "photorealistic"}
-            type="button"
-            onClick={() => setExplorationLayer("photorealistic")}
-            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
-              explorationLayer === "photorealistic"
-                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Photorealistic
-          </button>
-          <button
-            role="tab"
-            aria-selected={explorationLayer === "scientific"}
-            type="button"
-            onClick={() => setExplorationLayer("scientific")}
-            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
-              explorationLayer === "scientific"
-                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Scientific
-          </button>
-          <button
-            role="tab"
-            aria-selected={explorationLayer === "satellite"}
+            aria-selected={activeExplorationLayer === "satellite"}
             type="button"
             onClick={() => setExplorationLayer("satellite")}
-            className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${
-              explorationLayer === "satellite"
+            className={`rounded-[4px] px-3.5 py-1 text-xs font-medium transition-colors ${
+              activeExplorationLayer === "satellite"
                 ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             Satellite
+          </button>
+          <button
+            role="tab"
+            aria-selected={activeExplorationLayer === "scientific"}
+            type="button"
+            onClick={() => setExplorationLayer("scientific")}
+            className={`rounded-[4px] px-3.5 py-1 text-xs font-medium transition-colors ${
+              activeExplorationLayer === "scientific"
+                ? "bg-[var(--accent-primary)] font-semibold text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Scientific
           </button>
         </div>
 
@@ -258,11 +265,9 @@ export default function GlobalMoonPage() {
                     </span>
                   </div>
                   <div className="border-t border-sky-400/20 pt-1 font-mono-tech text-[10px] text-sky-300/90">
-                    {explorationLayer === "photorealistic"
-                      ? "Resolution: Cesium Moon 3D Tiles (Asset 2684829, Progressive LOD)"
-                      : explorationLayer === "scientific"
-                        ? "Resolution: NASA Moon Trek WMTS (WAC 303 ppd · LOLA/Kaguya 512 ppd)"
-                        : (() => {
+                    {activeExplorationLayer === "scientific"
+                      ? "Resolution: NASA Moon Trek WMTS (WAC 303 ppd · LOLA/Kaguya 512 ppd)"
+                      : (() => {
                             const nac = findHighResCoverageAt(
                               selectedLandmark.lonDeg,
                               selectedLandmark.latDeg,
@@ -666,7 +671,7 @@ export default function GlobalMoonPage() {
 
       {/* Bottom-Left Selenographic Telemetry */}
       <div className="glass-hud pointer-events-none absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-md px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
-        <span className="text-[var(--accent-primary)]">IAU_2015:30100 · R = 1,737,400 m</span>
+        <span className="text-[var(--accent-primary)]">Lunar Coordinates</span>
         <span>{formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}</span>
         {cameraReadout.altitudeM != null && (
           <span className="text-[var(--text-secondary)]">
@@ -680,7 +685,7 @@ export default function GlobalMoonPage() {
   return (
     <AppShell
       title="Global Moon"
-      subtitle="IAU_2015:30100 Spherical Lunar Globe"
+      subtitle="3D Lunar Globe"
       noPadding
       topBarActions={
         <Link href="/explorer">

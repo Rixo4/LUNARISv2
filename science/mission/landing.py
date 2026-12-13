@@ -8,6 +8,9 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
+import numpy as np
+from scipy.ndimage import uniform_filter
+
 from science.mission.baselines import evaluate_landing_baselines
 from science.mission.candidate_generation import CandidateSearchConfig
 from science.mission.compatibility import assess_landing_mission_gate
@@ -23,7 +26,7 @@ from science.mission.optimization import run_coarse_to_fine_landing_optimization
 from science.mission.profiles import SpacecraftProfile
 from science.mission.ranking import select_spatially_distinct_top_k
 
-MISSION_ENGINE_VERSION = "06AB-v4"
+MISSION_ENGINE_VERSION = "06AB-v5"
 
 
 def build_landing_mission_cache_key(
@@ -122,8 +125,37 @@ class LandingMissionEngine:
             exact_lunaris_evaluations=all_evals,
         )
 
+        n_rows_obs, n_cols_obs = evidence.distance_to_obstacle_m.shape
+        image_span_m = min(
+            float(n_cols_obs) * float(evidence.grid.cell_size_x_m),
+            float(n_rows_obs) * float(evidence.grid.cell_size_y_m),
+        )
+        adaptive_sep_m = max(
+            cfg.min_separation_m,
+            profile.body_length_m * 3.0 + profile.horizontal_clearance_margin_m * 2.0,
+            image_span_m * 0.18,
+        )
+
+        # Compute local boulder/obstacle density grid for diversity-aware ranking
+        win_m = max(24.0, profile.body_length_m * 4.0)
+        win_px = max(3, int(round(win_m / max(0.1, float(evidence.grid.cell_size_x_m)))))
+        obs_binary = (evidence.distance_to_obstacle_m <= 0.0).astype(np.float32)
+        density_grid = uniform_filter(obs_binary, size=win_px, mode="nearest")
+
+        def _local_density(xm: float, ym: float) -> float:
+            cell = evidence.grid.projected_to_cell(xm, ym)
+            if cell is None:
+                return 1.0
+            c, r = cell
+            return float(density_grid[r, c])
+
         selected_evals = (
-            select_spatially_distinct_top_k(all_evals, top_k=cfg.top_k, min_separation_m=cfg.min_separation_m)
+            select_spatially_distinct_top_k(
+                all_evals,
+                top_k=cfg.top_k,
+                min_separation_m=adaptive_sep_m,
+                local_density_fn=_local_density,
+            )
             if all_evals
             else []
         )

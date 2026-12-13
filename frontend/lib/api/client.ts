@@ -121,7 +121,10 @@ export class LunarisApiClient {
     let lastError: unknown;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       const timeoutController = new AbortController();
-      const timer = setTimeout(() => timeoutController.abort(), timeoutMs);
+      const timer = setTimeout(
+        () => timeoutController.abort(new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`)),
+        timeoutMs
+      );
       const signal = opts.signal
         ? AbortSignal.any([opts.signal, timeoutController.signal])
         : timeoutController.signal;
@@ -144,6 +147,11 @@ export class LunarisApiClient {
             if (typeof body.detail === "string") errDetail = body.detail;
             else if (Array.isArray(body.detail)) {
               errDetail = body.detail.map((d) => String((d as Record<string, unknown>).msg ?? d)).join("; ");
+            } else if (typeof body.detail === "object" && body.detail !== null) {
+              const det = body.detail as Record<string, unknown>;
+              if (typeof det.code === "string") errCode = det.code;
+              if (typeof det.message === "string") errDetail = det.message;
+              else if (typeof det.reason === "string") errDetail = det.reason;
             }
           } catch {
             // Non-JSON error response handled cleanly
@@ -228,7 +236,7 @@ export class LunarisApiClient {
     return this.requestJson<DatasetUploadResponse>(
       "/v1/datasets/upload",
       { method: "POST", body: formData, isIdempotent: false },
-      { ...opts, timeoutMs: 30000 }
+      { ...opts, timeoutMs: opts?.timeoutMs ?? 90000 }
     );
   }
 
@@ -236,7 +244,7 @@ export class LunarisApiClient {
     return this.requestJson<DatasetUploadResponse["dataset"]>(
       `/v1/datasets/${encodeURIComponent(datasetId)}/dem`,
       { method: "POST", body: formData, isIdempotent: false },
-      { ...opts, timeoutMs: 30000 }
+      { ...opts, timeoutMs: opts?.timeoutMs ?? 60000 }
     );
   }
 
@@ -256,7 +264,7 @@ export class LunarisApiClient {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       },
-      opts
+      { ...opts, timeoutMs: opts?.timeoutMs ?? 90000 }
     );
   }
 

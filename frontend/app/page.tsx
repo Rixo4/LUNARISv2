@@ -53,6 +53,7 @@ export default function OverviewPage() {
     setRenderView,
     setGlobeMode,
     reducedMotionPref,
+    experienceLevel,
   } = useWorkspaceStore();
 
   const health = useHealthQuery();
@@ -337,12 +338,7 @@ export default function OverviewPage() {
       >
         <AppShell
           title="Overview"
-          subtitle="Planetary Intelligence Entry"
-          topBarActions={
-            <Link href="/workspace" className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-              Legacy Workspace
-            </Link>
-          }
+          subtitle="Lunar Surface Intelligence"
         >
           <div ref={rootRef} className="mx-auto max-w-[1440px] space-y-5 pb-6">
             {/* Full-Width Mission Control Hero with Large Cropped 3D Moon */}
@@ -416,7 +412,7 @@ export default function OverviewPage() {
                       onClick={() => openRecentAnalysis(recentTarget.analysis_id, recentTarget.dataset_id)}
                       className="rounded-full text-[#cbd5e1] hover:bg-white/10 hover:text-white active:scale-[0.97] transition-transform duration-100"
                     >
-                      Continue {recentTarget.analysis_id}
+                      Continue Latest Analysis
                     </Button>
                   )}
                 </div>

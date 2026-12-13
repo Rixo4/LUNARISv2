@@ -968,7 +968,7 @@ export default function DiscoveryMoonPage() {
 
       {/* Bottom-Left: Selenographic Telemetry */}
       <div className="glass-hud pointer-events-none absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-lg px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
-        <span className="text-cyan-300">IAU_2015:30100 · Discovery Globe</span>
+        <span className="text-cyan-300">Discovery Globe</span>
         <span>{formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}</span>
         {cameraReadout.altitudeM != null && (
           <span className="text-[var(--text-secondary)]">
@@ -998,7 +998,7 @@ export default function DiscoveryMoonPage() {
   return (
     <AppShell
       title="Global Moon · Discovery Mode"
-      subtitle="Automatic Lunar Spatial Registration & Discovery Atlas"
+      subtitle="Mapped Lunar Observations"
       noPadding
       topBarActions={
         <div className="flex items-center gap-2">

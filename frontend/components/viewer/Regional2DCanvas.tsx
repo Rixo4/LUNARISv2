@@ -1137,16 +1137,15 @@ export default function Regional2DCanvas({
         </div>
       )}
 
-      {/* Scale Bar & Native Tile Scheme Badge */}
-      <div className="pointer-events-none absolute left-3 top-14 rounded border border-[var(--border-subtle)] bg-[#080b12]/88 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#edf2f7]">
-        2D REGIONAL INSPECTION • {orthoLayer?.tile_scheme_id ?? "lunaris-local-pyramid-v1"} •{" "}
-        {widthPx}x{heightPx} px ({nativeGsdM.toFixed(2)} m/px)
+      {/* Scale Bar & Native Resolution Badge */}
+      <div className="pointer-events-none absolute left-3 top-14 rounded border border-[var(--border-subtle)] bg-[#080b12]/88 px-2.5 py-1 font-mono-tech text-[10px] text-[#edf2f7]">
+        Regional 2D · {widthPx}×{heightPx} px ({nativeGsdM.toFixed(2)} m/px)
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1 rounded border border-[var(--border-subtle)] bg-[#080b12]/88 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#edf2f7]">
         <div className="flex items-center justify-between gap-2">
           <span>{niceMetres} m</span>
-          <span className="text-[#93a4b8]">{isGeoreferenced ? "IAU_2015:30100" : "IMAGE-LOCAL"}</span>
+          <span className="text-[#93a4b8]">{isGeoreferenced ? "Lunar CRS" : "Image-Local"}</span>
         </div>
         <div
           className="h-1.5 border-x border-b border-[#42d9f5]"

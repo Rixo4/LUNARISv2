@@ -394,7 +394,7 @@ export default function LunarExplorerPage() {
   return (
     <AppShell
       title="Lunar Explorer"
-      subtitle="Globe, 2D Regional & 3D DEM Terrain"
+      subtitle="2D & 3D Surface Explorer"
       noPadding
       inspectorTitle={
         boulderDetail.data?.record?.boulder_id ??

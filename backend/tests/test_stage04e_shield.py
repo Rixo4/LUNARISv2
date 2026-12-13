@@ -94,11 +94,14 @@ def test_e01_cross_project_bola_and_rbac_across_routes(tmp_path: Path) -> None:
         assert client.get("/v1/datasets").status_code == 401
         assert client.get("/v1/ops/metrics").status_code == 401
 
+        sample_lunar = Path(__file__).resolve().parents[2] / "manual_test_images" / "000644_M186654867_1701_image.png"
+        lunar_bytes = sample_lunar.read_bytes() if sample_lunar.is_file() else _make_png_bytes(48, 48, seed=9)
+
         # Owner uploads private dataset into proj_alpha
         up = client.post(
             "/v1/datasets/upload",
             headers=h_owner,
-            files={"file": ("lunar_crop.png", _make_png_bytes(48, 48, seed=9), "image/png")},
+            files={"file": ("lunar_crop.png", lunar_bytes, "image/png")},
             data={"dataset_name": "Alpha Private", "assumed_gsd_m_per_px": "0.6", "project_id": "proj_alpha"},
         )
         assert up.status_code == 201, up.text
@@ -115,7 +118,7 @@ def test_e01_cross_project_bola_and_rbac_across_routes(tmp_path: Path) -> None:
         up_other = client.post(
             "/v1/datasets/upload",
             headers=h_other,
-            files={"file": ("lunar_crop.png", _make_png_bytes(48, 48, seed=9), "image/png")},
+            files={"file": ("lunar_crop.png", lunar_bytes, "image/png")},
             data={"dataset_name": "Beta Copy", "assumed_gsd_m_per_px": "0.6", "project_id": "proj_beta"},
         )
         assert up_other.status_code == 201

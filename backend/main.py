@@ -33,6 +33,17 @@ def create_app(
         container = build_app_container(cfg, start_worker=start_worker)
         app.state.container = container
         container.readiness_service.warm_up_async()
+        import threading
+
+        def _warm_domain_gate() -> None:
+            try:
+                from science.geospatial.lunar_domain_gate import _get_clip_bundle
+
+                _get_clip_bundle()
+            except Exception:
+                pass
+
+        threading.Thread(target=_warm_domain_gate, daemon=True, name="lunaris-clip-warmup").start()
         try:
             yield
         finally:

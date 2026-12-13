@@ -713,7 +713,7 @@ export default function ExplorationMoonViewer({
             {loadingTiles && <Loader2 className="h-3 w-3 animate-spin text-[var(--accent-primary)]" />}
             <span>
               {viewLayer === "photorealistic"
-                ? `PHOTOREALISTIC · Cesium Moon 3D Tiles (Asset ${CESIUM_MOON_ASSET_ID}) · ${tilesLoadedCount} tile events`
+                ? `Photorealistic · Cesium Moon 3D Tiles${loadingTiles ? " · Streaming..." : ""}`
                 : viewLayer === "scientific"
                   ? `SCIENTIFIC · NASA Moon Trek WMTS${pendingTileCount > 0 ? ` · loading ${pendingTileCount} tiles` : ""}`
                   : (() => {
