@@ -9,6 +9,7 @@ import { GuidedExperienceBar } from "@/components/demo/GuidedExperienceBar";
 import { PresentationShowcase } from "@/components/demo/PresentationShowcase";
 import { InspectorDrawer } from "@/components/shell/InspectorDrawer";
 import { SidebarNav } from "@/components/shell/SidebarNav";
+import { SpaceStarfield } from "@/components/shell/SpaceStarfield";
 import { TopBar } from "@/components/shell/TopBar";
 import { PRIMARY_NAV_ITEMS } from "@/components/shell/navConfig";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -177,12 +178,13 @@ export function AppShell({
     <div
       className={
         experienceLevel === "presentation"
-          ? "presentation-mode flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
-          : "flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+          ? "presentation-mode relative flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+          : "relative flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       }
     >
+      <SpaceStarfield />
       <SidebarNav />
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar title={title} subtitle={subtitle} actions={topBarActions} />
         <GuidedExperienceBar />
         <div className="flex min-h-0 flex-1 overflow-hidden">

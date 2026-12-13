@@ -70,7 +70,7 @@ export default function SettingsPage() {
     <AppShell title="Settings" subtitle="Appearance, Experience, Visualization & Accessibility">
       <div className="mx-auto max-w-5xl space-y-4">
         {/* Appearance */}
-        <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+        <section className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-4">
           <div className="flex items-center gap-2">
             <Palette className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
@@ -122,7 +122,7 @@ export default function SettingsPage() {
         </section>
 
         {/* Experience */}
-        <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+        <section className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
@@ -167,7 +167,7 @@ export default function SettingsPage() {
         </section>
 
         {/* Visualization & Inference Defaults */}
-        <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+        <section className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-4">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
@@ -217,7 +217,7 @@ export default function SettingsPage() {
         </section>
 
         {/* Accessibility & Keyboard Shortcuts */}
-        <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+        <section className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Accessibility className="h-4 w-4 text-[var(--accent-primary)]" />
@@ -252,7 +252,7 @@ export default function SettingsPage() {
         </section>
 
         {/* System Information (Progressive Disclosure) */}
-        <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+        <section className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <details className="flex-1">
               <summary className="flex cursor-pointer list-none items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">

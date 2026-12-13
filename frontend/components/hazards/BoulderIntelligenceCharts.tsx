@@ -24,7 +24,7 @@ function SingleHistogramCard({
   const maxCount = Math.max(1, ...bins.map((b) => b.count));
 
   return (
-    <div className="flex flex-col rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 p-2.5">
+    <div className="lunaris-slot flex flex-col rounded-[6px] border border-[var(--border-subtle)] p-2.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[var(--text-primary)] uppercase">

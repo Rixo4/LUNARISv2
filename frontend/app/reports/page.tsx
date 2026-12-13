@@ -193,7 +193,7 @@ export default function ReportsExportsPage() {
     >
       <div className="mx-auto max-w-[1440px] space-y-4">
         {/* Single-line Deliverable Summary Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--text-secondary)]">
+        <div className="lunaris-slot flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--text-secondary)]">
           <div className="flex flex-wrap items-center gap-3">
             <span>
               Documents <strong className="text-[var(--accent-primary)]">{libraryItems.length}</strong>
@@ -220,7 +220,7 @@ export default function ReportsExportsPage() {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Left: Searchable Deliverable Library */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+            <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
                   Deliverable Library
@@ -330,7 +330,7 @@ export default function ReportsExportsPage() {
 
           {/* Right: Structured Document Preview & Provenance */}
           <div className="lg:col-span-7">
-            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+            <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
                 <div>
                   <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">

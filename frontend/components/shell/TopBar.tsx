@@ -1,10 +1,22 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Command, Loader2, Moon, PanelRight, Sun } from "lucide-react";
 import { useAnalysesQuery, useJobStatusQuery } from "@/hooks/useLunarisQueries";
 import { cn } from "@/lib/utilities/cn";
 import { type ExperienceLevel, useWorkspaceStore } from "@/stores/workspaceStore";
+
+const TOP_NAV_LINKS = [
+  { label: "Overview", href: "/" },
+  { label: "Moon", href: "/moon" },
+  { label: "Explorer", href: "/explorer" },
+  { label: "Analysis", href: "/analysis" },
+  { label: "Hazards", href: "/hazards" },
+  { label: "Mission", href: "/mission" },
+  { label: "Reports", href: "/reports" },
+] as const;
 
 export function TopBar({
   title,
@@ -15,6 +27,7 @@ export function TopBar({
   subtitle?: string;
   actions?: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const {
     activeDatasetId,
     activeAnalysisId,
@@ -43,18 +56,18 @@ export function TopBar({
   ];
 
   return (
-    <header className="flex h-[46px] shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header className="lunaris-shell-glass flex h-[46px] shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4">
+      <div className="flex min-w-0 items-center gap-2">
         <h1 className="font-display truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
           {title}
         </h1>
         {subtitle && (
           <>
-            <span className="text-[var(--text-muted)]">/</span>
-            <span className="hidden truncate text-xs text-[var(--text-secondary)] sm:inline">{subtitle}</span>
+            <span className="hidden text-[var(--text-muted)] 2xl:inline">/</span>
+            <span className="hidden truncate text-xs text-[var(--text-secondary)] 2xl:inline">{subtitle}</span>
           </>
         )}
-        <span className="font-mono-tech hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] md:inline-flex">
+        <span className="font-mono-tech hidden shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--accent-primary)] 2xl:inline-flex">
           {activeDatasetId} · {activeAnalysis?.active_revision_id ?? "rev_0000"}
         </span>
         {jobRunning && (
@@ -66,12 +79,39 @@ export function TopBar({
         )}
       </div>
 
+      <nav
+        aria-label="Workspace route navigation"
+        className="hidden items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-well)]/80 p-0.5 md:inline-flex"
+      >
+        {TOP_NAV_LINKS.map((item) => {
+          const isActive =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname?.startsWith(item.href + "/");
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-100 active:scale-[0.97]",
+                isActive
+                  ? "lunaris-nav-active font-semibold text-[#05080f]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              )}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
       <div className="flex shrink-0 items-center gap-2">
-        {actions}
+        <div className="hidden xl:inline-flex items-center">{actions}</div>
         <div
           role="group"
           aria-label="Experience level"
-          className="hidden items-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] p-0.5 lg:inline-flex"
+          className="hidden items-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-slot-well)] p-0.5 lg:inline-flex"
         >
           {levels.map((lv) => (
             <button
@@ -79,7 +119,7 @@ export function TopBar({
               type="button"
               onClick={() => setExperienceLevel(lv.id)}
               className={cn(
-                "rounded-[3px] border px-2 py-0.5 text-[11px] font-medium transition-colors duration-150",
+                "rounded-[3px] border px-2 py-0.5 text-[11px] font-medium transition-transform duration-100 active:scale-[0.97]",
                 experienceLevel === lv.id
                   ? "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                   : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -94,7 +134,7 @@ export function TopBar({
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           title="Command Palette (Ctrl+K)"
-          className="font-mono-tech inline-flex h-[26px] items-center gap-1.5 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 text-[11px] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="font-mono-tech inline-flex h-[26px] items-center gap-1.5 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-slot-well)] px-2 text-[11px] text-[var(--text-secondary)] transition-all duration-100 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:scale-[0.97]"
         >
           <Command className="h-3 w-3" />
           <span className="hidden sm:inline">⌘K</span>
@@ -105,7 +145,7 @@ export function TopBar({
           onClick={toggleTheme}
           title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           aria-label="Toggle theme"
-          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-all duration-100 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:scale-[0.97]"
         >
           {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
@@ -116,7 +156,7 @@ export function TopBar({
           title={inspectorOpen ? "Close contextual inspector" : "Open contextual inspector"}
           aria-label="Toggle contextual inspector"
           className={cn(
-            "inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border transition-colors duration-150",
+            "inline-flex h-[26px] w-[26px] items-center justify-center rounded-[3px] border transition-all duration-100 active:scale-[0.97]",
             inspectorOpen
               ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
               : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"

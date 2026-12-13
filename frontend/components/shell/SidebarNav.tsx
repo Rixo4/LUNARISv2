@@ -26,7 +26,7 @@ export function SidebarNav() {
     <aside
       aria-label="Primary navigation"
       className={cn(
-        "flex h-full shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-150 ease-out",
+        "lunaris-shell-glass relative z-10 flex h-full shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] transition-[width] duration-150 ease-out",
         sidebarCompact ? "w-16 px-2 py-2.5" : "w-56 px-2.5 py-3"
       )}
     >
@@ -193,7 +193,7 @@ export function SidebarNav() {
             <span>Backend</span>
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono-tech text-[10px]",
+                "inline-flex items-center gap-1 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-slot-well)] px-1.5 py-0.5 font-mono-tech text-[10px]",
                 backendOk ? "text-[var(--status-green-text)]" : "text-[var(--status-amber-text)]"
               )}
             >
@@ -205,7 +205,7 @@ export function SidebarNav() {
           </div>
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
             <span>Gate G1</span>
-            <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--status-amber-text)]">
+            <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-slot-well)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--status-amber-text)]">
               Provisional
             </span>
           </div>

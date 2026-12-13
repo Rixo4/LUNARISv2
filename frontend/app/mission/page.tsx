@@ -85,19 +85,7 @@ function LandingPlannerInner() {
 
   const activeLanderPreset =
     landerProfiles.find((p) => p.profile_id === selectedLanderProfileId) ?? landerProfiles[0];
-
-  // Essential landing requirements (editable, initialized from active preset)
-  const [maxSlopeDeg, setMaxSlopeDeg] = useState<number>(12.0);
-  const [minObstacleM, setMinObstacleM] = useState<number>(2.0);
-  const [clearanceMarginM, setClearanceMarginM] = useState<number>(1.0);
-  const [requirementsEdited, setRequirementsEdited] = useState(false);
-
-  useEffect(() => {
-    if (!activeLanderPreset || requirementsEdited) return;
-    setMaxSlopeDeg(activeLanderPreset.max_slope_deg ?? 12.0);
-    setMinObstacleM(activeLanderPreset.min_hazardous_obstacle_m ?? 2.0);
-    setClearanceMarginM(activeLanderPreset.horizontal_clearance_margin_m ?? 1.0);
-  }, [activeLanderPreset, requirementsEdited]);
+  const presetMaxSlopeDeg = activeLanderPreset?.max_slope_deg ?? 12.0;
 
   const rawLatestLanding = landingResults.data?.latest ?? landingResults.data?.results?.[0] ?? null;
   const latestLanding: LandingOptimizationResult | null =
@@ -118,29 +106,24 @@ function LandingPlannerInner() {
     [displayedCandidates, selectedCandidateId]
   );
 
-  const [canvasLayer, setCanvasLayer] = useState<"orthomosaic" | "slope" | "hazard_composite">("orthomosaic");
   const [cameraCommand, setCameraCommand] = useState<{ kind: string; seq: number } | null>(null);
   const [focusCandidateCommand, setFocusCandidateCommand] = useState<{
     centerPx: [number, number];
     seq: number;
   } | null>(null);
 
-  const enabledLayers = useMemo(() => {
-    const base: Record<string, boolean> = {
+  const enabledLayers = useMemo(
+    () => ({
       orthomosaic: true,
       boulder_overlay: true,
-    };
-    if (canvasLayer === "slope") base.slope = true;
-    if (canvasLayer === "hazard_composite") base.hazard_composite = true;
-    return base;
-  }, [canvasLayer]);
+    }),
+    []
+  );
 
   const layerOpacities = useMemo(
     () => ({
       orthomosaic: 1,
       boulder_overlay: 0.72,
-      slope: 0.55,
-      hazard_composite: 0.55,
     }),
     []
   );
@@ -168,24 +151,10 @@ function LandingPlannerInner() {
   };
 
   const handleFindLandingSites = () => {
-    const useOverride = Boolean(
-      activeLanderPreset &&
-        (Math.abs(maxSlopeDeg - activeLanderPreset.max_slope_deg) > 0.01 ||
-          Math.abs(minObstacleM - activeLanderPreset.min_hazardous_obstacle_m) > 0.01 ||
-          Math.abs(clearanceMarginM - (activeLanderPreset.horizontal_clearance_margin_m ?? 1.0)) > 0.01)
-    );
     optimizeLanding.mutate(
       {
         profile_id: activeLanderPreset?.profile_id ?? selectedLanderProfileId,
-        custom_profile: useOverride && activeLanderPreset
-          ? {
-              body_width_m: activeLanderPreset.body_width_m,
-              body_length_m: activeLanderPreset.body_length_m,
-              horizontal_clearance_margin_m: clearanceMarginM,
-              max_slope_deg: maxSlopeDeg,
-              min_hazardous_obstacle_m: minObstacleM,
-            }
-          : null,
+        custom_profile: null,
         screening_mode: landingScreeningMode,
       },
       {
@@ -220,14 +189,14 @@ function LandingPlannerInner() {
         title: "Insufficient Evidence / Resolution Unsupported",
         detail:
           gate?.blocking_reasons?.[0] ||
-          "The requested minimum obstacle size is below the 3.0 px physical resolution boundary for this image's GSD. Increase Min Obstacle (m) or use higher-resolution imagery.",
+          "The preset minimum obstacle size is below the 3.0 px physical resolution boundary for this image's GSD. Select a different spacecraft preset or use higher-resolution imagery.",
         offerExploratory: false,
       };
     }
     if (exactHist.SLOPE_LIMIT_EXCEEDED) {
       return {
         title: "Infeasible Landing Geometry (Slope Exceeded)",
-        detail: `All ${exactHist.SLOPE_LIMIT_EXCEEDED} evaluated positions exceeded the ${maxSlopeDeg.toFixed(1)}° maximum slope requirement. Try increasing Max Slope or selecting Heavy Lander.`,
+        detail: `All ${exactHist.SLOPE_LIMIT_EXCEEDED} evaluated positions exceeded the ${presetMaxSlopeDeg.toFixed(1)}° maximum slope requirement. Try selecting another spacecraft preset.`,
         offerExploratory: false,
       };
     }
@@ -235,7 +204,7 @@ function LandingPlannerInner() {
       return {
         title: "Infeasible Landing Geometry (Obstacle Clearance)",
         detail:
-          "All evaluated touchdown poses intersected detected boulders or violated the horizontal clearance buffer. Try reducing Buffer (m) or selecting a smaller spacecraft preset.",
+          "All evaluated touchdown poses intersected detected boulders or violated the horizontal clearance buffer. Try selecting a smaller spacecraft preset.",
         offerExploratory: false,
       };
     }
@@ -246,7 +215,7 @@ function LandingPlannerInner() {
         "No touchdown footprint satisfied all obstacle clearance and terrain slope constraints in this region.",
       offerExploratory: false,
     };
-  }, [latestLanding, displayedCandidates.length, maxSlopeDeg]);
+  }, [latestLanding, displayedCandidates.length, presetMaxSlopeDeg]);
 
   const isExploratoryResult =
     latestLanding?.screening_mode === "exploratory_mapped_only" ||
@@ -261,32 +230,9 @@ function LandingPlannerInner() {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Primary Interactive Lunar Map */}
           <div className="lg:col-span-8">
-            <div className="relative h-[500px] overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:h-[700px]">
+            <div className="lunaris-slot relative h-[500px] overflow-hidden rounded-md border border-[var(--border-subtle)] lg:h-[700px]">
               {/* Map Toolbar Overlay */}
-              <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2">
-                <div className="glass-hud pointer-events-auto inline-flex items-center gap-1 rounded-md p-1">
-                  {(
-                    [
-                      { id: "orthomosaic", label: "Lunar Image" },
-                      { id: "slope", label: "Slope" },
-                      { id: "hazard_composite", label: "Hazard" },
-                    ] as const
-                  ).map((layerOpt) => (
-                    <button
-                      key={layerOpt.id}
-                      type="button"
-                      onClick={() => setCanvasLayer(layerOpt.id)}
-                      className={`rounded-[3px] px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                        canvasLayer === layerOpt.id
-                          ? "bg-[var(--accent-primary)]/18 text-[var(--accent-primary)] font-semibold"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {layerOpt.label}
-                    </button>
-                  ))}
-                </div>
-
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-end gap-2">
                 <div className="glass-hud pointer-events-auto flex items-center divide-x divide-[var(--border-subtle)] rounded-md p-0.5">
                   <button
                     type="button"
@@ -329,7 +275,7 @@ function LandingPlannerInner() {
                   hoveredBoulderId={hoveredBoulderId}
                   showPolygons={true}
                   showCentroids={false}
-                  activeInspectLayerId={canvasLayer}
+                  activeInspectLayerId="orthomosaic"
                   cameraCommand={cameraCommand}
                   landingResult={latestLanding}
                   selectedCandidateId={selectedCandidate?.candidate_id ?? null}
@@ -361,7 +307,7 @@ function LandingPlannerInner() {
           {/* Right: Clean Landing Site Planner Controls & Ranked Candidates */}
           <div className="space-y-4 lg:col-span-4">
             {/* Setup Card */}
-            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3.5">
+            <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Rocket className="h-4 w-4 text-[var(--accent-primary)]" />
@@ -390,7 +336,6 @@ function LandingPlannerInner() {
                   value={activeLanderPreset?.profile_id ?? selectedLanderProfileId}
                   onChange={(e) => {
                     setSelectedLanderProfileId(e.target.value);
-                    setRequirementsEdited(false);
                   }}
                   className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                 >
@@ -401,55 +346,6 @@ function LandingPlannerInner() {
                   ))}
                 </select>
               </label>
-
-              {/* Essential Landing Requirements */}
-              <div className="grid grid-cols-3 gap-2">
-                <label className="block space-y-1 text-[11px]">
-                  <span className="text-[var(--text-secondary)]">Max Slope (°)</span>
-                  <input
-                    type="number"
-                    min={2}
-                    max={30}
-                    step={0.5}
-                    value={maxSlopeDeg}
-                    onChange={(e) => {
-                      setMaxSlopeDeg(Number(e.target.value) || 10);
-                      setRequirementsEdited(true);
-                    }}
-                    className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono-tech text-xs text-[var(--text-primary)]"
-                  />
-                </label>
-                <label className="block space-y-1 text-[11px]">
-                  <span className="text-[var(--text-secondary)]">Min Obstacle (m)</span>
-                  <input
-                    type="number"
-                    min={0.5}
-                    max={15}
-                    step={0.5}
-                    value={minObstacleM}
-                    onChange={(e) => {
-                      setMinObstacleM(Number(e.target.value) || 2);
-                      setRequirementsEdited(true);
-                    }}
-                    className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono-tech text-xs text-[var(--text-primary)]"
-                  />
-                </label>
-                <label className="block space-y-1 text-[11px]">
-                  <span className="text-[var(--text-secondary)]">Buffer (m)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={0.5}
-                    value={clearanceMarginM}
-                    onChange={(e) => {
-                      setClearanceMarginM(Number(e.target.value) || 0);
-                      setRequirementsEdited(true);
-                    }}
-                    className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono-tech text-xs text-[var(--text-primary)]"
-                  />
-                </label>
-              </div>
 
               {/* Clearly Distinguished Screening Mode */}
               <div className="space-y-1.5">
@@ -524,7 +420,7 @@ function LandingPlannerInner() {
 
             {/* Ranked Candidates List */}
             {displayedCandidates.length > 0 && (
-              <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
+              <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Ranked Landing Sites
@@ -627,7 +523,7 @@ function LandingPlannerInner() {
             )}
 
             {/* Expandable Advanced Scientific Details */}
-            <details className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <details className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                 <span>Advanced Scientific Details</span>
                 <ChevronDown className="h-4 w-4" />
