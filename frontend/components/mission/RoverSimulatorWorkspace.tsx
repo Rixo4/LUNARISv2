@@ -19,7 +19,6 @@ import {
   Play,
   RotateCcw,
   Save,
-  ShieldAlert,
   Sparkles,
   Video,
   ZoomIn,
@@ -613,23 +612,38 @@ export function RoverSimulatorWorkspace() {
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/8 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
-              <span>
-                <strong className="text-[var(--status-amber-text)]">
-                  Conditional Surface Rover Simulation
-                </strong>{" "}
-                · {allowExploratory ? "Exploratory Navigation (mapped obstacles; DEM optional)" : "Strict Scientific Navigation (DEM & terrain gates enforced)"} · G1{" "}
-                <span className="font-mono-tech">NOT_PASSED</span> · Simulated{" "}
-                <span className="font-mono-tech">{DEFAULT_ROVER_NOMINAL_SPEED_MPS} m/s</span> kinematic assumption (not certified traversability).
-              </span>
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                <span className="font-medium text-[var(--text-primary)]">
+                  {allowExploratory ? "Exploratory simulation" : "Strict scientific simulation"}
+                </span>
+                <span className="text-[var(--text-muted)]">·</span>
+                <span className="font-mono-tech text-[11px] text-[var(--status-amber-text)]">
+                  G1 provisional
+                </span>
+                {revisionMismatchWarning && (
+                  <span className="font-mono-tech text-[11px] text-amber-300">
+                    · {revisionMismatchWarning}
+                  </span>
+                )}
+              </div>
+              <details className="group">
+                <summary className="cursor-pointer list-none font-mono-tech text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                  Simulation details
+                </summary>
+                <div className="mt-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  {allowExploratory
+                    ? "Exploratory Navigation (mapped obstacles; DEM optional)."
+                    : "Strict Scientific Navigation (DEM & terrain gates enforced)."}{" "}
+                  Gate G1 status is <span className="font-mono-tech text-[var(--status-amber-text)]">NOT_PASSED</span>.
+                  Kinematics assume a nominal{" "}
+                  <span className="font-mono-tech">{DEFAULT_ROVER_NOMINAL_SPEED_MPS} m/s</span> traverse speed and do not
+                  represent certified lunar surface traversability.
+                </div>
+              </details>
             </div>
-            {revisionMismatchWarning && (
-              <span className="font-mono-tech text-[11px] text-amber-300">
-                {revisionMismatchWarning}
-              </span>
-            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">

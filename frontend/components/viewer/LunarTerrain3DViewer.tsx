@@ -1909,20 +1909,22 @@ export default function LunarTerrain3DViewer({
             <button
               type="button"
               onClick={() => setWarningExpanded((v) => !v)}
-              className={`pointer-events-auto flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-left text-[10px] shadow-lg transition-colors ${
+              aria-expanded={warningExpanded}
+              title={
                 isApproxActive
-                  ? "border-amber-500/55 bg-amber-950/85 text-amber-200 hover:bg-amber-950"
-                  : "border-[var(--border-subtle)] bg-[#080b12]/90 text-[#edf2f7] hover:bg-[#0e1420]"
-              }`}
+                  ? "Image-derived approximate surface estimate (no measured DEM). Click for details."
+                  : `Measured DEM (${terrainGrid?.rows}×${terrainGrid?.cols}) at ${verticalExaggeration.toFixed(1)}× exaggeration.`
+              }
+              className="pointer-events-auto flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1 text-left text-[10px] text-[#edf2f7] shadow-lg transition-colors hover:border-[var(--border-strong)] hover:bg-[#0e1420]"
             >
               {isApproxActive ? (
-                <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
               ) : (
                 <ShieldAlert className="h-3 w-3 shrink-0 text-[#42d9f5]" />
               )}
               <span className="font-mono-tech">
                 {isApproxActive
-                  ? "APPROX 3D RELIEF (NO DEM)"
+                  ? "Approximate relief · No DEM"
                   : `3D DEM (${terrainGrid?.rows}x${terrainGrid?.cols}) • ${verticalExaggeration.toFixed(1)}x`}
               </span>
               {!hideHud && cameraMode !== "overview" && (
@@ -1933,7 +1935,7 @@ export default function LunarTerrain3DViewer({
               )}
             </button>
             {warningExpanded && (
-              <div className="pointer-events-auto rounded-md border border-[var(--border-subtle)] bg-[#080b12]/95 px-2.5 py-1.5 text-[10px] text-[#cbd5e1] shadow-lg">
+              <div className="pointer-events-auto rounded-md border border-[var(--border-strong)] bg-[#080b12]/95 px-2.5 py-1.5 text-[10px] leading-relaxed text-[#cbd5e1] shadow-lg">
                 {isApproxActive
                   ? "Image-derived approximate surface estimate from current observation (NOT measured DEM elevation or verified vehicle dynamics)."
                   : `Native ${terrainMeta?.native_dem_resolution_m ?? 2.0} m/px DEM with ${verticalExaggeration.toFixed(1)}x visual exaggeration (NOT true boulder heights).`}
@@ -2088,17 +2090,28 @@ export default function LunarTerrain3DViewer({
           <div className="pointer-events-none absolute inset-x-4 top-16 z-10 flex flex-wrap items-start justify-between gap-2">
             <div className="flex max-w-lg flex-col gap-1.5">
               {isApproxActive ? (
-                <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/60 bg-amber-950/85 px-2.5 py-1.5 text-[10px] text-amber-200 shadow-lg">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                  <span>
-                    <strong>APPROXIMATE 3D RELIEF:</strong> Image-derived surface estimate from current observation (NOT measured DEM elevation) • Drag: rotate • Shift/Right-drag: pan
-                  </span>
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setWarningExpanded((v) => !v)}
+                    aria-expanded={warningExpanded}
+                    title="Image-derived approximate surface estimate (no measured DEM). Click for details."
+                    className="pointer-events-auto inline-flex w-fit items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1 font-mono-tech text-[10px] text-[#edf2f7] shadow-lg transition-colors hover:border-[var(--border-strong)] hover:bg-[#0e1420]"
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                    <span>Approximate relief · No DEM</span>
+                  </button>
+                  {warningExpanded && (
+                    <div className="pointer-events-auto rounded-md border border-[var(--border-strong)] bg-[#080b12]/95 px-2.5 py-1.5 text-[10px] leading-relaxed text-[#cbd5e1] shadow-lg">
+                      Image-derived surface estimate from current observation (NOT measured DEM elevation). Drag to
+                      rotate; Shift or Right-drag to pan.
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#edf2f7] shadow-lg">
-                  <span className="text-[#42d9f5]">3D DEM TERRAIN ({terrainGrid?.rows}x{terrainGrid?.cols})</span> • Native{" "}
-                  {terrainMeta?.native_dem_resolution_m ?? 2.0} m/px • Visual Exag {verticalExaggeration.toFixed(1)}x (NOT true
-                  boulder heights)
+                <div className="rounded-md border border-[var(--border-subtle)] bg-[#080b12]/90 px-2.5 py-1 font-mono-tech text-[10px] text-[#edf2f7] shadow-lg">
+                  <span className="text-[#42d9f5]">3D DEM ({terrainGrid?.rows}x{terrainGrid?.cols})</span> ·{" "}
+                  {terrainMeta?.native_dem_resolution_m ?? 2.0} m/px · {verticalExaggeration.toFixed(1)}x
                   <span ref={frameMsSpanRef} />
                 </div>
               )}

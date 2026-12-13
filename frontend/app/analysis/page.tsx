@@ -460,8 +460,12 @@ function AnalysisStudioInner() {
                   <StatTile label="DEM Support" value={datasetMeta.data?.has_dem ? "Available" : "Absent"} />
                 </div>
                 {datasetMeta.data?.coordinate_system_mode === "image_local" && (
-                  <div className="rounded-lg border border-[var(--hazard-caution)]/40 bg-[var(--hazard-caution)]/10 p-3 text-xs text-[var(--status-amber-text)]">
-                    <strong>Tier B Image-Local Notice:</strong> Non-georeferenced imagery runs cleanly in Regional 2D pixel space, while global Cesium globe projection and DEM terrain remain unavailable without lunar CRS control.
+                  <div className="flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                    <span>
+                      <strong className="text-[var(--text-primary)]">Tier B image-local:</strong> Regional 2D analysis
+                      is active; global globe projection and DEM terrain require lunar CRS control.
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-between pt-2">

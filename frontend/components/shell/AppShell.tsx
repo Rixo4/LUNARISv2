@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CommandPalette, type PaletteCommand } from "@/components/command/CommandPalette";
+import { KeyboardShortcutsModal } from "@/components/command/KeyboardShortcutsModal";
 import { GuidedExperienceBar } from "@/components/demo/GuidedExperienceBar";
 import { PresentationShowcase } from "@/components/demo/PresentationShowcase";
 import { InspectorDrawer } from "@/components/shell/InspectorDrawer";
@@ -46,6 +47,7 @@ export function AppShell({
     inspectorOpen,
     setInspectorOpen,
   } = useWorkspaceStore();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -60,11 +62,32 @@ export function AppShell({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandPaletteOpen(!commandPaletteOpen);
+        return;
+      }
+      if (e.key === "Escape" && shortcutsOpen) {
+        setShortcutsOpen(false);
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const inEditable =
+        target != null &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (!inEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
       }
     };
+    const onOpenShortcuts = () => setShortcutsOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [commandPaletteOpen, setCommandPaletteOpen]);
+    window.addEventListener("lunaris:open-shortcuts", onOpenShortcuts);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("lunaris:open-shortcuts", onOpenShortcuts);
+    };
+  }, [commandPaletteOpen, setCommandPaletteOpen, shortcutsOpen]);
 
   const commands = useMemo<PaletteCommand[]>(() => {
     const navCmds: PaletteCommand[] = PRIMARY_NAV_ITEMS.map((item) => ({
@@ -112,6 +135,13 @@ export function AppShell({
         label: reducedMotionPref === "reduce" ? "Enable Full Motion" : "Enable Reduced Motion",
         category: "Accessibility",
         run: () => setReducedMotionPref(reducedMotionPref === "reduce" ? "normal" : "reduce"),
+      },
+      {
+        id: "help:shortcuts",
+        label: "Keyboard Shortcuts",
+        category: "Help",
+        keywords: "keys hotkeys ? shortcuts",
+        run: () => setShortcutsOpen(true),
       },
       {
         id: "mode:guided",
@@ -187,6 +217,7 @@ export function AppShell({
         reducedMotion={reducedMotionPref === "reduce"}
         onClose={() => setCommandPaletteOpen(false)}
       />
+      <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }

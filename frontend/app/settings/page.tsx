@@ -14,8 +14,8 @@ import {
   Sun,
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
-import { Button, MetricRow, StatTile } from "@/components/ui/Primitives";
-import { useHealthQuery, useModelsQuery, useReadinessQuery } from "@/hooks/useLunarisQueries";
+import { Button, MetricRow } from "@/components/ui/Primitives";
+import { useModelsQuery, useReadinessQuery } from "@/hooks/useLunarisQueries";
 import {
   type ExperienceLevel,
   type ReducedMotionPref,
@@ -63,29 +63,18 @@ export default function SettingsPage() {
     resetWorkspacePreferences,
   } = useWorkspaceStore();
 
-  const health = useHealthQuery();
   const readiness = useReadinessQuery();
   const models = useModelsQuery();
 
   return (
     <AppShell title="Settings" subtitle="Appearance, Experience, Visualization & Accessibility">
       <div className="mx-auto max-w-5xl space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatTile label="Theme" value={theme === "dark" ? "Obsidian Dark" : "Precision Light"} />
-          <StatTile label="Experience Level" value={experienceLevel} tone="cyan" />
-          <StatTile
-            label="Backend Status"
-            value={health.data?.status === "ok" || health.data?.status === "healthy" ? "Operational" : "Checking"}
-            tone="green"
-          />
-        </div>
-
-        {/* 1. Appearance */}
+        {/* Appearance */}
         <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
           <div className="flex items-center gap-2">
             <Palette className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-              1. Appearance &amp; Shell Layout
+              Appearance &amp; Shell Layout
             </h2>
           </div>
 
@@ -104,8 +93,8 @@ export default function SettingsPage() {
               </div>
               <div>
                 <div className="text-xs font-semibold text-[var(--text-primary)]">Obsidian Dark</div>
-                <div className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                  #080A0F canvas · #65D9F0 telemetry
+                <div className="text-[11px] text-[var(--text-secondary)]">
+                  Low-glare dark workstation theme
                 </div>
               </div>
             </button>
@@ -124,21 +113,21 @@ export default function SettingsPage() {
               </div>
               <div>
                 <div className="text-xs font-semibold text-[var(--text-primary)]">Precision Light</div>
-                <div className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                  #F5F7FA canvas · high-contrast print clarity
+                <div className="text-[11px] text-[var(--text-secondary)]">
+                  High-contrast daylight and report review theme
                 </div>
               </div>
             </button>
           </div>
         </section>
 
-        {/* 2. Experience */}
+        {/* Experience */}
         <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
               <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-                2. Experience Mode
+                Experience Mode
               </h2>
             </div>
             <div className="flex gap-2">
@@ -177,12 +166,12 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* 3. Visualization & Inference Defaults */}
+        {/* Visualization & Inference Defaults */}
         <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-              3. Visualization &amp; Detection Defaults
+              Visualization &amp; Detection Defaults
             </h2>
           </div>
 
@@ -227,16 +216,26 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* 4. Accessibility & Keyboard Shortcuts */}
+        {/* Accessibility & Keyboard Shortcuts */}
         <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
-          <div className="flex items-center gap-2">
-            <Accessibility className="h-4 w-4 text-[var(--accent-primary)]" />
-            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-              4. Accessibility &amp; Keyboard Shortcuts
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Accessibility className="h-4 w-4 text-[var(--accent-primary)]" />
+              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                Accessibility
+              </h2>
+            </div>
+            <Button
+              size="xs"
+              variant="secondary"
+              onClick={() => window.dispatchEvent(new CustomEvent("lunaris:open-shortcuts"))}
+            >
+              <Keyboard className="h-3.5 w-3.5" />
+              Keyboard Shortcuts (?)
+            </Button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="max-w-md">
             <label className="block text-xs">
               <span className="text-[var(--text-secondary)]">Motion Preference</span>
               <select
@@ -249,55 +248,36 @@ export default function SettingsPage() {
                 <option value="normal">Full Motion</option>
               </select>
             </label>
-
-            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-3 text-xs">
-              <div className="mb-2 flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
-                <Keyboard className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                Shortcuts
-              </div>
-              <div className="space-y-1 font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                <div className="flex justify-between">
-                  <span>Command Palette</span>
-                  <span className="text-[var(--text-primary)]">Ctrl / Cmd + K</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Presentation Next / Prev</span>
-                  <span className="text-[var(--text-primary)]">← / →</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Exit Presentation</span>
-                  <span className="text-[var(--text-primary)]">Esc</span>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* 5. System Information (Read-Only) */}
+        {/* System Information (Progressive Disclosure) */}
         <section className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-[var(--accent-primary)]" />
-              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-                5. Local Scientific Environment (Read-Only)
-              </h2>
-            </div>
+            <details className="flex-1">
+              <summary className="flex cursor-pointer list-none items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
+                <Cpu className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span>Scientific Environment &amp; Gates</span>
+              </summary>
+              <div className="mt-3 space-y-2 border-t border-[var(--border-subtle)] pt-3">
+                <MetricRow label="Lunar Reference Frame" value="IAU_2015:30100 (R = 1,737,400 m)" />
+                <MetricRow label="Active Detector" value={models.data?.[0]?.model_id ?? "lunaris-v3-exp-c-yolo26s-seg"} />
+                <MetricRow
+                  label="Gate G1 Status"
+                  value={readiness.data?.g1_detector_passed ? "PASSED" : "NOT_PASSED (Provisional)"}
+                />
+                <MetricRow
+                  label="Gate G2 Status"
+                  value={readiness.data?.g2_scientific_release_passed ? "PASSED" : "PENDING"}
+                />
+                <MetricRow label="Offline Network Mode" value="Localhost Only (Zero External Requests)" />
+              </div>
+            </details>
             <Button size="xs" variant="secondary" onClick={resetWorkspacePreferences}>
               <RotateCcw className="h-3 w-3" />
-              Reset Interface Preferences
+              Reset Preferences
             </Button>
           </div>
-          <MetricRow label="Lunar Reference Frame" value="IAU_2015:30100 (R = 1,737,400 m)" />
-          <MetricRow label="Active Detector" value={models.data?.[0]?.model_id ?? "lunaris-v3-exp-c-yolo26s-seg"} />
-          <MetricRow
-            label="Gate G1 Status"
-            value={readiness.data?.g1_detector_passed ? "PASSED" : "NOT_PASSED (Provisional)"}
-          />
-          <MetricRow
-            label="Gate G2 Status"
-            value={readiness.data?.g2_scientific_release_passed ? "PASSED" : "PENDING"}
-          />
-          <MetricRow label="Offline Network Mode" value="Localhost Only (Zero External Requests)" />
         </section>
       </div>
     </AppShell>

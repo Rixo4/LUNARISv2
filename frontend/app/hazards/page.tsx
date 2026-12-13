@@ -3,7 +3,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  AlertTriangle,
   Box,
   ChevronDown,
   Flame,
@@ -291,17 +290,19 @@ function BoulderIntelligenceInner() {
             {/* Top Summary Metrics & Scientific Limitation Pill */}
             <div className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tech text-[var(--text-primary)]">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-[11px] text-[var(--text-secondary)]">
+                  <span className="font-medium text-[var(--text-primary)]">
                     {dataset.data?.name ?? effectiveDatasetId ?? "Active Observation"}
                   </span>
-                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                  <span className="text-[var(--text-muted)]">·</span>
+                  <span>
                     {dataset.data?.gsd_m_per_px
                       ? `${dataset.data.gsd_m_per_px.toFixed(2)} m/px`
                       : "Unscaled px"}
                   </span>
-                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-well)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
-                    {hasDem ? "Measured DEM Available" : "Image-Local / Approx. 3D Relief"}
+                  <span className="text-[var(--text-muted)]">·</span>
+                  <span className="text-[var(--text-muted)]">
+                    {hasDem ? "Measured DEM" : "Approximate relief · No DEM"}
                   </span>
                 </div>
 
@@ -309,22 +310,21 @@ function BoulderIntelligenceInner() {
                   <button
                     type="button"
                     onClick={() => setEvidenceOpen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-amber-200 transition-colors hover:bg-amber-500/20"
+                    aria-expanded={evidenceOpen}
+                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono-tech text-[10px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                   >
-                    <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" />
-                    <span>
-                      Scientific Scope · Gate G1 Provisional ({calibrationStatus})
-                    </span>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                    <span>G1 · Provisional</span>
                     <ChevronDown
-                      className={`h-3 w-3 transition-transform ${evidenceOpen ? "rotate-180" : ""}`}
+                      className={`h-3 w-3 text-[var(--text-muted)] transition-transform ${evidenceOpen ? "rotate-180" : ""}`}
                     />
                   </button>
 
                   {evidenceOpen && (
-                    <div className="absolute top-full right-0 z-30 mt-1.5 w-[340px] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3 text-[11px] shadow-2xl">
+                    <div className="absolute top-full right-0 z-40 mt-1.5 w-[min(340px,calc(100vw-2rem))] rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-[11px] shadow-2xl">
                       <div className="mb-1.5 flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold text-amber-300 uppercase">
                         <ShieldCheck className="h-3.5 w-3.5" />
-                        Measurement & Model Limitations
+                        Measurement &amp; Model Limitations ({calibrationStatus})
                       </div>
                       <ul className="space-y-1.5 text-[var(--text-secondary)]">
                         <li>
@@ -415,7 +415,7 @@ function BoulderIntelligenceInner() {
               {/* Left Column: Dominant Interactive Surface + Interactive Charts */}
               <div className="flex min-w-0 flex-col gap-3">
                 <div
-                  className={`flex flex-col overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] ${
+                  className={`flex flex-col overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] ${
                     isFullscreen ? "fixed inset-3 z-50" : ""
                   }`}
                 >

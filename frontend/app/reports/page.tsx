@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobsAndExportsPanel } from "@/components/jobs/JobsAndExportsPanel";
-import { Button, StatTile } from "@/components/ui/Primitives";
+import { Button } from "@/components/ui/Primitives";
 import { useActiveSession } from "@/hooks/useActiveSession";
 import {
   useAnalysisDetailQuery,
@@ -192,33 +192,28 @@ export default function ReportsExportsPage() {
       }
     >
       <div className="mx-auto max-w-[1440px] space-y-4">
-        {/* Top Metrics */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile
-            label="Library Documents"
-            value={libraryItems.length}
-            mono
-            tone="cyan"
-            hint="Analysis, mission & export records"
-          />
-          <StatTile
-            label="Sealed ZIP Exports"
-            value={exportCount}
-            mono
-            hint="With SHA-256 manifest"
-          />
-          <StatTile
-            label="Active Revision"
-            value={activeAnalysis?.active_revision_id ?? "—"}
-            mono
-            hint={`Hazard v${activeAnalysis?.hazard_version ?? 0}`}
-          />
-          <StatTile
-            label="Checksum Verification"
-            value="Server SHA-256"
-            tone="amber"
-            hint="Reported by backend; not recomputed in browser"
-          />
+        {/* Single-line Deliverable Summary Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              Documents <strong className="text-[var(--accent-primary)]">{libraryItems.length}</strong>
+            </span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span>
+              Sealed ZIPs <strong className="text-[var(--text-primary)]">{exportCount}</strong>
+            </span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span>
+              Revision <strong className="text-[var(--text-primary)]">{activeAnalysis?.active_revision_id ?? "—"}</strong>{" "}
+              <span className="text-[var(--text-muted)]">(v{activeAnalysis?.hazard_version ?? 0})</span>
+            </span>
+          </div>
+          <span
+            title="SHA-256 checksums are generated and reported by the backend; not recomputed in the browser."
+            className="text-[10px] text-[var(--text-muted)]"
+          >
+            Server SHA-256 manifest
+          </span>
         </div>
 
         {/* Grouped Library + Preview + Jobs & Export Generator */}

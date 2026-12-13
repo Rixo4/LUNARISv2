@@ -12,8 +12,6 @@ import {
   FlaskConical,
   Globe,
   Layers,
-  Navigation,
-  ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
@@ -42,7 +40,6 @@ export default function OverviewPage() {
     setRenderView,
     setGlobeMode,
     reducedMotionPref,
-    experienceLevel,
   } = useWorkspaceStore();
 
   const health = useHealthQuery();
@@ -133,51 +130,30 @@ export default function OverviewPage() {
     {
       step: "01",
       title: "Observe",
-      desc: "Ingest IAU_2015:30100 lunar GeoTIFFs or calibrated regional imagery with native GSD fidelity.",
+      desc: "Ingest lunar GeoTIFF or regional imagery at native scale.",
       href: "/analysis",
       icon: Eye,
     },
     {
       step: "02",
       title: "Detect",
-      desc: "Run checkpoint-agnostic YOLO boulder segmentation across Quick, Regional, or Precision scan profiles.",
+      desc: "Segment boulders across Quick, Regional, or Precision profiles.",
       href: "/explorer",
       icon: Sparkles,
     },
     {
       step: "03",
       title: "Understand",
-      desc: "Tune physical diameter, density, and DEM slope cutoffs in real time while preserving unknown flags.",
+      desc: "Tune hazard thresholds while preserving unknown-terrain flags.",
       href: "/hazards",
       icon: Layers,
     },
     {
       step: "04",
       title: "Plan",
-      desc: "Screen SE(2) lander footprints, compute A* rover routes, and evaluate Monte Carlo exposure.",
+      desc: "Screen landing sites, rover traverses, and Monte Carlo exposure.",
       href: "/mission",
       icon: Compass,
-    },
-  ];
-
-  const capabilityCards = [
-    {
-      title: "Hazard Intelligence",
-      desc: "Dynamic threshold tuning, DEM terrain roughness, visibility masks & model evidence.",
-      href: "/hazards",
-      icon: ShieldAlert,
-    },
-    {
-      title: "Landing Planning",
-      desc: "Exact Shapely SE(2) footprint screening across 1.0 m / 15° candidate grids.",
-      href: "/mission",
-      icon: Compass,
-    },
-    {
-      title: "Rover Navigation",
-      desc: "Admissible A* traverse planning with obstacle inflation and unknown-terrain blocking.",
-      href: "/mission",
-      icon: Navigation,
     },
   ];
 
@@ -233,17 +209,14 @@ export default function OverviewPage() {
           />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
             <div>
-              <div className="font-mono-tech inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/8 px-3 py-1 text-[11px] tracking-wider text-[var(--accent-primary)]">
-                IAU_2015:30100 · LUNAR SURFACE INTELLIGENCE
-              </div>
-              <h2 className="font-display mt-4 text-3xl font-bold leading-[1.1] tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              <h2 className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Beyond the visible.
                 <br />
                 Into the measurable.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                LUNARIS transforms high-resolution orbital imagery into georeferenced boulder outlines,
-                metric hazard surfaces, explicit uncertainty layers, and spacecraft-specific mission screening.
+                Transform lunar orbital imagery into georeferenced boulder maps, metric hazard surfaces, and
+                spacecraft mission screening.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -265,12 +238,6 @@ export default function OverviewPage() {
                   </Button>
                 )}
               </div>
-
-              {experienceLevel === "guided" && (
-                <p className="mt-4 text-xs text-[var(--text-muted)]">
-                  Guided Mode active: start with <strong>Explore Apollo 17</strong> to inspect mapped boulders on the 0.6 m/px LROC NAC orthomosaic.
-                </p>
-              )}
             </div>
 
             {/* Signature Real Lunar Imagery Frame */}
@@ -453,40 +420,15 @@ export default function OverviewPage() {
           </div>
         </section>
 
-        {/* Mission Capabilities Strip */}
-        <section>
-          <h3 className="font-display mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
-            Mission Capabilities
-          </h3>
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            {capabilityCards.map((c) => {
-              const Icon = c.icon;
-              return (
-                <Link
-                  key={c.title}
-                  href={c.href}
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
-                >
-                  <Icon className="h-4 w-4 text-[var(--accent-secondary)]" />
-                  <div className="font-display mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
-                    {c.title}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{c.desc}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Restrained Scientific Status Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
-          <div>
-            <strong>Provisional Scientific Notice:</strong> Fallback detector{" "}
-            <span className="font-mono-tech">EXP-C (yolo26s-seg)</span> is active for research screening; Gates G1 &amp; G2 remain{" "}
+        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
             <span className="font-mono-tech text-[var(--status-amber-text)]">
-              {readiness.data?.g1_detector_passed ? "PASSED" : "NOT_PASSED"}
+              G1 · {readiness.data?.g1_detector_passed ? "Passed" : "Provisional"}
             </span>
-            . Outputs are not flight certification.
+            <span className="text-[var(--text-muted)]">·</span>
+            <span>Research screening only</span>
           </div>
           <div className="font-mono-tech text-[10px] text-[var(--text-muted)]">
             {backendReady ? "API Ready" : "API Checking"} · {datasets.data?.length ?? 0} dataset(s) · Offline Mode
