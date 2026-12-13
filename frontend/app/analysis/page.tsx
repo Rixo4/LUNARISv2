@@ -345,7 +345,7 @@ function AnalysisStudioInner() {
 
         {/* TAB 1: 6-STEP GUIDED ANALYSIS WIZARD */}
         {tab === "wizard" && (
-          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4">
             {/* Stepper Header */}
             <nav aria-label="Analysis steps" className="mb-5 grid grid-cols-2 gap-1.5 border-b border-[var(--border-subtle)] pb-3.5 sm:grid-cols-3 lg:grid-cols-6">
               {WIZARD_STEPS.map((label, idx) => {
@@ -821,7 +821,7 @@ function AnalysisStudioInner() {
         {tab === "catalogue" && (
           <div className="space-y-4">
             {isLoadingAnalyses || spatial.isLoading ? (
-              <div className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="lunaris-slot space-y-2 rounded-md border border-[var(--border-subtle)] p-4">
                 <div className="text-xs font-medium text-[var(--text-secondary)]">
                   Loading authoritative boulder catalogue...
                 </div>
@@ -885,7 +885,7 @@ function AnalysisStudioInner() {
 
         {/* TAB 3: ANALYSIS HISTORY */}
         {tab === "history" && (
-          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-4">
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
               Persisted Analysis Sessions
             </h2>

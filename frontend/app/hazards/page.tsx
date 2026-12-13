@@ -57,7 +57,7 @@ function MetricPill({
   accentClass?: string;
 }) {
   return (
-    <div className="flex flex-col justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-3 py-2">
+    <div className="lunaris-slot flex flex-col justify-between rounded-[6px] border border-[var(--border-subtle)] px-3 py-2">
       <span className="truncate font-mono-tech text-[9px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
         {label}
       </span>
@@ -312,7 +312,7 @@ function BoulderIntelligenceInner() {
                     type="button"
                     onClick={() => setEvidenceOpen((v) => !v)}
                     aria-expanded={evidenceOpen}
-                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono-tech text-[10px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+                    className="lunaris-slot inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--border-subtle)] px-2.5 py-1 font-mono-tech text-[10px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-slot-hover)]"
                   >
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
                     <span>
@@ -324,7 +324,7 @@ function BoulderIntelligenceInner() {
                   </button>
 
                   {evidenceOpen && (
-                    <div className="absolute top-full right-0 z-40 mt-1.5 w-[min(340px,calc(100vw-2rem))] rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-[11px] shadow-2xl">
+                    <div className="absolute top-full right-0 z-40 mt-1.5 w-[min(340px,calc(100vw-2rem))] rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-3 text-[11px] shadow-2xl backdrop-blur-md">
                       <div className="mb-1.5 flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold text-amber-300 uppercase">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Measurement &amp; Model Limitations ({calibrationStatus})
@@ -418,7 +418,7 @@ function BoulderIntelligenceInner() {
               {/* Left Column: Dominant Interactive Surface + Interactive Charts */}
               <div className="flex min-w-0 flex-col gap-3">
                 <div
-                  className={`flex flex-col overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] ${
+                  className={`lunaris-slot flex flex-col overflow-hidden rounded-[8px] border border-[var(--border-subtle)] ${
                     isFullscreen ? "fixed inset-3 z-50" : ""
                   }`}
                 >

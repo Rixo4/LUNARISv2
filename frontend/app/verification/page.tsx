@@ -128,7 +128,7 @@ export default function VerificationStudioPage() {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Left: Large 2D Polygon Editing Canvas */}
           <div className="lg:col-span-7 xl:col-span-8">
-            <div className="relative h-[460px] overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:h-[680px]">
+            <div className="lunaris-slot relative h-[460px] overflow-hidden rounded-md border border-[var(--border-subtle)] lg:h-[680px]">
               {/* Compact Editing Toolbar */}
               <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2">
                 <div className="glass-hud pointer-events-auto inline-flex items-center gap-1 rounded-md p-1">
@@ -221,7 +221,7 @@ export default function VerificationStudioPage() {
 
           {/* Right: Adjudication Queue + HumanVerificationPanel */}
           <div className="space-y-4 lg:col-span-5 xl:col-span-4">
-            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2.5">
+            <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Adjudication Queue ({filteredQueue.length})

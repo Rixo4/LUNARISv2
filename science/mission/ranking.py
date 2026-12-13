@@ -2,29 +2,36 @@
 from __future__ import annotations
 
 import math
-from typing import Sequence
+from typing import Callable, Sequence
 
 from science.mission.contracts import CandidateConstraintEvaluation
 
 EXPOSURE_TOL = 1e-4
-CLEARANCE_BAND_M = 0.05
+CLEARANCE_BAND_M = 0.25
+DENSITY_BAND = 0.02
 
 
-def candidate_sort_key(ev: CandidateConstraintEvaluation) -> tuple:
+def candidate_sort_key(
+    ev: CandidateConstraintEvaluation,
+    *,
+    local_density_fn: Callable[[float, float], float] | None = None,
+) -> tuple:
     """Deterministic ordering after hard constraints (never universal weighted safety %).
 
     Priority:
     1. Strictly feasible first (`not ev.feasible`)
     2. Lower combined exposure (`mapped + unknown`, quantized to `1e-4` tolerance)
     3. Lower mapped obstacle exposure (`mapped`, quantized)
-    4. Higher nominal clearance (`-round(clearance / 0.05)`)
-    5. Lower terrain max slope (when available, else finite sentinel `999.0` below NaN-free numeric slopes)
-    6. Lower terrain roughness
-    7. Stable deterministic `candidate_id`
+    4. Higher nominal clearance (`-round(clearance / 0.25)`)
+    5. Lower local boulder density (`round(density / 0.02)`) when density map is provided
+    6. Lower terrain max slope (when available, else finite sentinel `999.0` below NaN-free numeric slopes)
+    7. Lower terrain roughness
+    8. Stable deterministic `candidate_id`
     """
     combined_exp = round((ev.mapped_obstacle_exposure_fraction + ev.unknown_exposure_fraction) / EXPOSURE_TOL)
     mapped_exp = round(ev.mapped_obstacle_exposure_fraction / EXPOSURE_TOL)
     clear_band = -round(min(ev.nominal_clearance_m, 9999.0) / CLEARANCE_BAND_M)
+    density_band = round(local_density_fn(ev.x_m, ev.y_m) / DENSITY_BAND) if local_density_fn is not None else 0
     slope_val = ev.terrain_stats.slope_max_deg if ev.terrain_stats.slope_max_deg is not None else 999.0
     rough_val = ev.terrain_stats.roughness_max_m if ev.terrain_stats.roughness_max_m is not None else 999.0
     return (
@@ -32,6 +39,7 @@ def candidate_sort_key(ev: CandidateConstraintEvaluation) -> tuple:
         combined_exp,
         mapped_exp,
         clear_band,
+        density_band,
         round(slope_val, 3),
         round(rough_val, 3),
         ev.candidate_id,
@@ -43,10 +51,11 @@ def select_spatially_distinct_top_k(
     *,
     top_k: int = 5,
     min_separation_m: float = 6.0,
+    local_density_fn: Callable[[float, float], float] | None = None,
 ) -> list[CandidateConstraintEvaluation]:
-    """Select up to `top_k` strictly feasible spatially distinct alternatives."""
+    """Select up to `top_k` strictly feasible spatially distinct alternatives via spatial NMS."""
     feasible_only = [e for e in evaluations if e.feasible]
-    ordered = sorted(feasible_only, key=candidate_sort_key)
+    ordered = sorted(feasible_only, key=lambda e: candidate_sort_key(e, local_density_fn=local_density_fn))
 
     selected: list[CandidateConstraintEvaluation] = []
     min_sep2 = float(min_separation_m) ** 2

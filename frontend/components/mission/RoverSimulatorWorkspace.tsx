@@ -613,7 +613,7 @@ export function RoverSimulatorWorkspace() {
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+          <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />

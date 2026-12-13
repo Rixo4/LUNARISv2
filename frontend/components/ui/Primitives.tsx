@@ -15,7 +15,7 @@ export function PanelCard({
   return (
     <div
       className={cn(
-        "rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]",
+        "lunaris-slot rounded-md border border-[var(--border-subtle)] text-[var(--text-primary)]",
         className
       )}
     >
@@ -215,7 +215,7 @@ export function StatTile({
     red: "text-[var(--status-red-text)]",
   };
   return (
-    <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+    <div className="lunaris-slot rounded-md border border-[var(--border-subtle)] p-3.5">
       <div className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
         {label}
       </div>
@@ -243,7 +243,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-8 text-center">
+    <div className="lunaris-slot flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] px-5 py-8 text-center">
       <div className="font-display text-sm font-semibold text-[var(--text-primary)]">{title}</div>
       <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
         {description}

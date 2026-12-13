@@ -10,14 +10,19 @@
 
 :root,
 html[data-theme="dark"] {
-  --bg-canvas: #0B0D10;
+  --bg-canvas: #05070b;
   --bg-surface: #111418;
   --bg-elevated: #161A20;
   --bg-well: #080A0E;
   --bg-hover: #1C2028;
   --bg-glass: rgba(8, 10, 14, 0.82);
-  --border-subtle: #1D2127;
-  --border-strong: #252B34;
+  --bg-shell: rgba(9, 12, 18, 0.62);
+  --bg-slot: rgba(13, 17, 25, 0.50);
+  --bg-slot-well: rgba(7, 10, 16, 0.44);
+  --bg-slot-hover: rgba(24, 30, 42, 0.64);
+  --slot-sheen: rgba(255, 255, 255, 0.065);
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.13);
   --border-focus: #3B4049;
   --text-primary: #E6EDF3;
   --text-secondary: #8B949E;
@@ -39,12 +44,17 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
-  --bg-canvas: #f5f7fa;
+  --bg-canvas: #f2f5fa;
   --bg-surface: #ffffff;
   --bg-elevated: #edf1f7;
   --bg-well: #eef2f6;
   --bg-hover: #e2e8f0;
   --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-shell: rgba(255, 255, 255, 0.76);
+  --bg-slot: rgba(255, 255, 255, 0.72);
+  --bg-slot-well: rgba(238, 242, 246, 0.64);
+  --bg-slot-hover: rgba(226, 232, 240, 0.84);
+  --slot-sheen: rgba(255, 255, 255, 0.75);
   --border-subtle: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.18);
   --border-focus: #94a3b8;
@@ -174,6 +184,25 @@ html[data-reduced-motion="reduce"] *::after {
   border: 1px solid var(--border-strong);
 }
 
+.lunaris-shell-glass {
+  background-color: var(--bg-shell);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lunaris-slot {
+  background-color: var(--bg-slot);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 var(--slot-sheen);
+}
+
+.lunaris-slot-well {
+  background-color: var(--bg-slot-well);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 /* Active running progress bar gradient + glowing tip (used only while actively running) */
 .lunaris-progress-live {
   background: linear-gradient(90deg, #38bdf8, #00f5d4 40%, #6366f1 75%, #a855f7);
@@ -192,4 +221,62 @@ html[data-reduced-motion="reduce"] *::after {
 
 .lunaris-live-pulse {
   animation: lunarisPulse 2.4s ease-in-out infinite;
+}
+
+/* Overview Mission Control & TopBar additive styles */
+.lunaris-nav-active {
+  background: linear-gradient(90deg, #38bdf8, #00f5d4 40%, #6366f1 75%, #a855f7);
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.28);
+}
+
+.lunaris-headline-gradient {
+  background: linear-gradient(90deg, #38bdf8, #00f5d4 40%, #6366f1 75%, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lunaris-hero-shell {
+  border-radius: 28px;
+  background-color: #06090f;
+}
+
+.lunaris-hero-glass {
+  background-color: rgba(11, 15, 24, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.lunaris-bento-card {
+  border-radius: 24px;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--bg-surface) 74%, transparent);
+  background-image: radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.055), transparent 58%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+html[data-theme="light"] .lunaris-bento-card {
+  background-color: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+  background-image: radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.7), transparent 58%);
+}
+
+.lunaris-bento-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 28px -12px rgba(59, 130, 246, 0.22);
+}
+
+.overview-mission-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1060px) {
+  .overview-mission-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+  }
 }

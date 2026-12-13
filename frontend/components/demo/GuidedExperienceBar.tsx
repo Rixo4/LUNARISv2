@@ -11,7 +11,7 @@ const GUIDED_STEPS = [
   { href: "/analysis", title: "Analysis Studio", hint: "Upload a lunar image to detect and measure boulders automatically." },
   { href: "/hazards", title: "Boulder Intelligence", hint: "Review boulder sizes, density heatmaps, and surface hazards." },
   { href: "/mission", title: "Mission Planner", hint: "Find and rank safe landing sites for your spacecraft." },
-  { href: "/reports", title: "Reports & Exports", hint: "Download verified mission reports and data bundles." },
+  { href: "/reports", title: "Model Performance", hint: "Inspect validated boulder detector Precision, F1 Score, and mAP@50." },
   { href: "/settings", title: "Settings", hint: "Adjust theme, motion, and display mode." },
 ];
 
@@ -32,7 +32,7 @@ export function GuidedExperienceBar() {
     <div
       role="region"
       aria-label="Guided Experience Stepper"
-      className="flex min-h-[38px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-well)] px-4 py-1.5 text-xs"
+      className="lunaris-slot-well flex min-h-[38px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-1.5 text-xs"
     >
       <div className="flex min-w-0 items-center gap-2">
         <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />

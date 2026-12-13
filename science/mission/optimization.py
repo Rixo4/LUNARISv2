@@ -50,32 +50,73 @@ def run_coarse_to_fine_landing_optimization(
     t0 = time.perf_counter()
     coarse: CoarseCandidateGridResult = generate_coarse_candidates(profile, evidence, search_cfg)
 
-    # Order coarse survivors by descending raster clearance to obstacles, observed-region border,
-    # and (when unknown terrain is constrained) unknown boundaries.
+    # Order coarse survivors by descending raster clearance using vectorized NumPy indexing.
     check_unknown = profile.max_unknown_exposure_fraction < 1.0
     dist_edge_grid = evidence.distance_to_observed_edge_m
+    if coarse.surviving_xy_m:
+        coords_all = np.asarray(coarse.surviving_xy_m, dtype=np.float64)
+        tr = evidence.grid.transform
+        det = tr.determinant
+        dx_all = coords_all[:, 0] - tr.c
+        dy_all = coords_all[:, 1] - tr.f
+        cols_f = (tr.e * dx_all - tr.b * dy_all) / det
+        rows_f = (-tr.d * dx_all + tr.a * dy_all) / det
+        cols_i = np.floor(cols_f).astype(np.int64)
+        rows_i = np.floor(rows_f).astype(np.int64)
+        n_rows, n_cols = evidence.distance_to_obstacle_m.shape
+        in_bounds = (
+            (cols_i >= 0)
+            & (cols_i < n_cols)
+            & (rows_i >= 0)
+            & (rows_i < n_rows)
+        )
+        priorities = np.full(coords_all.shape[0], -1.0, dtype=np.float64)
+        if np.any(in_bounds):
+            rc = rows_i[in_bounds]
+            cc = cols_i[in_bounds]
+            best = evidence.distance_to_obstacle_m[rc, cc].astype(np.float64, copy=True)
+            if dist_edge_grid is not None:
+                np.minimum(best, dist_edge_grid[rc, cc], out=best)
+            if check_unknown:
+                np.minimum(best, evidence.distance_to_unknown_m[rc, cc], out=best)
+            priorities[in_bounds] = best
+        order_idx = np.argsort(-priorities, kind="mergesort")
+        prioritized_centers = [coarse.surviving_xy_m[int(i)] for i in order_idx]
+    else:
+        prioritized_centers = []
 
-    def _center_priority(xy: tuple[float, float]) -> float:
-        cell = evidence.grid.projected_to_cell(xy[0], xy[1])
-        if cell is None:
-            return -1.0
-        col, row = cell
-        d_obs = float(evidence.distance_to_obstacle_m[row, col])
-        d_edge = float(dist_edge_grid[row, col]) if dist_edge_grid is not None else d_obs
-        best = min(d_obs, d_edge)
-        if check_unknown:
-            d_unk = float(evidence.distance_to_unknown_m[row, col])
-            best = min(best, d_unk)
-        return best
+    # Collapse rotationally symmetric orientations (exact for symmetric footprints).
+    orientations_to_check = coarse.orientations_deg
+    if len(orientations_to_check) > 1:
+        is_square_sym = (
+            abs(profile.body_width_m - profile.body_length_m) < 1e-6
+            and profile.body_shape in ("rectangle", "circle")
+            and len(profile.landing_feet) in (0, 4)
+        )
+        if is_square_sym and all(
+            abs(abs(f.offset_x_m) - abs(f.offset_y_m)) < 1e-6 for f in profile.landing_feet
+        ):
+            orientations_to_check = tuple(a for a in orientations_to_check if a < 90.0) or orientations_to_check
+        elif profile.body_shape in ("rectangle", "circle") and len(profile.landing_feet) in (0, 2, 4):
+            orientations_to_check = tuple(a for a in orientations_to_check if a < 180.0) or orientations_to_check
 
-    prioritized_centers = sorted(coarse.surviving_xy_m, key=_center_priority, reverse=True)
     # Respect coarse cap proportionally across centers, sampling spatially distinct basins first
     # so the search covers the entire valid image rather than clustering in a single pocket.
-    max_centers_for_coarse = max(1, search_cfg.max_coarse_orient_candidates // max(1, len(coarse.orientations_deg)))
+    max_centers_for_coarse = min(
+        160,
+        max(1, search_cfg.max_coarse_orient_candidates // max(1, len(orientations_to_check))),
+    )
+    n_rows_grid, n_cols_grid = evidence.distance_to_obstacle_m.shape
+    image_span_m = min(
+        float(n_cols_grid) * float(evidence.grid.cell_size_x_m),
+        float(n_rows_grid) * float(evidence.grid.cell_size_y_m),
+    )
+
     if len(prioritized_centers) <= max_centers_for_coarse:
         eval_centers = prioritized_centers
     else:
-        basin_sep2 = (max(search_cfg.min_separation_m, profile.body_length_m * 1.5)) ** 2
+        basin_sep_m = max(search_cfg.min_separation_m, image_span_m * 0.06, profile.body_length_m * 2.0)
+        basin_sep2 = basin_sep_m ** 2
         coords = np.asarray(prioritized_centers, dtype=np.float64)
         n_pts = coords.shape[0]
         min_d2 = np.full(n_pts, np.inf, dtype=np.float64)
@@ -105,7 +146,7 @@ def run_coarse_to_fine_landing_optimization(
     for idx_c, (xm, ym) in enumerate(eval_centers):
         if cancel_token is not None and (idx_c % 25 == 0):
             cancel_token.check()
-        for th in coarse.orientations_deg:
+        for th in orientations_to_check:
             if exact_coarse >= search_cfg.max_exact_checks:
                 break
             ev = evaluate_footprint_constraints(profile, evidence, xm, ym, th)
@@ -114,10 +155,11 @@ def run_coarse_to_fine_landing_optimization(
         if exact_coarse >= search_cfg.max_exact_checks:
             break
 
-    # Pick distinct promising seeds (prefer feasible, else lowest violation / best clearance) for local refinement
+    # Pick distinct promising seeds across the entire image for local refinement
     ordered_coarse = sorted(coarse_evals, key=candidate_sort_key)
     refinement_seeds: list[CandidateConstraintEvaluation] = []
-    seed_sep2 = (0.5 * max(search_cfg.min_separation_m, profile.body_length_m)) ** 2
+    seed_sep_m = max(search_cfg.min_separation_m, image_span_m * 0.10, profile.body_length_m * 2.5)
+    seed_sep2 = seed_sep_m ** 2
     for ev in ordered_coarse:
         if len(refinement_seeds) >= max(search_cfg.top_k * 3, 12):
             break
