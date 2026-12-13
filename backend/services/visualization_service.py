@@ -91,6 +91,7 @@ class VisualizationService:
         self._artifacts = artifact_service
         self._storage = storage
         self._tiles = CachedTileService(storage)
+        self._spatial_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
 
     def _artifact_version_tag(self, session: Any, analysis_id: str) -> str:
         row = self._analysis._require_row(analysis_id)
@@ -1050,6 +1051,28 @@ class VisualizationService:
         """Deliver filtered lunar vector boulders with optional display simplification (authoritative metrics untouched)."""
         session = self._science.ensure_session_loaded(analysis_id)
         rev = session.revision_history.active_revision
+        cache_key = (
+            analysis_id,
+            rev.revision_id,
+            limit,
+            offset,
+            min_confidence,
+            min_diameter_m,
+            max_diameter_m,
+            diameter_metric,
+            review_status,
+            quality_flag,
+            bbox_px,
+            bbox_projected_m,
+            bbox_lonlat_deg,
+            near_point_m,
+            near_radius_m,
+            geometry_mode,
+            simplify_tolerance_px,
+        )
+        cached_fc = self._spatial_cache.get(cache_key)
+        if cached_fc is not None:
+            return cached_fc
         # Step 1: Attribute filters
         filtered = self._analysis._filter_records(
             rev,
@@ -1166,4 +1189,7 @@ class VisualizationService:
         fc["limit"] = limit
         fc["offset"] = offset
         fc["geometry_mode"] = geometry_mode
+        if len(self._spatial_cache) >= 64:
+            self._spatial_cache.pop(next(iter(self._spatial_cache)))
+        self._spatial_cache[cache_key] = fc
         return fc

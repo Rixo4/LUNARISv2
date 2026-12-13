@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 import { CommandPalette, type PaletteCommand } from "@/components/command/CommandPalette";
 import { KeyboardShortcutsModal } from "@/components/command/KeyboardShortcutsModal";
 import { GuidedExperienceBar } from "@/components/demo/GuidedExperienceBar";
-import { PresentationShowcase } from "@/components/demo/PresentationShowcase";
 import { InspectorDrawer } from "@/components/shell/InspectorDrawer";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { TopBar } from "@/components/shell/TopBar";
@@ -210,7 +209,6 @@ export function AppShell({
           </InspectorDrawer>
         </div>
       </div>
-      <PresentationShowcase />
       <CommandPalette
         open={commandPaletteOpen}
         commands={commands}

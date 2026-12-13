@@ -40,6 +40,7 @@ export default function OverviewPage() {
     setRenderView,
     setGlobeMode,
     reducedMotionPref,
+    experienceLevel,
   } = useWorkspaceStore();
 
   const health = useHealthQuery();
@@ -188,12 +189,7 @@ export default function OverviewPage() {
       >
       <AppShell
       title="Overview"
-      subtitle="Planetary Intelligence Entry"
-      topBarActions={
-        <Link href="/workspace" className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-          Legacy Workspace
-        </Link>
-      }
+      subtitle="Lunar Surface Intelligence"
     >
       <div className="mx-auto max-w-6xl space-y-6 pb-6">
         {/* Cinematic Hero */}
@@ -234,7 +230,7 @@ export default function OverviewPage() {
                     size="md"
                     onClick={() => openRecentAnalysis(recentTarget.analysis_id, recentTarget.dataset_id)}
                   >
-                    Continue {recentTarget.analysis_id}
+                    Continue Latest Analysis
                   </Button>
                 )}
               </div>
@@ -391,30 +387,39 @@ export default function OverviewPage() {
               </p>
             ) : (
               <div className="mt-3 divide-y divide-[var(--border-subtle)]">
-                {analyses.slice(0, 5).map((an) => (
-                  <div key={an.analysis_id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-tech truncate text-xs font-medium text-[var(--text-primary)]">
-                          {an.analysis_id}
-                        </span>
-                        <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                          {an.dataset_id}
-                        </span>
+                {analyses.slice(0, 5).map((an) => {
+                  const dsName = (datasets.data?.find((d) => d.dataset_id === an.dataset_id)?.name || an.dataset_id)
+                    .replace(/^\d{6}_/, "")
+                    .replace(/_image$/i, "");
+                  const isPro = experienceLevel === "professional";
+                  return (
+                    <div key={an.analysis_id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+                            {dsName}
+                          </span>
+                          {isPro && (
+                            <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                              {an.analysis_id}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                          {an.execution_state === "COMPLETED" ? "Completed" : an.execution_state === "COMPLETED_WITH_LIMITATIONS" ? "Completed (Limited Data)" : an.execution_state}
+                          {isPro ? ` · ${an.inference_profile} · ${an.model_id}` : ""}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                        {an.inference_profile} · {an.model_id} · {an.execution_state}
-                      </div>
+                      <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() => openRecentAnalysis(an.analysis_id, an.dataset_id)}
+                      >
+                        Open
+                      </Button>
                     </div>
-                    <Button
-                      size="xs"
-                      variant="secondary"
-                      onClick={() => openRecentAnalysis(an.analysis_id, an.dataset_id)}
-                    >
-                      Open
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -431,7 +436,7 @@ export default function OverviewPage() {
             <span>Research screening only</span>
           </div>
           <div className="font-mono-tech text-[10px] text-[var(--text-muted)]">
-            {backendReady ? "API Ready" : "API Checking"} · {datasets.data?.length ?? 0} dataset(s) · Offline Mode
+            {backendReady ? "Offline Ready" : "Checking..."} · {datasets.data?.length ?? 0} datasets
           </div>
         </footer>
       </div>

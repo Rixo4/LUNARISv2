@@ -255,7 +255,7 @@ function LandingPlannerInner() {
   return (
     <AppShell
       title="Landing Site Planner"
-      subtitle="Interactive lunar touchdown screening & ranked candidate selection"
+      subtitle="Safe Touchdown Screening & Ranking"
     >
       <div className="mx-auto max-w-[1480px]">
         <div className="grid gap-4 lg:grid-cols-12">

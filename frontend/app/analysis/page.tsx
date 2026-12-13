@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -73,6 +73,7 @@ function AnalysisStudioInner() {
     boulderFilters,
     setRenderView,
     setInspectorOpen,
+    experienceLevel,
   } = useWorkspaceStore();
 
   const [tab, setTab] = useState<StudioTab>("catalogue");
@@ -83,6 +84,8 @@ function AnalysisStudioInner() {
   const [uploadName, setUploadName] = useState<string>("");
   const [uploadGsd, setUploadGsd] = useState<string>("0.6");
   const [dragOver, setDragOver] = useState<boolean>(false);
+  const [reconnectingJob, setReconnectingJob] = useState<boolean>(false);
+  const launchLockRef = useRef<boolean>(false);
 
   useEffect(() => {
     const stepParam = searchParams.get("step");
@@ -150,13 +153,15 @@ function AnalysisStudioInner() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobStatus.data?.status]);
+  }, [jobStatus.data?.status, wizardStep, tab]);
 
   const boulders = spatial.data?.features ?? [];
   const totalUnfiltered = boulders.length;
   const activeModel = models.data?.find((m) => m.model_id === selectedModelId) ?? models.data?.[0];
 
   const handleLaunchAnalysis = () => {
+    if (launchLockRef.current || startAnalysis.isPending || reconnectingJob) return;
+    launchLockRef.current = true;
     startAnalysis.mutate(
       {
         dataset_id: effectiveDatasetId,
@@ -167,9 +172,49 @@ function AnalysisStudioInner() {
       },
       {
         onSuccess: (res) => {
+          launchLockRef.current = false;
           setActiveAnalysisId(res.analysis_id);
           setActiveJobId(res.job_id);
           setWizardStep(4);
+        },
+        onError: async (err) => {
+          const isTimeoutOrNetwork =
+            (err instanceof LunarisApiError && err.status === 0) ||
+            (err instanceof Error && /abort|timeout|network|fetch/i.test(err.message));
+          if (isTimeoutOrNetwork) {
+            setReconnectingJob(true);
+            try {
+              const recent = await lunarisApi.listAnalyses(20, 0);
+              const cutoffMs = Date.now() - 180_000;
+              const match = recent.find((a) => {
+                if (a.dataset_id !== effectiveDatasetId) return false;
+                if (a.model_id !== selectedModelId || a.inference_profile !== selectedInferenceProfile) return false;
+                const ts = Date.parse(a.updated_utc || a.created_utc || "");
+                const isFresh = Number.isFinite(ts) && ts >= cutoffMs;
+                const isActive = ["QUEUED", "RUNNING", "PENDING"].includes(String(a.execution_state).toUpperCase());
+                return isActive || isFresh;
+              });
+              if (match) {
+                startAnalysis.reset();
+                setActiveAnalysisId(match.analysis_id);
+                if (match.latest_job_id) {
+                  setActiveJobId(match.latest_job_id);
+                }
+                setWizardStep(
+                  ["COMPLETED", "COMPLETED_WITH_LIMITATIONS"].includes(String(match.execution_state).toUpperCase())
+                    ? 5
+                    : 4
+                );
+                return;
+              }
+            } catch {
+              // Fall through to showing the error banner cleanly
+            } finally {
+              setReconnectingJob(false);
+              launchLockRef.current = false;
+            }
+          }
+          launchLockRef.current = false;
         },
       }
     );
@@ -213,7 +258,7 @@ function AnalysisStudioInner() {
   return (
     <AppShell
       title="Analysis Studio"
-      subtitle="Wizard, Catalogue & Session History"
+      subtitle="Detect & Measure Boulders"
     >
       <div className="mx-auto max-w-6xl space-y-4">
         <div className="inline-flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-1">
@@ -259,8 +304,23 @@ function AnalysisStudioInner() {
         </div>
         {/* KPI Strip */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile label="Active Dataset" value={datasetMeta.data?.name ?? effectiveDatasetId} />
-          <StatTile label="Active Session" value={activeAnalysis?.analysis_id ?? "None"} mono />
+          <StatTile
+            label="Active Image"
+            value={(datasetMeta.data?.name ?? effectiveDatasetId ?? "None").replace(/^\d{6}_/, "").replace(/_image$/i, "")}
+          />
+          <StatTile
+            label={experienceLevel === "professional" ? "Active Session" : "Session Status"}
+            value={
+              experienceLevel === "professional"
+                ? (activeAnalysis?.analysis_id ?? "None")
+                : activeAnalysis
+                  ? activeAnalysis.execution_state === "COMPLETED"
+                    ? "Completed"
+                    : "Completed (Limited)"
+                  : "No Session"
+            }
+            mono={experienceLevel === "professional"}
+          />
           <StatTile
             label="Mapped Boulders"
             value={
@@ -274,8 +334,12 @@ function AnalysisStudioInner() {
             tone="cyan"
           />
           <StatTile
-            label="Active Profile"
-            value={activeAnalysis?.inference_profile ?? selectedInferenceProfile}
+            label="Scan Mode"
+            value={
+              (activeAnalysis?.inference_profile ?? selectedInferenceProfile) === "precision_scan"
+                ? "Precision Scan"
+                : "Regional Scan"
+            }
           />
         </div>
 
@@ -388,14 +452,69 @@ function AnalysisStudioInner() {
                       />
                     </label>
                   </div>
-                  {uploadErrMsg && <ErrorBanner title="Upload Validation Failed" detail={uploadErrMsg} />}
+                  {uploadMut.isPending && (
+                    <div className="flex items-center gap-2.5 rounded-[6px] border border-sky-400/35 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-200">
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-sky-400" />
+                      <span>Verifying lunar surface imagery...</span>
+                    </div>
+                  )}
+                  {uploadErrMsg && (() => {
+                    const errCode = uploadMut.error instanceof LunarisApiError ? uploadMut.error.code : null;
+                    if (errCode === "UNSUPPORTED_IMAGERY") {
+                      return (
+                        <div className="space-y-2.5 rounded-[6px] border border-rose-500/45 bg-rose-950/35 p-4 text-xs">
+                          <div className="flex items-center gap-2 font-semibold text-rose-200">
+                            <XOctagon className="h-4 w-4 shrink-0 text-rose-400" />
+                            <span>Unsupported Imagery</span>
+                          </div>
+                          <p className="text-[var(--text-secondary)]">
+                            This image does not appear to contain supported lunar surface imagery. Please upload a valid lunar terrain image and try again.
+                          </p>
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            onClick={() => {
+                              setUploadFile(null);
+                              uploadMut.reset();
+                            }}
+                          >
+                            Try Another Image
+                          </Button>
+                        </div>
+                      );
+                    }
+                    if (errCode === "LUNAR_IMAGERY_UNCERTAIN") {
+                      return (
+                        <div className="space-y-2.5 rounded-[6px] border border-amber-500/45 bg-amber-950/30 p-4 text-xs">
+                          <div className="flex items-center gap-2 font-semibold text-amber-200">
+                            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+                            <span>Lunar Imagery Could Not Be Verified</span>
+                          </div>
+                          <p className="text-[var(--text-secondary)]">
+                            {uploadErrMsg}
+                          </p>
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            onClick={() => {
+                              setUploadFile(null);
+                              uploadMut.reset();
+                            }}
+                          >
+                            Try Another Image
+                          </Button>
+                        </div>
+                      );
+                    }
+                    return <ErrorBanner title="Upload Validation Failed" detail={uploadErrMsg} />;
+                  })()}
                   <div className="flex flex-wrap gap-2">
                     <Button
                       variant="primary"
                       disabled={!uploadFile || uploadMut.isPending}
                       onClick={() => uploadMut.mutate()}
                     >
-                      {uploadMut.isPending ? "Uploading..." : "Upload & Validate"}
+                      {uploadMut.isPending ? "Verifying lunar surface imagery..." : "Upload & Validate"}
                     </Button>
                     <Button variant="secondary" onClick={() => setWizardStep(1)}>
                       Continue with {effectiveDatasetId} →
@@ -537,14 +656,25 @@ function AnalysisStudioInner() {
             {/* Step 4: Review Configuration */}
             {wizardStep === 3 && (
               <div className="space-y-4">
-                <h2 className="font-display text-base font-semibold">Review Analysis Configuration</h2>
+                <h2 className="font-display text-base font-semibold">Review &amp; Start Analysis</h2>
                 <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-well)] p-4">
-                  <MetricRow label="Target Dataset" value={`${datasetMeta.data?.name ?? effectiveDatasetId} (${effectiveDatasetId})`} />
-                  <MetricRow label="Model Checkpoint" value={selectedModelId} />
-                  <MetricRow label="Inference Profile" value={selectedInferenceProfile} />
-                  <MetricRow label="Scientific Mode" value={selectedExecutionMode} />
-                  <MetricRow label="Reuse Cached Detections" value={reuseCached ? "Enabled" : "Fresh Inference"} />
-                  <MetricRow label="Gate Status" value="G1 NOT_PASSED (Provisional Research Screening)" muted />
+                  <MetricRow
+                    label="Target Image"
+                    value={(datasetMeta.data?.name ?? effectiveDatasetId ?? "None").replace(/^\d{6}_/, "").replace(/_image$/i, "")}
+                  />
+                  <MetricRow
+                    label="Scan Mode"
+                    value={selectedInferenceProfile === "precision_scan" ? "Precision Scan" : "Regional Scan"}
+                  />
+                  <MetricRow label="Validation Scope" value="Provisional AI Screening (Not Flight-Certified)" muted />
+                  {experienceLevel === "professional" && (
+                    <>
+                      <MetricRow label="Dataset ID" value={effectiveDatasetId} />
+                      <MetricRow label="Model Checkpoint" value={selectedModelId} />
+                      <MetricRow label="Scientific Mode" value={selectedExecutionMode} />
+                      <MetricRow label="Reuse Cached Detections" value={reuseCached ? "Enabled" : "Fresh Inference"} />
+                    </>
+                  )}
                 </div>
                 {startAnalysis.error instanceof Error && (
                   <ErrorBanner title="Analysis Submission Failed" detail={startAnalysis.error.message} />
@@ -556,11 +686,15 @@ function AnalysisStudioInner() {
                   </Button>
                   <Button
                     variant="primary"
-                    disabled={startAnalysis.isPending}
+                    disabled={startAnalysis.isPending || reconnectingJob}
                     onClick={handleLaunchAnalysis}
                   >
                     <Play className="h-3.5 w-3.5" />
-                    {startAnalysis.isPending ? "Submitting Job..." : "Start Analysis"}
+                    {reconnectingJob
+                      ? "Reconnecting to Job..."
+                      : startAnalysis.isPending
+                        ? "Submitting Job..."
+                        : "Start Analysis"}
                   </Button>
                 </div>
               </div>
@@ -762,18 +896,21 @@ function AnalysisStudioInner() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--border-strong)] text-[11px] uppercase text-[var(--text-secondary)]">
-                    <th className="py-2 pr-4">Session ID</th>
-                    <th className="py-2 pr-4">Dataset</th>
-                    <th className="py-2 pr-4">Model</th>
-                    <th className="py-2 pr-4">Profile</th>
-                    <th className="py-2 pr-4">Revision</th>
-                    <th className="py-2 pr-4">State</th>
+                    {experienceLevel === "professional" && <th className="py-2 pr-4">Session ID</th>}
+                    <th className="py-2 pr-4">Image</th>
+                    {experienceLevel === "professional" && <th className="py-2 pr-4">Model</th>}
+                    <th className="py-2 pr-4">Scan Mode</th>
+                    {experienceLevel === "professional" && <th className="py-2 pr-4">Revision</th>}
+                    <th className="py-2 pr-4">Status</th>
                     <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {analyses.map((a) => {
                     const selected = a.analysis_id === effectiveAnalysisId;
+                    const dsLabel = (datasets.data?.find((d) => d.dataset_id === a.dataset_id)?.name ?? a.dataset_id)
+                      .replace(/^\d{6}_/, "")
+                      .replace(/_image$/i, "");
                     return (
                       <tr
                         key={a.analysis_id}
@@ -781,14 +918,28 @@ function AnalysisStudioInner() {
                           selected ? "bg-[var(--accent-primary)]/10" : "hover:bg-[var(--bg-elevated)]/50"
                         }`}
                       >
-                        <td className="font-mono-tech py-2.5 pr-4 font-medium text-[var(--accent-primary)]">
-                          {a.analysis_id}
+                        {experienceLevel === "professional" && (
+                          <td className="font-mono-tech py-2.5 pr-4 font-medium text-[var(--accent-primary)]">
+                            {a.analysis_id}
+                          </td>
+                        )}
+                        <td className="py-2.5 pr-4 font-medium text-[var(--text-primary)]">{dsLabel}</td>
+                        {experienceLevel === "professional" && (
+                          <td className="font-mono-tech py-2.5 pr-4 text-[11px]">{a.model_id}</td>
+                        )}
+                        <td className="py-2.5 pr-4">
+                          {a.inference_profile === "precision_scan" ? "Precision Scan" : "Regional Scan"}
                         </td>
-                        <td className="py-2.5 pr-4">{a.dataset_id}</td>
-                        <td className="font-mono-tech py-2.5 pr-4 text-[11px]">{a.model_id}</td>
-                        <td className="py-2.5 pr-4">{a.inference_profile}</td>
-                        <td className="font-mono-tech py-2.5 pr-4">{a.active_revision_id}</td>
-                        <td className="py-2.5 pr-4">{a.execution_state}</td>
+                        {experienceLevel === "professional" && (
+                          <td className="font-mono-tech py-2.5 pr-4">{a.active_revision_id}</td>
+                        )}
+                        <td className="py-2.5 pr-4">
+                          {a.execution_state === "COMPLETED"
+                            ? "Completed"
+                            : a.execution_state === "COMPLETED_WITH_LIMITATIONS"
+                              ? "Completed (Limited)"
+                              : a.execution_state}
+                        </td>
                         <td className="py-2.5 text-right">
                           <div className="inline-flex gap-1.5">
                             <Button

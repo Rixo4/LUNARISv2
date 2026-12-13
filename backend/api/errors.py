@@ -33,10 +33,16 @@ def _envelope(
 def register_exception_handlers(app: FastAPI, settings: BackendSettings) -> None:
     @app.exception_handler(HTTPException)
     async def _http_exc_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        if isinstance(exc.detail, dict):
+            err_code = str(exc.detail.get("code") or "HTTPException")
+            detail_msg = str(exc.detail.get("message") or exc.detail.get("reason") or exc.detail)
+        else:
+            err_code = "HTTPException"
+            detail_msg = str(exc.detail)
         return _envelope(
             status_code=exc.status_code,
-            error="HTTPException",
-            detail=str(exc.detail),
+            error=err_code,
+            detail=detail_msg,
             settings=settings,
         )
 

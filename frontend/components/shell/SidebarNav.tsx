@@ -16,9 +16,7 @@ export function SidebarNav() {
   const health = useHealthQuery();
   const [moonExpanded, setMoonExpanded] = useState(true);
 
-  if (experienceLevel === "presentation") {
-    return null;
-  }
+  const isCompact = sidebarCompact || experienceLevel === "presentation";
 
   const backendOk = health.data?.status === "ok" || health.data?.status === "healthy";
 
@@ -27,14 +25,14 @@ export function SidebarNav() {
       aria-label="Primary navigation"
       className={cn(
         "flex h-full shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-150 ease-out",
-        sidebarCompact ? "w-16 px-2 py-2.5" : "w-56 px-2.5 py-3"
+        isCompact ? "w-14 px-1.5 py-2.5" : "w-56 px-2.5 py-3"
       )}
     >
       <div>
         <div
           className={cn(
             "flex items-center border-b border-[var(--border-subtle)] pb-2.5",
-            sidebarCompact ? "justify-center" : "justify-between px-1"
+            isCompact ? "justify-center" : "justify-between px-1"
           )}
         >
           <Link
@@ -53,7 +51,7 @@ export function SidebarNav() {
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[#58A6FF]">
               <Moon className="h-[13px] w-[13px]" />
             </div>
-            {!sidebarCompact && (
+            {!isCompact && (
               <div>
                 <div className="font-display text-[12px] font-bold leading-tight tracking-wide text-[var(--text-primary)]">
                   LUNARIS
@@ -64,7 +62,7 @@ export function SidebarNav() {
               </div>
             )}
           </Link>
-          {!sidebarCompact && (
+          {!isCompact && (
             <button
               type="button"
               onClick={toggleSidebarCompact}
@@ -77,7 +75,7 @@ export function SidebarNav() {
           )}
         </div>
 
-        {sidebarCompact && (
+        {isCompact && experienceLevel !== "presentation" && (
           <div className="mt-2 flex justify-center">
             <button
               type="button"
@@ -101,7 +99,7 @@ export function SidebarNav() {
                 : pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
 
-            if (hasChildren && !sidebarCompact) {
+            if (hasChildren && !isCompact) {
               return (
                 <div key={item.id} className="flex flex-col gap-0.5">
                   <button
@@ -164,11 +162,11 @@ export function SidebarNav() {
               <Link
                 key={item.id}
                 href={item.href}
-                title={sidebarCompact ? `${item.label} — ${item.description}` : item.description}
+                title={isCompact ? `${item.label} — ${item.description}` : item.description}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-[28px] items-center gap-2.5 rounded-[3px] border py-1.5 text-[12px] transition-colors duration-150",
-                  sidebarCompact ? "justify-center px-2" : "px-2.5",
+                  isCompact ? "justify-center px-2" : "px-2.5",
                   active
                     ? "border-[var(--border-strong)] border-l-2 border-l-[#58A6FF] bg-[var(--bg-elevated)] font-semibold text-[var(--text-primary)]"
                     : "border-transparent font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -180,14 +178,14 @@ export function SidebarNav() {
                     active ? "text-[#58A6FF]" : "text-[var(--text-muted)]"
                   )}
                 />
-                {!sidebarCompact && <span className="truncate">{item.label}</span>}
+                {!isCompact && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
       </div>
 
-      {!sidebarCompact && (
+      {!isCompact && (
         <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
             <span>Backend</span>
@@ -204,17 +202,11 @@ export function SidebarNav() {
             </span>
           </div>
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span>Gate G1</span>
+            <span>Validation</span>
             <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--status-amber-text)]">
               Provisional
             </span>
           </div>
-          <Link
-            href="/workspace"
-            className="mt-1 block text-[10px] text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-secondary)] hover:underline"
-          >
-            Legacy Unified Workspace →
-          </Link>
         </div>
       )}
     </aside>

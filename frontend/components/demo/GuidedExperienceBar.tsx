@@ -6,13 +6,13 @@ import { ArrowLeft, ArrowRight, Compass, X } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 const GUIDED_STEPS = [
-  { href: "/", title: "Overview", hint: "Inspect the Apollo 17 mission readiness summary and quick launch cards." },
-  { href: "/explorer", title: "Lunar Explorer", hint: "Switch between Global Globe, Regional 2D, and 3D DEM Terrain." },
-  { href: "/analysis", title: "Analysis Studio", hint: "Configure datasets, inference profiles, and view the boulder catalogue." },
-  { href: "/hazards", title: "Hazard Intelligence", hint: "Examine boulder density, rock abundance, and uncertainty gates." },
-  { href: "/mission", title: "Mission Planner", hint: "Screen spacecraft landing footprints and rank touchdown sites." },
-  { href: "/reports", title: "Reports & Exports", hint: "Inspect scientific deliverables and generate SHA-256 ZIP bundles." },
-  { href: "/settings", title: "Settings", hint: "Configure theme, reduced motion, and experience modes." },
+  { href: "/", title: "Overview", hint: "Explore LUNARIS mission readiness and launch your first lunar analysis." },
+  { href: "/explorer", title: "Lunar Explorer", hint: "Inspect high-resolution 2D imagery and 3D lunar surface relief." },
+  { href: "/analysis", title: "Analysis Studio", hint: "Upload a lunar image to detect and measure boulders automatically." },
+  { href: "/hazards", title: "Boulder Intelligence", hint: "Review boulder sizes, density heatmaps, and surface hazards." },
+  { href: "/mission", title: "Mission Planner", hint: "Find and rank safe landing sites for your spacecraft." },
+  { href: "/reports", title: "Reports & Exports", hint: "Download verified mission reports and data bundles." },
+  { href: "/settings", title: "Settings", hint: "Adjust theme, motion, and display mode." },
 ];
 
 export function GuidedExperienceBar() {

@@ -666,7 +666,7 @@ export default function GlobalMoonPage() {
 
       {/* Bottom-Left Selenographic Telemetry */}
       <div className="glass-hud pointer-events-none absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-3 rounded-md px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
-        <span className="text-[var(--accent-primary)]">IAU_2015:30100 · R = 1,737,400 m</span>
+        <span className="text-[var(--accent-primary)]">Lunar Coordinates</span>
         <span>{formatLunarLonLat(cameraReadout.lonDeg, cameraReadout.latDeg)}</span>
         {cameraReadout.altitudeM != null && (
           <span className="text-[var(--text-secondary)]">
@@ -680,7 +680,7 @@ export default function GlobalMoonPage() {
   return (
     <AppShell
       title="Global Moon"
-      subtitle="IAU_2015:30100 Spherical Lunar Globe"
+      subtitle="3D Lunar Globe"
       noPadding
       topBarActions={
         <Link href="/explorer">

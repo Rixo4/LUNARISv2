@@ -175,7 +175,7 @@ export default function ReportsExportsPage() {
   return (
     <AppShell
       title="Reports & Exports"
-      subtitle="SHA-256 Sealed Scientific & Mission Deliverables"
+      subtitle="Scientific Reports & Export Bundles"
       topBarActions={
         <Button
           size="xs"
@@ -204,7 +204,12 @@ export default function ReportsExportsPage() {
             </span>
             <span className="text-[var(--text-muted)]">·</span>
             <span>
-              Revision <strong className="text-[var(--text-primary)]">{activeAnalysis?.active_revision_id ?? "—"}</strong>{" "}
+              Revision{" "}
+              <strong className="text-[var(--text-primary)]">
+                {activeAnalysis?.active_revision_id === "rev_0000_ai_baseline"
+                  ? "AI Baseline v1"
+                  : activeAnalysis?.active_revision_id ?? "—"}
+              </strong>{" "}
               <span className="text-[var(--text-muted)]">(v{activeAnalysis?.hazard_version ?? 0})</span>
             </span>
           </div>

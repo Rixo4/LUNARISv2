@@ -271,10 +271,10 @@ export default function DiscoveryGlobeViewer({
         blankMoonGlobe.enableLighting = false;
         blankMoonGlobe.dynamicAtmosphereLighting = false;
         blankMoonGlobe.showGroundAtmosphere = false;
-        blankMoonGlobe.maximumScreenSpaceError = 1.25;
-        blankMoonGlobe.tileCacheSize = 256;
+        blankMoonGlobe.maximumScreenSpaceError = 2.0;
+        blankMoonGlobe.tileCacheSize = 192;
         blankMoonGlobe.preloadAncestors = true;
-        blankMoonGlobe.loadingDescendantLimit = 20;
+        blankMoonGlobe.loadingDescendantLimit = 12;
 
         const viewer = new Cesium.Viewer(host, {
           globe: blankMoonGlobe,
@@ -294,15 +294,16 @@ export default function DiscoveryGlobeViewer({
           skyBox: false,
           skyAtmosphere: false,
           shadows: false,
-          requestRenderMode: false,
-          msaaSamples: 4,
+          requestRenderMode: true,
+          maximumRenderTimeChange: Infinity,
+          msaaSamples: 1,
         });
 
         viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#05070c");
         viewer.scene.postProcessStages.fxaa.enabled = true;
         viewer.scene.logarithmicDepthBuffer = true;
         if (typeof window !== "undefined") {
-          viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2);
+          viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 1.5);
         }
         Cesium.RequestScheduler.maximumRequestsPerServer = 12;
 
@@ -1430,6 +1431,7 @@ export default function DiscoveryGlobeViewer({
             const layer = viewer.imageryLayers.addImageryProvider(provider);
             layer.alpha = item.alpha;
             sciMap.set(item.key, layer);
+            viewer.scene.requestRender();
           }
         } catch {
           // Optional overlay preview unavailable
@@ -1474,6 +1476,7 @@ export default function DiscoveryGlobeViewer({
       if (cameraCommand.kind === "zoom_in") viewer.camera.zoomIn(step);
       else viewer.camera.zoomOut(step);
     }
+    viewer.scene.requestRender();
   }, [ready, cameraCommand]);
 
   // Two-stage gentle fly-to: (1) rotate to center at current altitude (~1.2s), (2) descend to ~1.9 km (~2.5s)

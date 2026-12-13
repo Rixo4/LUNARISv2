@@ -286,6 +286,32 @@ class DatasetService:
                 detail=f"Raster validation failed: {exc}",
             ) from exc
 
+        # Lunar Image Domain Validation Gate (before persisting dataset)
+        from science.geospatial.lunar_domain_gate import validate_lunar_domain_image
+
+        domain_res = validate_lunar_domain_image(stored_path)
+        if not domain_res.accepted:
+            if stored_path.exists():
+                stored_path.unlink(missing_ok=True)
+            is_rejected = domain_res.outcome == "REJECTED"
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail={
+                    "code": "UNSUPPORTED_IMAGERY" if is_rejected else "LUNAR_IMAGERY_UNCERTAIN",
+                    "outcome": domain_res.outcome,
+                    "message": (
+                        "This image does not appear to contain supported lunar surface imagery. "
+                        "Please upload a valid lunar terrain image and try again."
+                        if is_rejected
+                        else "Lunar surface imagery could not be reliably verified for this file. "
+                        "Please upload a clearer orbital lunar terrain image and try again."
+                    ),
+                    "reason": domain_res.reason,
+                    "lunar_probability": domain_res.lunar_probability,
+                    "top_non_lunar_category": domain_res.top_non_lunar_category,
+                },
+            )
+
         warnings: list[str] = list(rp.warnings)
         if not rp.georeferenced:
             warnings.append("Image-local Tier B upload: no Lunar GeoTIFF CRS; coordinates remain pixel-local.")
@@ -311,6 +337,7 @@ class DatasetService:
                 "dtypes": list(rp.dtypes),
                 "band_count": rp.count,
                 "warnings": warnings,
+                "lunar_domain_validation": domain_res.to_dict(),
             },
             "is_immutable": True,
             "created_utc": _utc_now(),

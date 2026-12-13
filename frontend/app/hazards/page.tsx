@@ -84,6 +84,7 @@ function BoulderIntelligenceInner() {
     selectCell,
     setActiveAnalysisId,
     setActiveDatasetId,
+    experienceLevel,
   } = useWorkspaceStore();
 
   const urlAnalysisId = searchParams.get("analysis_id");
@@ -261,7 +262,7 @@ function BoulderIntelligenceInner() {
   return (
     <AppShell
       title="Boulder Intelligence"
-      subtitle="Detected Boulder Morphometry, Density Heatmap & Interactive Surface Inspection"
+      subtitle="Boulder Size, Density & Surface Hazards"
     >
       <div className="space-y-3">
         {(detail.isError || spatialQuery.isError) && (
@@ -314,7 +315,9 @@ function BoulderIntelligenceInner() {
                     className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono-tech text-[10px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                   >
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
-                    <span>G1 · Provisional</span>
+                    <span>
+                      {experienceLevel === "professional" ? "G1 · Provisional" : "Provisional AI Screening"}
+                    </span>
                     <ChevronDown
                       className={`h-3 w-3 text-[var(--text-muted)] transition-transform ${evidenceOpen ? "rotate-180" : ""}`}
                     />

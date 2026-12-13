@@ -147,7 +147,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -172,7 +172,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     scene.add(ambient);
 
     // --- Subtle Starfield Shell (drawn behind everything, deterministic seeded PRNG) ---
-    const starCount = window.innerWidth < 700 ? 1800 : 4000;
+    const starCount = window.innerWidth < 700 ? 1200 : 2200;
     const starPos = new Float32Array(starCount * 3);
     const starColor = new Float32Array(starCount * 3);
     const starSize = new Float32Array(starCount);
@@ -289,7 +289,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     const moonGroup = new THREE.Group();
     scene.add(moonGroup);
 
-    const moonGeo = trackGeo(new THREE.SphereGeometry(1.5, 96, 96));
+    const moonGeo = trackGeo(new THREE.SphereGeometry(1.5, 64, 64));
     const moonMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -309,7 +309,7 @@ export function IntroScene3D({ stateRef, onFatalError, onReady }: IntroScene3DPr
     moonGroup.add(moonMesh);
 
     // Razor-thin neutral-white sunlit limb rim (no atmosphere, no blue glow)
-    const rimGeo = trackGeo(new THREE.SphereGeometry(1.505, 96, 96));
+    const rimGeo = trackGeo(new THREE.SphereGeometry(1.505, 64, 64));
     const rimMat = trackMat(
       new THREE.ShaderMaterial({
         transparent: true,
